@@ -1,0 +1,34 @@
+package com.ecommerce.category.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CategoryDto {
+
+    private Long id;
+
+    @NotBlank(message = "Category name is required")
+    @Size(min = 2, max = 100, message = "Category name must be between 2 and 100 characters")
+    private String name;
+
+    private String slug;
+
+    private String description;
+
+    @Builder.Default
+    private Boolean active = true;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
+}

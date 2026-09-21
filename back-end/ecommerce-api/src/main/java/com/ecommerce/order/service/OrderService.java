@@ -1,0 +1,208 @@
+package com.ecommerce.order.service;
+
+import com.ecommerce.common.exception.BusinessException;
+import com.ecommerce.common.exception.ResourceNotFoundException;
+import com.ecommerce.order.dto.CreateOrderRequest;
+import com.ecommerce.order.dto.OrderDto;
+import com.ecommerce.order.dto.OrderItemRequest;
+import com.ecommerce.order.entity.Order;
+import com.ecommerce.order.entity.OrderItem;
+import com.ecommerce.order.entity.OrderStatus;
+import com.ecommerce.order.mapper.OrderMapper;
+import com.ecommerce.order.repository.OrderRepository;
+import com.ecommerce.product.entity.Product;
+import com.ecommerce.product.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
+    private final OrderMapper orderMapper;
+
+    @Transactional
+    public OrderDto createOrder(CreateOrderRequest request) {
+        if (request == null) {
+            throw new BusinessException("Order request cannot be null");
+        }
+
+        if (request.getCustomerName() == null || request.getCustomerName().trim().isEmpty()) {
+            throw new BusinessException("Customer name is required");
+        }
+
+        if (request.getCustomerPhone() == null || request.getCustomerPhone().trim().isEmpty()) {
+            throw new BusinessException("Customer phone is required");
+        }
+
+        if (request.getDeliveryAddress() == null || request.getDeliveryAddress().trim().isEmpty()) {
+            throw new BusinessException("Delivery address is required");
+        }
+
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            throw new BusinessException("Order must contain at least one item");
+        }
+
+        // Merge duplicate lines for the same productId
+        Map<Long, Integer> productQuantities = new LinkedHashMap<>();
+        for (OrderItemRequest item : request.getItems()) {
+            if (item == null || item.getProductId() == null) {
+                throw new BusinessException("Product ID is required");
+            }
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                throw new BusinessException("Quantity must be greater than 0");
+            }
+            productQuantities.merge(item.getProductId(), item.getQuantity(), Integer::sum);
+        }
+
+        Order order = Order.builder()
+                .customerName(request.getCustomerName().trim())
+                .customerPhone(request.getCustomerPhone().trim())
+                .customerEmail(request.getCustomerEmail() != null && !request.getCustomerEmail().trim().isEmpty()
+                        ? request.getCustomerEmail().trim() : null)
+                .deliveryAddress(request.getDeliveryAddress().trim())
+                .notes(request.getNotes() != null && !request.getNotes().trim().isEmpty()
+                        ? request.getNotes().trim() : null)
+                .status(OrderStatus.PENDING)
+                .totalAmount(BigDecimal.ZERO)
+                .items(new ArrayList<>())
+                .build();
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        for (Map.Entry<Long, Integer> entry : productQuantities.entrySet()) {
+            Long productId = entry.getKey();
+            Integer quantity = entry.getValue();
+
+            Product product = productRepository.findById(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product", "id", productId));
+
+            if (!Boolean.TRUE.equals(product.getActive())) {
+                throw new BusinessException(String.format("Product '%s' is inactive", product.getName()));
+            }
+
+            int availableStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+            if (availableStock < quantity) {
+                throw new BusinessException(String.format(
+                        "Insufficient stock for product '%s'. Available: %d, Requested: %d",
+                        product.getName(), availableStock, quantity));
+            }
+
+            // Snapshot product data
+            String productName = product.getName();
+            BigDecimal unitPrice = product.getPrice();
+            BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
+
+            OrderItem orderItem = OrderItem.builder()
+                    .product(product)
+                    .productName(productName)
+                    .unitPrice(unitPrice)
+                    .quantity(quantity)
+                    .lineTotal(lineTotal)
+                    .build();
+
+            order.addItem(orderItem);
+            totalAmount = totalAmount.add(lineTotal);
+        }
+
+        order.setTotalAmount(totalAmount);
+
+        // Note: stock is NOT decremented at creation time
+        Order savedOrder = orderRepository.save(order);
+        return orderMapper.toDto(savedOrder);
+    }
+
+    @Transactional
+    public OrderDto confirm(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
+
+        if (order.getStatus() == OrderStatus.CONFIRMED) {
+            throw new BusinessException("Order is already confirmed");
+        }
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BusinessException("Cannot confirm a cancelled order");
+        }
+
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new BusinessException("Only PENDING orders can be confirmed");
+        }
+
+        // Sort items by productId ascending to acquire pessimistic locks in stable order
+        List<OrderItem> sortedItems = order.getItems().stream()
+                .sorted(Comparator.comparing(item -> item.getProduct().getId()))
+                .toList();
+
+        // Phase 1: Lock products and validate stock for all items
+        Map<Product, Integer> productsToDeduct = new LinkedHashMap<>();
+        for (OrderItem item : sortedItems) {
+            Long productId = item.getProduct().getId();
+            Product product = productRepository.findByIdForUpdate(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product", "id", productId));
+
+            int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+            if (currentStock < item.getQuantity()) {
+                throw new BusinessException(String.format(
+                        "Insufficient stock for product '%s'. Available: %d, Required: %d",
+                        product.getName(), currentStock, item.getQuantity()));
+            }
+
+            productsToDeduct.put(product, item.getQuantity());
+        }
+
+        // Phase 2: Deduct stock from products
+        for (Map.Entry<Product, Integer> entry : productsToDeduct.entrySet()) {
+            Product product = entry.getKey();
+            int quantity = entry.getValue();
+            product.setStockQuantity(product.getStockQuantity() - quantity);
+            productRepository.save(product);
+        }
+
+        order.setStatus(OrderStatus.CONFIRMED);
+        Order savedOrder = orderRepository.save(order);
+        return orderMapper.toDto(savedOrder);
+    }
+
+    @Transactional
+    public OrderDto cancel(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
+
+        if (order.getStatus() == OrderStatus.CONFIRMED) {
+            throw new BusinessException("Cannot cancel a confirmed order");
+        }
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BusinessException("Order is already cancelled");
+        }
+
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new BusinessException("Only PENDING orders can be cancelled");
+        }
+
+        // Stock is NOT modified when cancelling a PENDING order
+        order.setStatus(OrderStatus.CANCELLED);
+        Order savedOrder = orderRepository.save(order);
+        return orderMapper.toDto(savedOrder);
+    }
+
+    public OrderDto findById(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
+        return orderMapper.toDto(order);
+    }
+
+    public List<OrderDto> findAll() {
+        return orderRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(orderMapper::toDto)
+                .toList();
+    }
+}

@@ -34,6 +34,10 @@ public class Product {
     @Column(nullable = false, precision = 12, scale = 3)
     private BigDecimal price;
 
+    @Column(name = "stock_quantity", nullable = false)
+    @Builder.Default
+    private Integer stockQuantity = 0;
+
     @Column(nullable = false)
     @Builder.Default
     private Boolean active = true;
@@ -61,10 +65,16 @@ public class Product {
         if (active == null) {
             active = true;
         }
+        if (stockQuantity == null) {
+            stockQuantity = 0;
+        }
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (stockQuantity == null) {
+            stockQuantity = 0;
+        }
     }
 }

@@ -59,6 +59,14 @@ public class ProductService {
             product.setActive(true);
         }
 
+        if (dto.getStockQuantity() == null) {
+            product.setStockQuantity(0);
+        } else if (dto.getStockQuantity() < 0) {
+            throw new BusinessException("Stock quantity must be greater than or equal to 0");
+        } else {
+            product.setStockQuantity(dto.getStockQuantity());
+        }
+
         Product saved = productRepository.save(product);
         return productMapper.toDto(saved);
     }
@@ -105,6 +113,13 @@ public class ProductService {
 
         if (dto.getActive() != null) {
             product.setActive(dto.getActive());
+        }
+
+        if (dto.getStockQuantity() != null) {
+            if (dto.getStockQuantity() < 0) {
+                throw new BusinessException("Stock quantity must be greater than or equal to 0");
+            }
+            product.setStockQuantity(dto.getStockQuantity());
         }
 
         Product updated = productRepository.save(product);

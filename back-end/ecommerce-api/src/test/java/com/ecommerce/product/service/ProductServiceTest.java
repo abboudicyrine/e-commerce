@@ -69,6 +69,7 @@ class ProductServiceTest {
                 .slug("portefeuille-homme-classique")
                 .description("Portefeuille élégant en cuir")
                 .price(new BigDecimal("89.900"))
+                .stockQuantity(12)
                 .active(true)
                 .category(sampleCategory)
                 .createdAt(LocalDateTime.now())
@@ -79,6 +80,7 @@ class ProductServiceTest {
                 .name("Portefeuille Homme Classique")
                 .description("Portefeuille élégant en cuir")
                 .price(new BigDecimal("89.900"))
+                .stockQuantity(12)
                 .active(true)
                 .categoryId(1L)
                 .build();
@@ -402,6 +404,159 @@ class ProductServiceTest {
 
             assertThrows(ResourceNotFoundException.class, () -> productService.delete(99L));
             verify(productRepository, never()).delete(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("Stock Management Tests")
+    class StockTests {
+
+        @Test
+        @DisplayName("22. Create Product with stockQuantity provided")
+        void shouldCreateProductWithStockQuantity() {
+            ProductDto inputDto = ProductDto.builder()
+                    .name("Ceinture Cuir")
+                    .price(new BigDecimal("45.000"))
+                    .categoryId(1L)
+                    .stockQuantity(25)
+                    .build();
+
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+            when(productRepository.existsBySlugIgnoreCase("ceinture-cuir")).thenReturn(false);
+            when(productRepository.save(any(Product.class))).thenAnswer(invocation -> {
+                Product p = invocation.getArgument(0);
+                p.setId(10L);
+                return p;
+            });
+
+            ProductDto created = productService.create(inputDto);
+
+            assertNotNull(created);
+            assertEquals(25, created.getStockQuantity());
+        }
+
+        @Test
+        @DisplayName("23. Create Product with stockQuantity=null defaults to 0")
+        void shouldDefaultStockQuantityToZeroWhenNullOnCreate() {
+            ProductDto inputDto = ProductDto.builder()
+                    .name("Ceinture Cuir")
+                    .price(new BigDecimal("45.000"))
+                    .categoryId(1L)
+                    .stockQuantity(null)
+                    .build();
+
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+            when(productRepository.existsBySlugIgnoreCase("ceinture-cuir")).thenReturn(false);
+            when(productRepository.save(any(Product.class))).thenAnswer(invocation -> {
+                Product p = invocation.getArgument(0);
+                p.setId(10L);
+                return p;
+            });
+
+            ProductDto created = productService.create(inputDto);
+
+            assertNotNull(created);
+            assertEquals(0, created.getStockQuantity());
+        }
+
+        @Test
+        @DisplayName("24. Create Product with stockQuantity=0 is accepted")
+        void shouldAcceptZeroStockQuantityOnCreate() {
+            ProductDto inputDto = ProductDto.builder()
+                    .name("Ceinture Cuir")
+                    .price(new BigDecimal("45.000"))
+                    .categoryId(1L)
+                    .stockQuantity(0)
+                    .build();
+
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+            when(productRepository.existsBySlugIgnoreCase("ceinture-cuir")).thenReturn(false);
+            when(productRepository.save(any(Product.class))).thenAnswer(invocation -> {
+                Product p = invocation.getArgument(0);
+                p.setId(10L);
+                return p;
+            });
+
+            ProductDto created = productService.create(inputDto);
+
+            assertNotNull(created);
+            assertEquals(0, created.getStockQuantity());
+        }
+
+        @Test
+        @DisplayName("25. Create Product with negative stockQuantity throws BusinessException")
+        void shouldThrowWhenCreatingProductWithNegativeStockQuantity() {
+            ProductDto inputDto = ProductDto.builder()
+                    .name("Ceinture Cuir")
+                    .price(new BigDecimal("45.000"))
+                    .categoryId(1L)
+                    .stockQuantity(-5)
+                    .build();
+
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+            when(productRepository.existsBySlugIgnoreCase("ceinture-cuir")).thenReturn(false);
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> productService.create(inputDto));
+            assertTrue(ex.getMessage().contains("Stock quantity must be greater than or equal to 0"));
+            verify(productRepository, never()).save(any(Product.class));
+        }
+
+        @Test
+        @DisplayName("26. Update Product with new stockQuantity")
+        void shouldUpdateStockQuantity() {
+            when(productRepository.findById(1L)).thenReturn(Optional.of(sampleProduct));
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+            when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+            ProductDto updateDto = ProductDto.builder()
+                    .name("Portefeuille Homme Classique")
+                    .price(new BigDecimal("89.900"))
+                    .categoryId(1L)
+                    .stockQuantity(50)
+                    .build();
+
+            ProductDto updated = productService.update(1L, updateDto);
+
+            assertEquals(50, updated.getStockQuantity());
+        }
+
+        @Test
+        @DisplayName("27. Update Product with stockQuantity=null preserves existing value")
+        void shouldPreserveExistingStockQuantityWhenNullOnUpdate() {
+            sampleProduct.setStockQuantity(12);
+
+            when(productRepository.findById(1L)).thenReturn(Optional.of(sampleProduct));
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+            when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+            ProductDto updateDto = ProductDto.builder()
+                    .name("Portefeuille Homme Classique")
+                    .price(new BigDecimal("89.900"))
+                    .categoryId(1L)
+                    .stockQuantity(null)
+                    .build();
+
+            ProductDto updated = productService.update(1L, updateDto);
+
+            assertEquals(12, updated.getStockQuantity());
+        }
+
+        @Test
+        @DisplayName("28. Update Product with negative stockQuantity throws BusinessException")
+        void shouldThrowWhenUpdatingProductWithNegativeStockQuantity() {
+            when(productRepository.findById(1L)).thenReturn(Optional.of(sampleProduct));
+            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
+
+            ProductDto updateDto = ProductDto.builder()
+                    .name("Portefeuille Homme Classique")
+                    .price(new BigDecimal("89.900"))
+                    .categoryId(1L)
+                    .stockQuantity(-10)
+                    .build();
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> productService.update(1L, updateDto));
+            assertTrue(ex.getMessage().contains("Stock quantity must be greater than or equal to 0"));
+            verify(productRepository, never()).save(any(Product.class));
         }
     }
 }

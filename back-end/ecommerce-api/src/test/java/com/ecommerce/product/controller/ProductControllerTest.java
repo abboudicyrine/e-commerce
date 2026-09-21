@@ -56,6 +56,7 @@ class ProductControllerTest {
                 .description("Portefeuille élégant en cuir")
                 .price(new BigDecimal("89.900"))
                 .active(true)
+                .stockQuantity(12)
                 .categoryId(1L)
                 .categoryName("Portefeuilles Homme")
                 .build();
@@ -76,7 +77,8 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$.data.name").value("Portefeuille Homme Classique"))
                 .andExpect(jsonPath("$.data.slug").value("portefeuille-homme-classique"))
                 .andExpect(jsonPath("$.data.categoryId").value(1))
-                .andExpect(jsonPath("$.data.categoryName").value("Portefeuilles Homme"));
+                .andExpect(jsonPath("$.data.categoryName").value("Portefeuilles Homme"))
+                .andExpect(jsonPath("$.data.stockQuantity").value(12));
     }
 
     @Test
@@ -100,7 +102,8 @@ class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.id").value(1))
-                .andExpect(jsonPath("$.data.name").value("Portefeuille Homme Classique"));
+                .andExpect(jsonPath("$.data.name").value("Portefeuille Homme Classique"))
+                .andExpect(jsonPath("$.data.stockQuantity").value(12));
     }
 
     @Test
@@ -121,6 +124,7 @@ class ProductControllerTest {
                 .name("Portefeuille Homme Luxe")
                 .price(new BigDecimal("110.000"))
                 .categoryId(1L)
+                .stockQuantity(30)
                 .build();
 
         ProductDto updatedDto = ProductDto.builder()
@@ -130,6 +134,7 @@ class ProductControllerTest {
                 .price(new BigDecimal("110.000"))
                 .categoryId(1L)
                 .categoryName("Portefeuilles Homme")
+                .stockQuantity(30)
                 .active(true)
                 .build();
 
@@ -142,7 +147,8 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Product updated successfully"))
                 .andExpect(jsonPath("$.data.name").value("Portefeuille Homme Luxe"))
-                .andExpect(jsonPath("$.data.slug").value("portefeuille-homme-luxe"));
+                .andExpect(jsonPath("$.data.slug").value("portefeuille-homme-luxe"))
+                .andExpect(jsonPath("$.data.stockQuantity").value(30));
     }
 
     @Test
@@ -222,5 +228,41 @@ class ProductControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors.categoryId").exists());
+    }
+
+    @Test
+    @DisplayName("POST /api/admin/products with negative stockQuantity should return 400 Bad Request")
+    void shouldReturn400WhenStockQuantityIsNegativeOnCreate() throws Exception {
+        ProductDto invalidDto = ProductDto.builder()
+                .name("Produit Stock Negatif")
+                .price(new BigDecimal("50.000"))
+                .categoryId(1L)
+                .stockQuantity(-5)
+                .build();
+
+        mockMvc.perform(post("/api/admin/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidDto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errors.stockQuantity").exists());
+    }
+
+    @Test
+    @DisplayName("PUT /api/admin/products/{id} with negative stockQuantity should return 400 Bad Request")
+    void shouldReturn400WhenStockQuantityIsNegativeOnUpdate() throws Exception {
+        ProductDto invalidDto = ProductDto.builder()
+                .name("Produit Stock Negatif")
+                .price(new BigDecimal("50.000"))
+                .categoryId(1L)
+                .stockQuantity(-1)
+                .build();
+
+        mockMvc.perform(put("/api/admin/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidDto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errors.stockQuantity").exists());
     }
 }

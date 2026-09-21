@@ -17,6 +17,7 @@ public class ProductMapper {
                 .description(dto.getDescription() != null ? dto.getDescription().trim() : null)
                 .price(dto.getPrice())
                 .active(dto.getActive() != null ? dto.getActive() : true)
+                .stockQuantity(dto.getStockQuantity() != null ? dto.getStockQuantity() : 0)
                 .build();
     }
 
@@ -34,6 +35,7 @@ public class ProductMapper {
                 .slug(entity.getSlug())
                 .description(entity.getDescription())
                 .price(entity.getPrice())
+                .stockQuantity(entity.getStockQuantity() != null ? entity.getStockQuantity() : 0)
                 .active(entity.getActive())
                 .categoryId(categoryId)
                 .categoryName(categoryName)
@@ -59,6 +61,10 @@ public class ProductMapper {
 
         if (dto.getActive() != null) {
             entity.setActive(dto.getActive());
+        }
+
+        if (dto.getStockQuantity() != null) {
+            entity.setStockQuantity(dto.getStockQuantity());
         }
     }
 }

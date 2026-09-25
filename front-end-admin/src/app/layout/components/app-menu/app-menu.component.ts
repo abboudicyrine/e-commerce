@@ -1,0 +1,47 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MenuItem } from 'primeng/api';
+import { AppMenuitemComponent } from '../app-menuitem/app-menuitem.component';
+
+@Component({
+    selector: 'app-menu',
+    standalone: true,
+    imports: [CommonModule, AppMenuitemComponent, RouterModule],
+    templateUrl: './app-menu.component.html',
+    styleUrl: './app-menu.component.scss'
+})
+export class AppMenuComponent implements OnInit {
+    model: MenuItem[] = [];
+
+    ngOnInit(): void {
+        this.model = [
+            {
+                label: 'Général',
+                items: [
+                    { label: 'Tableau de bord', icon: 'pi pi-fw pi-home', routerLink: ['/dashboard'] }
+                ]
+            },
+            {
+                label: 'Catalogue',
+                items: [
+                    { label: 'Catégories', icon: 'pi pi-fw pi-tags', routerLink: ['/categories'] },
+                    { label: 'Produits', icon: 'pi pi-fw pi-box', routerLink: ['/products'] }
+                ]
+            },
+            {
+                label: 'Ventes',
+                items: [
+                    { label: 'Commandes', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/orders'] }
+                ]
+            },
+            {
+                label: 'Administration',
+                items: [
+                    { label: 'Administrateurs', icon: 'pi pi-fw pi-users', routerLink: ['/admins'] },
+                    { label: 'Messages & Contact', icon: 'pi pi-fw pi-envelope', routerLink: ['/contact'] }
+                ]
+            }
+        ];
+    }
+}

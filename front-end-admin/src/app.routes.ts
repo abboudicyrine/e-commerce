@@ -1,23 +1,51 @@
 import { Routes } from '@angular/router';
-import { AppLayout } from './app/layout/component/app.layout';
-import { Dashboard } from './app/pages/dashboard/dashboard';
-import { Documentation } from './app/pages/documentation/documentation';
-import { Landing } from './app/pages/landing/landing';
-import { Notfound } from './app/pages/notfound/notfound';
+import { AppLayoutComponent } from './app/layout/components/app-layout/app-layout.component';
 
 export const appRoutes: Routes = [
     {
         path: '',
-        component: AppLayout,
+        component: AppLayoutComponent,
         children: [
-            { path: '', component: Dashboard },
-            { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
-            { path: 'documentation', component: Documentation },
-            { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }
+            { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+            {
+                path: 'dashboard',
+                loadComponent: () =>
+                    import('./app/features/dashboard/dashboard.component').then((m) => m.DashboardComponent)
+            },
+            {
+                path: 'categories',
+                loadComponent: () =>
+                    import('./app/features/categories/categories.component').then((m) => m.CategoriesComponent)
+            },
+            {
+                path: 'products',
+                loadComponent: () =>
+                    import('./app/features/products/products.component').then((m) => m.ProductsComponent)
+            },
+            {
+                path: 'orders',
+                loadComponent: () =>
+                    import('./app/features/orders/orders.component').then((m) => m.OrdersComponent)
+            },
+            {
+                path: 'admins',
+                loadComponent: () =>
+                    import('./app/features/admins/admins.component').then((m) => m.AdminsComponent)
+            },
+            {
+                path: 'contact',
+                loadComponent: () =>
+                    import('./app/features/contact/contact.component').then((m) => m.ContactComponent)
+            }
         ]
     },
-    { path: 'landing', component: Landing },
-    { path: 'notfound', component: Notfound },
-    { path: 'auth', loadChildren: () => import('./app/pages/auth/auth.routes') },
-    { path: '**', redirectTo: '/notfound' }
+    {
+        path: 'login',
+        loadComponent: () =>
+            import('./app/features/auth/login/login.component').then((m) => m.LoginComponent)
+    },
+    {
+        path: '**',
+        redirectTo: 'dashboard'
+    }
 ];

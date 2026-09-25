@@ -1,0 +1,37 @@
+<div class="layout-topbar">
+    <div class="layout-topbar-logo-container">
+        <button type="button" class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()" aria-label="Menu principal">
+            <i class="pi pi-bars"></i>
+        </button>
+        <a class="layout-topbar-logo" routerLink="/dashboard">
+            <div class="admin-brand-icon">
+                <i class="pi pi-shopping-bag"></i>
+            </div>
+            <div class="admin-brand-text">
+                <span class="admin-brand-title">E-COMMERCE</span>
+                <span class="admin-brand-sub">ADMINISTRATION</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="layout-topbar-actions">
+        <div class="layout-config-menu">
+            <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()" aria-label="Basculer le thème">
+                <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
+            </button>
+        </div>
+
+        <div class="layout-topbar-menu">
+            <div class="layout-topbar-menu-content">
+                <button type="button" class="layout-topbar-action" aria-label="Notifications">
+                    <i class="pi pi-bell"></i>
+                    <span>Notifications</span>
+                </button>
+                <button type="button" class="layout-topbar-action" aria-label="Profil administrateur">
+                    <i class="pi pi-user"></i>
+                    <span>Profil</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

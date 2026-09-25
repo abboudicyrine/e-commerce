@@ -1,0 +1,46 @@
+.empty-state-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    background-color: var(--surface-card, #ffffff);
+    border-radius: var(--content-border-radius, 1rem);
+    border: 2px dashed var(--surface-border, #e2e8f0);
+}
+
+.empty-state-icon-wrapper {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 9999px;
+    background-color: var(--surface-ground, #f8fafc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.empty-state-icon {
+    font-size: 2.25rem;
+    color: var(--text-color-secondary, #64748b);
+}
+
+.empty-state-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-color, #1e293b);
+    margin: 0 0 0.5rem 0;
+}
+
+.empty-state-description {
+    font-size: 0.875rem;
+    color: var(--text-color-secondary, #64748b);
+    max-width: 28rem;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.empty-state-actions {
+    margin-top: 1.5rem;
+}

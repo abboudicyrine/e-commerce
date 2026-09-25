@@ -1,0 +1,22 @@
+<app-top-progress-bar></app-top-progress-bar>
+
+@if (loader.overlayVisible()) {
+    <app-loader-overlay label="Chargement en cours..."></app-loader-overlay>
+}
+
+<div class="layout-wrapper" [ngClass]="containerClass()">
+    <p-toast></p-toast>
+    <p-confirmDialog></p-confirmDialog>
+
+    <app-topbar></app-topbar>
+    <app-sidebar></app-sidebar>
+
+    <div class="layout-main-container">
+        <div class="layout-main">
+            <router-outlet></router-outlet>
+        </div>
+        <app-footer></app-footer>
+    </div>
+
+    <div class="layout-mask" (click)="hideMenu()"></div>
+</div>

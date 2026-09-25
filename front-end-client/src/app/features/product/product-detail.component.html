@@ -1,0 +1,17 @@
+<app-page-header
+    [title]="'Détail du Produit : ' + (slug || 'Article')"
+    subtitle="Informations, spécifications et ajout au panier"
+    [items]="[
+        { label: 'Boutique', routerLink: '/shop' },
+        { label: slug || 'Produit' }
+    ]">
+</app-page-header>
+
+<app-empty-state
+    title="Fiche produit en préparation"
+    description="La vue détaillée du produit avec sélection de variantes et gestion du stock sera développée lors de la phase produit."
+    icon="pi pi-box">
+    <a routerLink="/shop" class="text-emerald-600 font-semibold hover:underline">
+        ← Retourner à la boutique
+    </a>
+</app-empty-state>

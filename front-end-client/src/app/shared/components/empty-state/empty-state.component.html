@@ -1,0 +1,10 @@
+<div class="empty-state-container">
+    <div class="empty-state-icon-wrapper">
+        <i [class]="icon() + ' empty-state-icon'"></i>
+    </div>
+    <h3 class="empty-state-title">{{ title() }}</h3>
+    <p class="empty-state-description">{{ description() }}</p>
+    <div class="empty-state-actions">
+        <ng-content></ng-content>
+    </div>
+</div>

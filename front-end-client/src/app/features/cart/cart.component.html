@@ -1,0 +1,15 @@
+<app-page-header
+    title="Votre Panier"
+    subtitle="Récapitulatif des articles sélectionnés">
+</app-page-header>
+
+<app-empty-state
+    title="Votre panier est vide"
+    description="Vous n'avez pas encore ajouté d'articles à votre panier. Parcourez notre catalogue pour découvrir nos offres."
+    icon="pi pi-shopping-cart">
+    <div class="mt-4">
+        <a routerLink="/shop">
+            <p-button label="Commencer mes achats" icon="pi pi-arrow-right" iconPos="right"></p-button>
+        </a>
+    </div>
+</app-empty-state>

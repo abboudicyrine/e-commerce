@@ -1,0 +1,23 @@
+.top-progress-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 100000;
+    overflow: hidden;
+    background-color: transparent;
+}
+
+.top-progress-indicator {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #10b981 100%);
+    background-size: 200% 100%;
+    animation: top-bar-motion 1.8s linear infinite;
+}
+
+@keyframes top-bar-motion {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}

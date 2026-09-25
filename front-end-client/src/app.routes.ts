@@ -1,0 +1,45 @@
+import { Routes } from '@angular/router';
+import { MainLayoutComponent } from './app/layout/components/main-layout/main-layout.component';
+
+export const appRoutes: Routes = [
+    {
+        path: '',
+        component: MainLayoutComponent,
+        children: [
+            {
+                path: '',
+                loadComponent: () =>
+                    import('./app/features/home/home.component').then((m) => m.HomeComponent)
+            },
+            {
+                path: 'shop',
+                loadComponent: () =>
+                    import('./app/features/shop/shop.component').then((m) => m.ShopComponent)
+            },
+            {
+                path: 'product/:slug',
+                loadComponent: () =>
+                    import('./app/features/product/product-detail.component').then((m) => m.ProductDetailComponent)
+            },
+            {
+                path: 'cart',
+                loadComponent: () =>
+                    import('./app/features/cart/cart.component').then((m) => m.CartComponent)
+            },
+            {
+                path: 'checkout',
+                loadComponent: () =>
+                    import('./app/features/checkout/checkout.component').then((m) => m.CheckoutComponent)
+            },
+            {
+                path: 'contact',
+                loadComponent: () =>
+                    import('./app/features/contact/contact.component').then((m) => m.ContactComponent)
+            }
+        ]
+    },
+    {
+        path: '**',
+        redirectTo: ''
+    }
+];

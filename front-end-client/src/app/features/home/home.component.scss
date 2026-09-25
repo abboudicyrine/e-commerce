@@ -1,0 +1,106 @@
+.store-hero {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.05) 100%);
+    border: 1px solid var(--surface-border, #e2e8f0);
+    border-radius: 2rem;
+    padding: 4rem 2rem;
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.hero-content {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: 9999px;
+    background-color: rgba(16, 185, 129, 0.15);
+    color: var(--primary-color, #10b981);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--text-color, #1e293b);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin: 0 0 1.25rem 0;
+
+    @media (min-width: 768px) {
+        font-size: 3.25rem;
+    }
+}
+
+.hero-description {
+    font-size: 1.1rem;
+    color: var(--text-color-secondary, #64748b);
+    line-height: 1.6;
+    margin: 0 0 2rem 0;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.hero-cta, .hero-secondary-cta {
+    text-decoration: none;
+}
+
+.store-advantages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.advantage-card {
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--surface-border, #e2e8f0);
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05);
+    }
+}
+
+.advantage-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--primary-color, #10b981);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1.25rem auto;
+}
+
+.advantage-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-color, #1e293b);
+    margin: 0 0 0.5rem 0;
+}
+
+.advantage-desc {
+    font-size: 0.875rem;
+    color: var(--text-color-secondary, #64748b);
+    margin: 0;
+    line-height: 1.5;
+}

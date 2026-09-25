@@ -1,0 +1,18 @@
+<app-top-progress-bar></app-top-progress-bar>
+
+@if (loader.overlayVisible()) {
+    <app-loader-overlay label="Chargement de la boutique..."></app-loader-overlay>
+}
+
+<div class="store-layout-wrapper">
+    <p-toast></p-toast>
+    <p-confirmDialog></p-confirmDialog>
+
+    <app-store-header></app-store-header>
+
+    <main class="store-layout-content">
+        <router-outlet></router-outlet>
+    </main>
+
+    <app-store-footer></app-store-footer>
+</div>

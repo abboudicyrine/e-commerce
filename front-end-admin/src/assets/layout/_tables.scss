@@ -75,8 +75,8 @@
     .p-datatable {
         .p-datatable-tbody > tr {
             &:hover {
-                background-color: rgba(var(--onas-primary-rgb), 0.05) !important;
-                box-shadow: inset 4px 0 0 var(--onas-table-header-bg-alt);
+                background-color: var(--app-primary-soft) !important;
+                box-shadow: inset 4px 0 0 var(--app-accent);
             }
             
             > td {

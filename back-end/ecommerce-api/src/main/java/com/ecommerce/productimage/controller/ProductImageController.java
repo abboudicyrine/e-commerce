@@ -54,6 +54,24 @@ public class ProductImageController {
         return ResponseEntity.ok(ApiResponse.successMessage("Image deleted successfully"));
     }
 
+    @PutMapping("/api/admin/products/{productId}/images/{imageId}/move-up")
+    public ResponseEntity<ApiResponse<List<ProductImageDto>>> moveUp(
+            @PathVariable Long productId,
+            @PathVariable Long imageId
+    ) {
+        List<ProductImageDto> images = productImageService.moveUp(productId, imageId);
+        return ResponseEntity.ok(ApiResponse.success("Image order updated successfully", images));
+    }
+
+    @PutMapping("/api/admin/products/{productId}/images/{imageId}/move-down")
+    public ResponseEntity<ApiResponse<List<ProductImageDto>>> moveDown(
+            @PathVariable Long productId,
+            @PathVariable Long imageId
+    ) {
+        List<ProductImageDto> images = productImageService.moveDown(productId, imageId);
+        return ResponseEntity.ok(ApiResponse.success("Image order updated successfully", images));
+    }
+
     @GetMapping("/api/public/images/products/{productId}/{fileName}")
     public ResponseEntity<Resource> serveImage(
             @PathVariable Long productId,

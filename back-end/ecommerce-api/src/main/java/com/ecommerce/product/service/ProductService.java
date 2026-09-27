@@ -4,19 +4,25 @@ import com.ecommerce.category.entity.Category;
 import com.ecommerce.category.repository.CategoryRepository;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ResourceNotFoundException;
+import com.ecommerce.product.dto.ProductCatalogDto;
 import com.ecommerce.product.dto.ProductDto;
 import com.ecommerce.product.entity.Product;
 import com.ecommerce.product.mapper.ProductMapper;
 import com.ecommerce.product.repository.ProductRepository;
+import com.ecommerce.productimage.entity.ProductImage;
+import com.ecommerce.productimage.repository.ProductImageRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +32,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+    private final ProductImageRepository productImageRepository;
 
     @Transactional
     public ProductDto create(ProductDto dto) {
@@ -136,6 +143,68 @@ public class ProductService {
         return productRepository.findAll().stream()
                 .map(productMapper::toDto)
                 .toList();
+    }
+
+    public List<ProductCatalogDto> findPublicCatalog(Long categoryId) {
+        List<Product> products = (categoryId != null)
+                ? productRepository.findByCategoryIdAndActiveTrueAndCategoryActiveTrueOrderByCreatedAtDesc(categoryId)
+                : productRepository.findByActiveTrueAndCategoryActiveTrueOrderByCreatedAtDesc();
+
+        if (products.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> productIds = products.stream().map(Product::getId).toList();
+        List<ProductImage> mainImages = productImageRepository.findByMainImageTrueAndProductIdIn(productIds);
+
+        Map<Long, String> mainImageMap = mainImages.stream()
+                .filter(img -> img.getProduct() != null && img.getProduct().getId() != null)
+                .collect(Collectors.toMap(
+                        img -> img.getProduct().getId(),
+                        img -> "/api/public/images/products/" + img.getProduct().getId() + "/" + img.getFileName(),
+                        (existing, replacing) -> existing
+                ));
+
+        return products.stream()
+                .map(p -> ProductCatalogDto.builder()
+                        .id(p.getId())
+                        .name(p.getName())
+                        .slug(p.getSlug())
+                        .description(p.getDescription())
+                        .price(p.getPrice())
+                        .stockQuantity(p.getStockQuantity() != null ? p.getStockQuantity() : 0)
+                        .active(p.getActive())
+                        .categoryId(p.getCategory() != null ? p.getCategory().getId() : null)
+                        .categoryName(p.getCategory() != null ? p.getCategory().getName() : null)
+                        .categorySlug(p.getCategory() != null ? p.getCategory().getSlug() : null)
+                        .mainImageUrl(mainImageMap.get(p.getId()))
+                        .createdAt(p.getCreatedAt())
+                        .build())
+                .toList();
+    }
+
+    public ProductCatalogDto findPublicBySlug(String slug) {
+        Product p = productRepository.findBySlugIgnoreCaseAndActiveTrueAndCategoryActiveTrue(slug)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "slug", slug));
+
+        String mainImageUrl = productImageRepository.findByProductIdAndMainImageTrue(p.getId())
+                .map(img -> "/api/public/images/products/" + p.getId() + "/" + img.getFileName())
+                .orElse(null);
+
+        return ProductCatalogDto.builder()
+                .id(p.getId())
+                .name(p.getName())
+                .slug(p.getSlug())
+                .description(p.getDescription())
+                .price(p.getPrice())
+                .stockQuantity(p.getStockQuantity() != null ? p.getStockQuantity() : 0)
+                .active(p.getActive())
+                .categoryId(p.getCategory() != null ? p.getCategory().getId() : null)
+                .categoryName(p.getCategory() != null ? p.getCategory().getName() : null)
+                .categorySlug(p.getCategory() != null ? p.getCategory().getSlug() : null)
+                .mainImageUrl(mainImageUrl)
+                .createdAt(p.getCreatedAt())
+                .build();
     }
 
     @Transactional

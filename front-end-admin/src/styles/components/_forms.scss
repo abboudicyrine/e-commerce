@@ -1,0 +1,29 @@
+// ============================================================================
+// FORM CONVENTIONS
+// front-end-admin
+// ============================================================================
+@use '../theme/tokens' as *;
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-spacing-xs);
+    margin-bottom: var(--app-spacing-md);
+}
+
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--app-text);
+}
+
+.form-hint {
+    font-size: 0.75rem;
+    color: var(--app-text-secondary);
+}
+
+.form-error {
+    font-size: 0.75rem;
+    color: var(--app-danger);
+    margin-top: 0.25rem;
+}

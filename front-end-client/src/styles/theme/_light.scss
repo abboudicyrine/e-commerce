@@ -1,0 +1,72 @@
+// ============================================================================
+// LIGHT THEME CONFIGURATION
+// front-end-client
+// ============================================================================
+@use 'tokens' as *;
+
+:root {
+    // Brand Tokens
+    --app-primary: #{$primary};
+    --app-primary-hover: #{$primary-hover};
+    --app-primary-soft: #{$primary-soft};
+
+    --app-accent: #{$accent};
+    --app-accent-soft: #{$accent-soft};
+
+    // Neutrals
+    --app-background: #{$background};
+    --app-surface: #{$surface};
+    --app-surface-elevated: #{$surface-elevated};
+
+    --app-text: #{$text-primary};
+    --app-text-secondary: #{$text-secondary};
+
+    --app-border: #{$border};
+
+    // Semantic Colors
+    --app-success: #{$success};
+    --app-warning: #{$warning};
+    --app-danger: #{$danger};
+    --app-info: #{$info};
+
+    // Structural Tokens
+    --app-radius-xs: #{$radius-xs};
+    --app-radius-sm: #{$radius-sm};
+    --app-radius-md: #{$radius-md};
+    --app-radius-lg: #{$radius-lg};
+    --app-radius-xl: #{$radius-xl};
+    --app-radius-full: #{$radius-full};
+
+    --app-spacing-xs: #{$spacing-xs};
+    --app-spacing-sm: #{$spacing-sm};
+    --app-spacing-md: #{$spacing-md};
+    --app-spacing-lg: #{$spacing-lg};
+    --app-spacing-xl: #{$spacing-xl};
+    --app-spacing-2xl: #{$spacing-2xl};
+
+    --app-shadow-card: #{$shadow-card};
+    --app-shadow-lg: #{$shadow-lg};
+
+    --app-header-height: #{$header-height};
+    --app-header-height-scrolled: #{$header-height-scrolled};
+
+    --app-transition: #{$transition-base};
+    --app-transition-smooth: #{$transition-smooth};
+
+    // PrimeNG Global Mappings
+    --p-primary-color: var(--app-primary);
+    --p-primary-hover-color: var(--app-primary-hover);
+    --p-primary-active-color: var(--app-primary-hover);
+    --p-primary-contrast-color: #ffffff;
+    --p-highlight-background: var(--app-primary-soft);
+    --p-highlight-color: var(--app-primary);
+    --p-highlight-focus-background: var(--app-primary-soft);
+    --p-highlight-focus-color: var(--app-primary);
+
+    --p-content-background: var(--app-surface);
+    --p-content-border-color: var(--app-border);
+    --p-content-color: var(--app-text);
+    --p-text-color: var(--app-text);
+    --p-text-muted-color: var(--app-text-secondary);
+    --p-surface-ground: var(--app-background);
+}

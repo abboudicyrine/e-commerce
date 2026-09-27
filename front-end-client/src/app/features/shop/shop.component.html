@@ -1,10 +1,110 @@
-<app-page-header
-    title="Boutique"
-    subtitle="Découvrez l'ensemble de nos articles disponibles">
-</app-page-header>
+<section class="flex flex-col items-center text-center pt-8 pb-6 px-4">
+    <h1 class="text-2xl md:text-3xl font-semibold uppercase tracking-[0.16em] text-[var(--app-text)] mb-2.5 text-center">
+        LA COLLECTION
+    </h1>
+    <p class="text-sm sm:text-base text-[var(--app-text-secondary)] max-w-lg mx-auto text-center leading-relaxed m-0">
+        Découvrez notre sélection Maison M,<br />
+        pensée pour accompagner votre quotidien.
+    </p>
+    <div class="flex items-center justify-center gap-3 mt-3 select-none" aria-hidden="true">
+        <span class="w-8 h-px bg-[var(--app-accent)] opacity-60"></span>
+        <span class="text-[0.45rem] text-[var(--app-accent)] leading-none opacity-85">◆</span>
+        <span class="w-8 h-px bg-[var(--app-accent)] opacity-60"></span>
+    </div>
+</section>
 
-<app-empty-state
-    title="Catalogue en cours de chargement"
-    description="Les produits du catalogue seront affichés ici dès l'intégration de la feature boutique."
-    icon="pi pi-th-large">
-</app-empty-state>
+<div class="shop-container">
+    <!-- Filters & Search Toolbar -->
+    <section class="shop-toolbar">
+        <!-- Category Navigation -->
+        <nav class="shop-categories-nav" aria-label="Filtrer par catégorie">
+            <button 
+                type="button" 
+                class="category-nav-link" 
+                [class.active]="selectedCategoryId() === null"
+                (click)="selectCategory(null)">
+                TOUS
+            </button>
+
+            @for (cat of categories(); track cat.id) {
+                <button 
+                    type="button" 
+                    class="category-nav-link" 
+                    [class.active]="selectedCategoryId() === cat.id"
+                    (click)="selectCategory(cat.id)">
+                    {{ cat.name }}
+                </button>
+            }
+        </nav>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72">
+            <p-iconfield class="w-full">
+                <p-inputicon class="pi pi-search"></p-inputicon>
+                <input 
+                    pInputText 
+                    type="text" 
+                    [value]="searchQuery()"
+                    (input)="onSearchChange($event)"
+                    placeholder="Rechercher..."
+                    class="shop-search-input" />
+            </p-iconfield>
+
+            @if (searchQuery()) {
+                <button 
+                    type="button" 
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--app-text-secondary)] hover:text-[var(--app-accent)] p-1" 
+                    (click)="searchQuery.set('')"
+                    aria-label="Effacer la recherche">
+                    <i class="pi pi-times text-xs"></i>
+                </button>
+            }
+        </div>
+    </section>
+
+    <!-- Active Filters Reset Bar (when filter or search is active) -->
+    @if (selectedCategoryId() !== null || searchQuery()) {
+        <div class="flex justify-end -mt-4 mb-6">
+            <button 
+                type="button" 
+                class="text-xs text-[var(--app-accent)] hover:underline inline-flex items-center gap-1 cursor-pointer" 
+                (click)="resetFilters()">
+                <i class="pi pi-filter-slash"></i>
+                Réinitialiser les filtres
+            </button>
+        </div>
+    }
+
+    <!-- Products Grid -->
+    @if (filteredProducts().length > 0) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @for (prod of filteredProducts(); track prod.id) {
+                <app-product-card [product]="prod"></app-product-card>
+            }
+        </div>
+    } @else {
+        <!-- Empty States -->
+        <div class="p-8 bg-surface border border-surface rounded-2xl">
+            @if (products().length === 0 && !isLoading()) {
+                <app-empty-state
+                    title="Aucun article disponible"
+                    description="Notre catalogue est en cours de réapprovisionnement. Revenez très bientôt découvrir nos nouveautés !"
+                    icon="pi pi-shopping-bag">
+                </app-empty-state>
+            } @else if (filteredProducts().length === 0) {
+                <app-empty-state
+                    title="Aucun résultat trouvé"
+                    description="Aucun produit ne correspond à vos critères de recherche. Essayez de modifier vos filtres."
+                    icon="pi pi-search">
+                </app-empty-state>
+                <div class="flex justify-center mt-4">
+                    <p-button 
+                        label="Voir tous les produits" 
+                        icon="pi pi-refresh" 
+                        (click)="resetFilters()">
+                    </p-button>
+                </div>
+            }
+        </div>
+    }
+</div>

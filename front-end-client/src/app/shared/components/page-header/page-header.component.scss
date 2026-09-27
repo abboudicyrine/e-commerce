@@ -1,8 +1,10 @@
 .page-header-container {
     margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--app-border);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--app-spacing-sm);
 }
 
 .page-header-top {
@@ -10,7 +12,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: var(--app-spacing-md);
 }
 
 .page-header-titles {
@@ -18,18 +20,24 @@
 }
 
 .page-header-title {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--text-color, #1e293b);
-    letter-spacing: -0.025em;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--app-text);
+    letter-spacing: -0.015em;
     margin: 0;
+
+    @media (min-width: 768px) {
+        font-size: 2.25rem;
+    }
 }
 
 .page-header-subtitle {
     font-size: 0.95rem;
-    color: var(--text-color-secondary, #64748b);
+    color: var(--app-text-secondary);
     font-weight: 400;
-    margin: 0.25rem 0 0 0;
+    line-height: 1.6;
+    margin: 0.35rem 0 0 0;
+    max-width: 650px;
 }
 
 .page-header-actions {
@@ -42,5 +50,14 @@
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+
+    .p-breadcrumb-item-link {
+        color: var(--app-text-secondary) !important;
+        transition: color var(--app-transition);
+
+        &:hover {
+            color: var(--app-primary) !important;
+        }
+    }
 }

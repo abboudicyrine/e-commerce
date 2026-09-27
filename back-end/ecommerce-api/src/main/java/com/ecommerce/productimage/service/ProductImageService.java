@@ -141,6 +141,84 @@ public class ProductImageService {
         return localFileStorageService.load(relativePath);
     }
 
+    @Transactional
+    public List<ProductImageDto> moveUp(Long productId, Long imageId) {
+        if (!productRepository.existsById(productId)) {
+            throw new ResourceNotFoundException("Product", "id", productId);
+        }
+
+        ProductImage targetImage = productImageRepository.findById(imageId)
+                .orElseThrow(() -> new ResourceNotFoundException("ProductImage", "id", imageId));
+
+        if (!targetImage.getProduct().getId().equals(productId)) {
+            throw new BusinessException(String.format("Image with id %d does not belong to product %d", imageId, productId));
+        }
+
+        List<ProductImage> allImages = new java.util.ArrayList<>(productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(productId));
+        int index = -1;
+        for (int i = 0; i < allImages.size(); i++) {
+            if (allImages.get(i).getId().equals(imageId)) {
+                index = i;
+                break;
+            }
+        }
+
+        if (index > 0) {
+            ProductImage previous = allImages.get(index - 1);
+            allImages.set(index - 1, targetImage);
+            allImages.set(index, previous);
+
+            for (int i = 0; i < allImages.size(); i++) {
+                allImages.get(i).setDisplayOrder(i + 1);
+            }
+
+            productImageRepository.saveAll(allImages);
+        }
+
+        return allImages.stream()
+                .map(productImageMapper::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public List<ProductImageDto> moveDown(Long productId, Long imageId) {
+        if (!productRepository.existsById(productId)) {
+            throw new ResourceNotFoundException("Product", "id", productId);
+        }
+
+        ProductImage targetImage = productImageRepository.findById(imageId)
+                .orElseThrow(() -> new ResourceNotFoundException("ProductImage", "id", imageId));
+
+        if (!targetImage.getProduct().getId().equals(productId)) {
+            throw new BusinessException(String.format("Image with id %d does not belong to product %d", imageId, productId));
+        }
+
+        List<ProductImage> allImages = new java.util.ArrayList<>(productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(productId));
+        int index = -1;
+        for (int i = 0; i < allImages.size(); i++) {
+            if (allImages.get(i).getId().equals(imageId)) {
+                index = i;
+                break;
+            }
+        }
+
+        if (index >= 0 && index < allImages.size() - 1) {
+            ProductImage next = allImages.get(index + 1);
+            allImages.set(index + 1, targetImage);
+            allImages.set(index, next);
+
+            for (int i = 0; i < allImages.size(); i++) {
+                allImages.get(i).setDisplayOrder(i + 1);
+            }
+
+            productImageRepository.saveAll(allImages);
+        }
+
+        return allImages.stream()
+                .map(productImageMapper::toDto)
+                .toList();
+    }
+
     public String getContentType(String fileName) {
         return localFileStorageService.determineContentType(fileName);
     }

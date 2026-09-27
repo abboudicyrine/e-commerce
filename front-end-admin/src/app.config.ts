@@ -1,7 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter, withEnabledBlockingInitialNavigation, withInMemoryScrolling } from '@angular/router';
-import Aura from '@primeuix/themes/aura';
+import { AppThemePreset } from './app/core/config/theme.preset';
 import { providePrimeNG } from 'primeng/config';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { appRoutes } from './app.routes';
@@ -17,7 +17,7 @@ export const appConfig: ApplicationConfig = {
         provideHttpClient(withInterceptors([authInterceptor, loaderInterceptor, errorInterceptor])),
         provideZonelessChangeDetection(),
         providePrimeNG({
-            theme: { preset: Aura, options: { darkModeSelector: '.app-dark' } }
+            theme: { preset: AppThemePreset, options: { darkModeSelector: '.app-dark' } }
         }),
         MessageService,
         ConfirmationService

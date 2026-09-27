@@ -1,8 +1,8 @@
 .page-header-container {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--app-spacing-lg);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--app-spacing-xs);
 }
 
 .page-header-top {
@@ -10,7 +10,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: var(--app-spacing-md);
 }
 
 .page-header-titles {
@@ -20,14 +20,14 @@
 .page-header-title {
     font-size: 1.75rem;
     font-weight: 800;
-    color: var(--text-color, #1e293b);
+    color: var(--app-text);
     letter-spacing: -0.025em;
     margin: 0;
 }
 
 .page-header-subtitle {
     font-size: 0.875rem;
-    color: var(--text-color-secondary, #64748b);
+    color: var(--app-text-secondary);
     font-weight: 500;
     margin: 0.25rem 0 0 0;
 }

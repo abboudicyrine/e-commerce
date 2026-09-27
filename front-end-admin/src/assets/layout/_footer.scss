@@ -17,7 +17,7 @@
         .footer-title {
             font-size: 1.0rem;
             font-weight: 900;
-            color: var(--blue-600);
+            color: var(--app-primary);
             text-transform: uppercase;
             letter-spacing: 0.25em;
             display: flex;
@@ -29,15 +29,15 @@
             .title-line {
                 width: 2rem;
                 height: 2px;
-                background-color: var(--onas-ui-text-accent);
-                opacity: 0.2;
+                background-color: var(--app-accent);
+                opacity: 0.4;
             }
         }
 
         .footer-link {
             font-size: 0.925rem;
             font-weight: 700;
-            color: var(--blue-600);
+            color: var(--app-text-secondary);
             display: flex;
             align-items: center;
             gap: 0.5rem;

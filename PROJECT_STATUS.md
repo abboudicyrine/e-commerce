@@ -1,8 +1,9 @@
 # E-Commerce Project Status
 
-**Current Phase:** Transition from Architecture Foundations to Admin Authentication  
+**Current Phase:** Admin Authentication Completed -> Transition to Stock Admin UI / Dashboard  
 **Backend:** `ecommerce-api` (Spring Boot 3 / Java 21 / PostgreSQL)  
 **Frontends:** `front-end-admin` & `front-end-client` (Angular 21 / PrimeNG 21 / Tailwind v4)  
+
 
 ---
 
@@ -249,12 +250,193 @@ Both frontends have been initialized and aligned with the architectural referenc
 * Initial shells created: `auth/login`, `dashboard`, `categories`, `products`, `orders`.
 * Build verified: `dist/sakai-ng` compiled cleanly with 0 errors and 0 warnings.
 
+### `Category Front Admin` — DONE
+* **Feature Architecture**: `src/app/features/categories/` (`models/`, `services/`, `pages/category-list/`, `categories.routes.ts`).
+* **Table Category**: `p-table` PrimeNG responsive avec pagination, tri, et colonnes (Nom, Slug, Description, Statut, Date de création, Actions).
+* **Create & Edit Dialog**: Formulaire réactif unifié dans `p-dialog` (`name` requis 2-100 car., `description` optionnelle, `active` bascule via `p-toggleswitch`).
+* **Slug automatique**: Conforme au backend, généré côté serveur sans saisie manuelle.
+* **Suppression sécurisée**: Dialogue de confirmation PrimeNG (`ConfirmationService` / `p-confirmDialog`).
+* **Recherche & Filtrage**: Recherche globale instantanée sur le nom et le slug.
+* **Statut**: Affichage par badge PrimeNG `p-tag` (`Actif` / `Inactif`).
+* **Intégration API**: `CategoryService` étendant `BaseApiService` avec contrat `ApiResponse<T>` et gestion des erreurs/toasts globale.
+* **Vérifications**: Build Angular 21 sans erreur, tests manuels complets validés contre l'API REST.
+
+### `Product Front Admin` — DONE
+* **Feature Architecture**: `src/app/features/products/` (`models/`, `services/`, `pages/product-list/`, `products.routes.ts`).
+* **Table Product**: `p-table` PrimeNG responsive avec pagination (10, 25, 50), tri sur toutes les colonnes clés (Nom, Slug, Catégorie, Prix, Stock, Statut, Date de création) et actions (Modifier, Images, Supprimer).
+* **Create & Edit Dialog**: Formulaire réactif unifié dans `p-dialog` (`name` requis 2-150 car., `categoryId` requis via `p-select` alimenté par `CategoryService.getAll()`, `price` requis >= 0 via `p-inputnumber` en DT, `stockQuantity` requis >= 0 via `p-inputnumber`, `description` optionnelle via `p-textarea`, `active` bascule via `p-toggleswitch`).
+* **Gestion du Stock**: Affichage par badge dynamique (`p-tag` success si > 10, warn si 1-10, danger "Rupture" si 0).
+* **Formatage du Prix**: Affichage en Dinars Tunisiens avec 3 décimales (`1.3-3 DT`).
+* **Slug automatique**: Conforme au backend, affiché en badge monospacé lecture seule.
+* **Suppression sécurisée**: Dialogue de confirmation PrimeNG (`ConfirmationService` / `p-confirmDialog`).
+* **Recherche & Filtrage**: Recherche globale instantanée sur le nom, le slug, la catégorie et la description.
+* **Statut**: Affichage par badge PrimeNG `p-tag` (`Actif` / `Inactif`).
+* **Intégration API**: `ProductService` étendant `BaseApiService` avec contrat `ApiResponse<T>` et gestion des erreurs/toasts globale.
+* **Design System**: Strictement conforme à `DESIGN_SYSTEM.md` et à la charte Aubergine/Gold, 0 couleur hardcodée.
+* **Vérifications**: Build Angular 21 sans erreur (`BUILD SUCCESS`).
+
+### `ProductImage Front Admin` — DONE
+* **Intégration directe dans la feature Product** : Aucune entrée superflue dans la sidebar ; accessible via l'action "Images" (`pi pi-images`) de chaque produit dans `ProductList`.
+* **Architecture modulaire & isolée** : Composant dédié `ProductImagesComponent` dans `src/app/features/products/components/product-images/` (`.ts`, `.html`, `.scss` séparés, 0 template/style inline).
+* **Modèle conforme** : `ProductImage` aligné fidèlement sur le `ProductImageDto` du backend (`id`, `productId`, `fileName`, `url`, `mainImage`, `displayOrder`, `createdAt`).
+* **Service dédié** : `ProductImageService` étendant `BaseApiService` avec résolution dynamique de l'URL publique des images.
+* **Téléversement multiple** : Composant `p-fileupload` PrimeNG (`multiple="true"`, `accept="image/jpeg,image/png,image/webp"`, limite 5 Mo) avec envoi séquentiel `multipart/form-data` garantissant l'ordre et l'affectation automatique de la première image comme principale.
+* **Galerie responsive & dynamique** : Grille adaptative (`grid-cols-1 sm:grid-cols-2 md:grid-cols-3`) avec prévisualisation, badge `#Ordre`, et mise en valeur distinctive de l'image principale (bordure or et badge `p-tag` "Principale").
+* **Gestion d'image principale** : Bouton d'action "Définir comme principale" (`PUT /api/admin/products/{productId}/images/{imageId}/main`) avec unicité garantie par le backend et notification toast.
+* **Réorganisation de l'ordre d'affichage** : Boutons "Monter" et "Descendre" pour chaque image (`PUT /api/admin/products/{productId}/images/{imageId}/move-up` et `move-down`) avec normalisation automatique séquentielle.
+* **Suppression sécurisée** : Confirmation via `ConfirmationService` / `p-confirmDialog` (`DELETE /api/admin/products/{productId}/images/{imageId}`). Suppression physique immédiate sur disque, suppression en base PostgreSQL et réaffectation automatique d'une nouvelle image principale si l'ancienne principale a été supprimée.
+* **Empty state soigné** : État vide élégant avec icône et message clair si le produit n'a aucune image.
+* **Design System & Dark Mode** : Utilisation exclusive des tokens CSS (`--app-primary`, `--app-accent`, `--app-surface`, `--app-border`, etc.), compatible light et dark mode natif.
+* **Vérifications** : 155 tests backend automatisés passants (`mvn test`), build frontend Angular 21 sans erreur (`npm run build`).
+
+### `Order Front Admin` — DONE
+* **Feature Architecture**: `src/app/features/orders/` (`models/`, `services/`, `pages/order-list/`, `components/order-details/`, `orders.routes.ts`).
+* **Intégration Sidebar**: Entrée active "Commandes" (`pi pi-fw pi-shopping-cart`) sous la section "Ventes".
+* **Table des Commandes**: `p-table` PrimeNG responsive avec tri (N° commande, client, date, total, statut), pagination (10, 25, 50), recherche globale (`id`, `customerName`, `customerPhone`, `customerEmail`, `deliveryAddress`) et filtre dynamique par statut (Tous, En attente, Confirmée, Annulée).
+* **Détail Commande (`p-dialog`)**: Modal responsive `OrderDetailsComponent` affichant :
+  * Référence `#id`, date et badge statut coloré (`p-tag`).
+  * Informations client et livraison complètes (`customerName`, `customerPhone`, `customerEmail`, `deliveryAddress`, `notes`).
+  * Tableau détaillé des articles commandés avec conservation intégrale du snapshot commercial (`productName`, `unitPrice`, `quantity`, `lineTotal`).
+  * Total officiel de la commande formaté en Dinars Tunisiens (`xx.xxx DT`).
+* **Cycle de Vie & Transitions**:
+  * Transition `PENDING -> CONFIRMED` via action "Confirmer" avec dialogue de confirmation (`ConfirmationService`) appelant `PUT /api/admin/orders/{id}/confirm` (décrémentation transactionnelle du stock côté backend sous verrou pessimiste).
+  * Transition `PENDING -> CANCELLED` via action "Annuler" avec dialogue de confirmation (`ConfirmationService`) appelant `PUT /api/admin/orders/{id}/cancel` (stock intact).
+  * Statuts terminaux `CONFIRMED` et `CANCELLED` protégés contre toute transition invalide.
+* **Intégrité de l'Historique**: Aucune action de suppression (pas de `DELETE`), conservation totale des données d'audit.
+* **Design System & Dark Mode**: Strictement conforme à `DESIGN_SYSTEM.md` et à la charte Aubergine/Gold, 0 couleur hardcodée, support dark mode natif.
+* **Vérifications**: Tests end-to-end validés contre l'API backend en direct (PostgreSQL), `npm run build` réussi avec 0 erreur.
+
 ### `front-end-client` — DONE (Architecture & Shells)
 * Standalone components, Zoneless (`provideZonelessChangeDetection`), Signals.
 * Clean folder organization: `core/`, `layout/`, `shared/`, `features/`.
 * Strict component separation: every component has dedicated `.ts`, `.html`, and `.scss` files (0 inline templates/styles).
 * Initial shells created: `catalog/product-list`, `catalog/product-detail`, `cart`, `checkout`.
 * Build verified: `dist/sakai-ng` compiled cleanly with 0 errors and 0 warnings.
+
+### `Design System / Global Theme` — DONE
+* **Source unique de vérité** : `src/styles/theme/_tokens.scss` dans `front-end-admin` et `front-end-client`.
+* **Palette unifiée de marque** :
+  * Primary : Aubergine (`#4C1D45`), Hover (`#632A59`), Soft (`#EADDE7`).
+  * Accent : Or (`#C6A15B`), Soft (`#E8D7AE`).
+  * Neutres : Background (`#FAF9F7`), Surface (`#FFFFFF`), Text Primary (`#211820`), Text Secondary (`#746B72`), Border (`#E8E1E6`).
+  * Sémantiques : Success (`#22C55E`), Warning (`#F59E0B`), Danger (`#EF4444`), Info (`#3B82F6`).
+* **Tokens partagés identiques** : `--app-primary`, `--app-accent`, `--app-background`, `--app-surface`, `--app-text`, `--app-border`, etc.
+* **Intégration PrimeNG 21 à la source** : Preset personnalisé `AppThemePreset` (`theme.preset.ts` étendant `Aura`) configuré dans `app.config.ts` sans hacks `::ng-deep`.
+* **Intégration Sakai Admin** : Sidebar (fond surface, élément actif en aubergine avec barre d'accent or discrète), topbar, header de table aubergine, micro-polish sans couleurs hardcodées.
+* **Intégration Client** : Header sticky, footer de marque, barre de progression gradient aubergine/or, micro-polish du storefront sans le transformer en dashboard Sakai.
+* **Thème Light / Dark complet** : Mode sombre warm aubergine (`#141113`, surface `#1E191D`, texte `#F5F3F5`) préservant l'identité de marque.
+* **Category Admin** : Entièrement conforme au Design System (tableaux, dialogues, boutons, tags, toggles).
+* **Builds** : `front-end-admin` (BUILD SUCCESS), `front-end-client` (BUILD SUCCESS).
+* **Documentation** : `DESIGN_SYSTEM.md` créé à la racine comme contrat UI/UX.
+
+### `Admin Authentication` (Backend + Front Admin) — DONE
+* **Backend (com.ecommerce.auth & com.ecommerce.security)**:
+  * Entité `AdminUser` (PostgreSQL `admin_users`) avec champs `id`, `email` (unique, insensible à la casse), `password` (BCrypt), `active`, `createdAt`, `updatedAt`.
+  * Initialisation automatique (`AdminUserInitializer` `CommandLineRunner`) : création de l'administrateur initial au démarrage depuis `application.properties` (`app.admin.initial-email`, `app.admin.initial-password`).
+  * Service JWT (`JwtService`) : génération de tokens HMAC signés, validation cryptographique, extraction du subject, vérification d'expiration.
+  * `AdminUserDetailsService` implémentant `UserDetailsService` de Spring Security avec autorité `ROLE_ADMIN`.
+  * Filtre HTTP d'authentification (`JwtAuthenticationFilter`) positionné avant `UsernamePasswordAuthenticationFilter` pour valider le header `Authorization: Bearer <token>`.
+  * Configuration de sécurité (`SecurityConfig`) :
+    * Sessions stateless (`SessionCreationPolicy.STATELESS`).
+    * `BCryptPasswordEncoder` bean.
+    * Protection stricte des routes : `/api/admin/**` restreint à `ROLE_ADMIN`.
+    * Endpoints publics : `/api/auth/**` et `/api/public/**` (notamment `/api/public/images/**` et `/api/public/orders/**`) libres d'accès.
+    * Gestionnaires personnalisés `authenticationEntryPoint` (401) et `accessDeniedHandler` (403) produisant des réponses JSON normalisées `ApiError`.
+  * Endpoints REST :
+    * `POST /api/auth/login` (validation `LoginRequest`, retour `ApiResponse<LoginResponse>` avec token JWT, type Bearer, expiration, id, email).
+    * `GET  /api/auth/me` (profil de l'administrateur connecté).
+  * 170 tests automatisés réussis (`mvn test` sans régression sur Category, Product, ProductImage, Order, et tests dédiés `SecurityIntegrationTest`, `JwtServiceTest`, `AdminUserDetailsServiceTest`, `AuthServiceTest`, `AuthControllerTest`).
+* **Frontend Admin (`front-end-admin`)**:
+  * Modèles TypeScript : `LoginRequest`, `LoginResponse`, `AdminUser`.
+  * `AuthService` réactif : gestion de l'état via Signals Angular (`token`, `currentUser`, `isAuthenticated`), persistance du token dans `localStorage`, méthodes `login` et `logout`.
+  * `AuthGuard` : protection des routes enfants sous `AppLayoutComponent`, redirection automatique vers `/login` avec paramètre `returnUrl`.
+  * `authInterceptor` : injection transparente du header `Authorization: Bearer <token>` sur les requêtes sortantes.
+  * `errorInterceptor` : interception globale des erreurs 401 avec déconnexion et redirection vers `/login` (protection contre les boucles de redirection).
+  * Page de connexion `/login` :
+    * Composant standalone isolé (hors layout Sakai, pas de sidebar ni de topbar visibles).
+    * Formulaire réactif (`FormGroup`, `Validators.required`, `Validators.email`).
+    * Masquage/affichage interactif du mot de passe (icônes `pi-eye` / `pi-eye-slash`).
+    * Alerte d'erreur sémantique en cas d'identifiants invalides.
+    * Bouton de soumission avec indicateur de chargement (`p-button` avec état loading).
+    * Charte graphique Aubergine / Gold conforme à `DESIGN_SYSTEM.md` (variables CSS `--app-primary`, `--app-accent`, `--app-surface`, `--app-border`, etc.).
+    * Séparation stricte des fichiers (`.ts`, `.html`, `.scss`, 0 style/template inline).
+  * Topbar : bouton de déconnexion (`pi-sign-out`) avec infobulle et action `logout()`.
+  * Compilation : `npm run build` réussi avec 0 erreur et 0 warning (budget SCSS respecté).
+
+### `Public Catalog API & Boutique Front Client` — DONE
+* **Backend (com.ecommerce.category & com.ecommerce.product)** :
+  * **Endpoints publics Read-Only** ouverts sans authentification JWT (`SecurityConfig` `.permitAll()`) :
+    * `GET /api/public/categories` : liste des catégories actives (`active = true`), triées par nom (`PublicCategoryController`).
+    * `GET /api/public/products` : catalogue des produits actifs (`active = true` et `category.active = true`) avec paramètre optionnel de filtrage `categoryId` (`PublicProductController`).
+    * `GET /api/public/products/slug/{slug}` : consultation publique d'un produit actif par son slug avec son image principale.
+  * **Filtrage de visibilité strict** :
+    * Tout produit avec `active = false` est exclu du catalogue public côté backend (`findByActiveTrueAndCategoryActiveTrueOrderByCreatedAtDesc`).
+    * Tout produit rattaché à une catégorie inactive (`category.active = false`) est automatiquement masqué du catalogue public.
+    * L'espace Admin conserve la visibilité intégrale de tous les éléments (actifs ou inactifs) pour la gestion.
+  * **Stratégie DTO & Image Principale (Zéro N+1)** :
+    * DTO dédié au catalogue public : `ProductCatalogDto` incluant `id`, `name`, `slug`, `description`, `price`, `stockQuantity`, `active`, `categoryId`, `categoryName`, `categorySlug`, `createdAt` et **`mainImageUrl`**.
+    * `mainImageUrl` résout l'URL publique `/api/public/images/products/{productId}/{fileName}` correspondant à `mainImage = true`.
+    * Absence N+1 garantie : 1 requête SQL pour les produits actifs, 1 requête SQL groupée pour les images principales via `findByMainImageTrueAndProductIdIn(productIds)`. Assemblage en mémoire $O(N)$. Aucune requête HTTP ou SQL unitaire par produit.
+  * **Sécurité & Intégrité** :
+    * Toute tentative d'écriture publique (`POST /api/public/products`, `PUT`, `DELETE`) est strictement interdite (405 Method Not Allowed ou 404).
+    * Aucune régression sur les endpoints protégés Admin (`ROLE_ADMIN` maintenu).
+    * 176 tests automatisés réussis (`mvn test` incluant `PublicCatalogIntegrationTest`).
+* **Frontend Client (`front-end-client`)** :
+  * **Architecture Feature** : `src/app/features/shop/` (`models/`, `services/`, `components/product-card/`, `shop.component.*`).
+  * **Modèles & Service** :
+    * `CatalogProduct` et `Category` reflétant les contrats DTO publics.
+    * `CatalogService` étendant `BaseApiService`, consommant uniquement `/api/public/**` (aucun JWT requis, URL dynamique via `API_BASE_URL`).
+    * Helper `getImageUrl()` pour la résolution propre des URLs relatives ou absolues des images.
+  * **Composant autonome `ProductCardComponent`** :
+    * Rendu soigné adapté à la maroquinerie haut de gamme (portefeuilles, sacs, accessoires).
+    * Image principale avec fallback gracieux vers un placeholder stylisé en cas d'absence d'image ou d'erreur de chargement (pas d'image cassée).
+    * Badge de catégorie en typographie or sobre (`--app-accent`).
+    * Titre produit avec tooltip en cas de troncature.
+    * Formatage du prix en Dinars Tunisiens avec 3 décimales (`xx.xxx DT`).
+    * Badge de disponibilité sémantique : `p-tag` vert "Disponible" si stock > 0, rouge "Rupture de stock" si stock = 0.
+    * Bouton d'action "Voir le produit" (`p-button` outlined) préparé vers `/product/{slug}`.
+    * Exclusion stricte des actions de panier conformément au périmètre de la feature.
+  * **Page Boutique (`ShopComponent`)** :
+    * En-tête de page épuré : "Boutique" / "Découvrez notre collection raffinée de maroquinerie et d'accessoires d'exception".
+    * Barre de filtres par catégorie : pills interactives ("Tous" avec compteur total, plus chaque catégorie active).
+    * Champ de recherche instantanée par nom ou description avec bouton d'effacement rapide.
+    * Compteur dynamique d'articles trouvés avec bouton de réinitialisation des filtres.
+    * Grille adaptative responsive (1 col mobile, 2 cols tablette, 3 cols desktop intermédiaire, 4 cols large desktop).
+    * États vides propres : message dédié lorsque le catalogue est vide ou lorsqu'une recherche ne renvoie aucun résultat.
+    * Intégration de l'infrastructure globale : `LoaderStore` et intercepteur HTTP, toasts d'erreur PrimeNG via `ToastService`.
+    * Design System Aubergine / Gold respecté à 100%, 0 couleur hardcodée, support natif du mode sombre.
+  * **Compilations & Tests** :
+    * `npm run build` dans `front-end-client` : **BUILD SUCCESS**, 0 erreur, 0 warning (budgets SCSS respectés).
+    * `npm run build` dans `front-end-admin` : **BUILD SUCCESS**, 0 régression.
+
+### `Client UI Shell / Premium Layout` — DONE
+* **Transformation esthétique haut de gamme** : Shell réaligné sur les codes de la maroquinerie de luxe (sacs, portefeuilles, accessoires).
+* **Wordmark typographique de marque** : Identité `E · SHOP` / `MAROQUINERIE & ACCESSOIRES` avec séparateur d'accent or (`--app-accent`), typographie Lato et suppression des icônes génériques en boîte carrée.
+* **Header Desktop & Mobile** :
+  * Header sticky fin avec transition fluide au scroll (`.header-scrolled`).
+  * Navigation principale épurée (`Accueil`, `Boutique`, `Contact`).
+  * États actifs subtils (texte aubergine `--app-primary` + trait de soulignement or 2px `--app-accent`).
+  * États de survol élégants avec transitions douces.
+  * Header mobile responsive : bouton hamburger à gauche, marque au centre, boutons d'action (thème clair/sombre, panier) à droite.
+  * Tiroir mobile PrimeNG `p-drawer` avec en-tête éditorial et fermeture automatique immédiate lors du clic ou changement de route (`NavigationEnd`).
+* **Conteneur Global Unifié (`.app-container`)** :
+  * Largeur globale unique (`max-width: 1280px`) avec padding responsive (`1.25rem` mobile, `2rem` tablette, `2.5rem` desktop).
+  * Harmonisation de l'alignement pour le header, la boutique et le footer, évitant les marges parasites imbriquées.
+* **Refonte visuelle des ProductCards** :
+  * Image dominante au format carré `1:1` sans distorsion (`object-fit: cover`), zoom subtil au survol.
+  * Allègement visuel radical : suppression des gros badges colorés intrusifs ; discrète pastille sémantique uniquement en cas de rupture de stock.
+  * Eyebrow de catégorie en or noble (`--app-accent`) et prix proéminent en aubergine (`--app-primary`).
+  * Bouton "Découvrir la pièce" avec survol doux sans rupture chromatique.
+* **Footer Client Premium** :
+  * Grille à 3 colonnes : vision de la marque, liens de navigation réels (0 lien mort), et engagements de service concrets (livraison en Tunisie, commande invitée sans compte, authenticité).
+  * Ligne de copyright sobre et discrète.
+* **Design System & Dark Mode** :
+  * Respect intégral des tokens (`--app-primary`, `--app-accent`, `--app-surface`, `--app-background`, etc.), 0 couleur hardcodée.
+  * Support automatique et fluide du dark mode.
+* **Compilations & Zéro Régression** :
+  * `front-end-client` : **BUILD SUCCESS**, 0 erreur, 0 warning (budgets SCSS respectés).
+  * Zéro modification apportée au backend Spring Boot (`ecommerce-api`).
+  * Zéro modification apportée à l'administration (`front-end-admin`).
 
 ---
 
@@ -269,22 +451,26 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Order / OrderItem
 - Archi architecture front-end-admin
 - Archi architecture front-end-client
+- Category Admin UI (front-end-admin)
+- Design System / Global Theme (front-end-admin & front-end-client)
+- Product Admin UI (front-end-admin)
+- ProductImage Front Admin (front-end-admin)
+- Order Front Admin (front-end-admin)
+- Auth Admin — Backend + Front Admin (JWT, Security, Guard, Interceptor, Login UI)
+- Public Catalog API (Backend)
+- Boutique Front Client (front-end-client)
+- Client UI Shell / Premium Layout (front-end-client)
 
 ### NEXT
-- Auth Admin backend + frontend
+- Product Detail Client (fiche produit complète avec galerie multi-images)
 
 ### THEN
-- Category Admin UI
-- Product Admin UI
-- ProductImage Admin UI
-- Stock Admin UI
-- Catalogue Client
-- Product Detail Client
 - Cart
-- Orders Admin
+- Checkout
+- Contact / Mail
+- Stock Admin UI
 - Dashboard
 - Admin management
-- Contact / Mail
 
 *(No artificial deadlines or arbitrary dates)*
 

@@ -1,5 +1,6 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, finalize, throwError } from 'rxjs';
 import { LoaderStore } from '../ui/loader.store';
 import { ToastService } from '../ui/toast.service';
@@ -21,6 +22,7 @@ export const loaderInterceptor: HttpInterceptorFn = (req, next) => {
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     const toast = inject(ToastService);
+    const router = inject(Router);
 
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
@@ -35,7 +37,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             } else if (error.status === 0) {
                 errorMessage = 'Impossible de joindre le serveur. Vérifiez votre connexion.';
             } else if (error.status === 401) {
-                errorMessage = 'Session expirée ou non autorisée. Veuillez vous reconnecter.';
+                errorMessage = 'Identifiants invalides ou session expirée.';
             } else if (error.status === 403) {
                 errorMessage = 'Accès interdit. Vous ne disposez pas des permissions requises.';
             } else if (error.status === 404) {
@@ -44,14 +46,26 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 errorMessage = 'Erreur interne du serveur.';
             }
 
-            toast.error('Erreur API', errorMessage);
+            // Afficher le message d'erreur uniquement si ce n'est pas déjà géré localement par le formulaire de login
+            if (!req.url.includes('/auth/login')) {
+                toast.error('Erreur API', errorMessage);
+            }
+
+            // En cas d'expiration de session sur une ressource protégée, rediriger vers login
+            if (error.status === 401 && !req.url.includes('/auth/login')) {
+                localStorage.removeItem('admin_token');
+                localStorage.removeItem('admin_user');
+                sessionStorage.removeItem('admin_token');
+                router.navigate(['/login']);
+            }
+
             return throwError(() => error);
         })
     );
 };
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-    const token = sessionStorage.getItem('admin_token');
+    const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
 
     if (token) {
         const cloned = req.clone({

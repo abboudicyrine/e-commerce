@@ -1,0 +1,25 @@
+// ============================================================================
+// GLOBAL STYLES ARCHITECTURE
+// front-end-admin
+// ============================================================================
+@use 'primeicons/primeicons.css';
+
+// 1. Design System Theme & Tokens
+@use './theme/tokens';
+@use './theme/light';
+@use './theme/dark';
+@use './theme/primeng';
+
+// 2. Base Styles
+@use './base/global';
+@use './base/typography';
+
+// 3. Components
+@use './components/buttons';
+@use './components/forms';
+@use './components/tables';
+@use './components/dialogs';
+@use './components/cards';
+
+// 4. Sakai Admin Layout Integration
+@use '../assets/layout/layout';

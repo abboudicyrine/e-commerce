@@ -1,14 +1,14 @@
 .admin-brand-icon {
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: 0.5rem;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-radius: var(--app-radius-sm);
+    background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-hover) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #ffffff;
     font-size: 1.1rem;
-    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 4px 6px -1px rgba(76, 29, 69, 0.2);
 }
 
 .admin-brand-text {
@@ -22,12 +22,20 @@
     font-weight: 800;
     font-size: 1rem;
     letter-spacing: -0.01em;
-    color: var(--text-color, #1e293b);
+    color: var(--app-text);
 }
 
 .admin-brand-sub {
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: var(--primary-color, #10b981);
+    color: var(--app-accent);
+}
+
+.logout-action-btn {
+    transition: color 0.15s ease-in-out;
+
+    &:hover {
+        color: #ef4444 !important;
+    }
 }

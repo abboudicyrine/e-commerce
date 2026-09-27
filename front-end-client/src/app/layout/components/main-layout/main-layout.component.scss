@@ -2,12 +2,15 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    background-color: var(--app-background);
+    color: var(--app-text);
+    transition: background-color var(--app-transition), color var(--app-transition);
 }
 
 .store-layout-content {
     flex: 1;
-    max-width: 1280px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--app-spacing-xl);
+    padding-bottom: var(--app-spacing-2xl);
 }

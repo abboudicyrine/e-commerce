@@ -8,9 +8,9 @@
     top: 0;
     width: 100%;
     padding: 0 2rem;
-    background-color: rgba(var(--surface-card-rgb), 0.9);
+    background-color: var(--app-surface);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--surface-border);
+    border-bottom: 1px solid var(--app-border);
     transition: inset-inline-start var(--layout-section-transition-duration);
     display: flex;
     align-items: center;
@@ -46,7 +46,7 @@
     }
 
     .layout-menu-button {
-        color: var(--blue-700);
+        color: var(--app-primary);
         width: 2.75rem;
         height: 2.75rem;
         display: flex;
@@ -101,7 +101,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: var(--blue-700);
+        color: var(--app-text);
         border-radius: 14px;
         border: 1px solid transparent;
         transition: all 0.2s;
@@ -111,8 +111,8 @@
         i { font-size: 1.25rem; }
 
         &:hover {
-            background: rgba(var(--onas-bg-card-rgb), 0.6);
-            color: var(--onas-ui-text-title);
+            background: var(--app-primary-soft);
+            color: var(--app-primary);
             transform: translateY(-1px);
         }
 
@@ -177,7 +177,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--blue-700);
+            color: var(--app-primary);
             font-size: 1.25rem;
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
@@ -286,7 +286,7 @@
         transition: all 0.2s;
         text-align: start;
 
-        i { font-size: 1.2rem; margin-inline-end: 1.25rem; color: var(--blue-600); }
+        i { font-size: 1.2rem; margin-inline-end: 1.25rem; color: var(--app-primary); }
         span { font-weight: 700; font-size: 0.95rem; }
 
         &:hover {

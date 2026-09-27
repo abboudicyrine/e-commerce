@@ -1,0 +1,86 @@
+// ============================================================================
+// PRIMENG HARMONIZATION
+// front-end-admin
+// ============================================================================
+
+// Primary Buttons
+.p-button-primary,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-text):not(.p-button-outlined) {
+    background-color: var(--app-primary) !important;
+    border-color: var(--app-primary) !important;
+    color: #ffffff !important;
+
+    &:enabled:hover {
+        background-color: var(--app-primary-hover) !important;
+        border-color: var(--app-primary-hover) !important;
+    }
+
+    &:enabled:active {
+        background-color: var(--app-primary-hover) !important;
+        border-color: var(--app-primary-hover) !important;
+    }
+}
+
+// Outlined & Text Primary Buttons
+.p-button.p-button-outlined.p-button-primary {
+    background: transparent !important;
+    color: var(--app-primary) !important;
+    border-color: var(--app-primary) !important;
+
+    &:enabled:hover {
+        background-color: var(--app-primary-soft) !important;
+    }
+}
+
+.p-button.p-button-text.p-button-primary {
+    background: transparent !important;
+    color: var(--app-primary) !important;
+
+    &:enabled:hover {
+        background-color: var(--app-primary-soft) !important;
+    }
+}
+
+// Form Controls: InputText, Textarea, Select
+.p-inputtext:enabled:focus,
+.p-textarea:enabled:focus,
+.p-select:not(.p-disabled).p-focus {
+    border-color: var(--app-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(76, 29, 69, 0.15) !important;
+}
+
+// ToggleSwitch
+.p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+    background: var(--app-primary) !important;
+}
+
+// Checkbox
+.p-checkbox.p-checkbox-checked .p-checkbox-box {
+    background: var(--app-primary) !important;
+    border-color: var(--app-primary) !important;
+}
+
+// Paginator
+.p-paginator {
+    background: var(--app-surface) !important;
+    border-color: var(--app-border) !important;
+
+    .p-paginator-page.p-paginator-page-selected {
+        background: var(--app-primary) !important;
+        color: #ffffff !important;
+    }
+}
+
+// Tags
+.p-tag.p-tag-primary {
+    background: var(--app-primary-soft) !important;
+    color: var(--app-primary) !important;
+}
+
+// Tooltips
+.p-tooltip .p-tooltip-text {
+    background: var(--app-text) !important;
+    color: var(--app-surface) !important;
+    border-radius: var(--app-radius-sm);
+    font-size: 0.8rem;
+}

@@ -14,6 +14,8 @@ public interface ProductImageRepository extends JpaRepository<ProductImage, Long
 
     Optional<ProductImage> findByProductIdAndMainImageTrue(Long productId);
 
+    List<ProductImage> findByMainImageTrueAndProductIdIn(List<Long> productIds);
+
     Optional<ProductImage> findFirstByProductIdOrderByDisplayOrderDescIdDesc(Long productId);
 
     Optional<ProductImage> findFirstByProductIdOrderByDisplayOrderAscIdAsc(Long productId);

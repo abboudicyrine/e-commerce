@@ -1,0 +1,42 @@
+// ============================================================================
+// DARK THEME CONFIGURATION
+// front-end-admin
+// ============================================================================
+@use 'tokens' as *;
+
+:root[class*='app-dark'],
+.app-dark {
+    // Brand Tokens (tuned for dark mode contrast and accessibility)
+    --app-primary: #{$dark-primary};
+    --app-primary-hover: #{$dark-primary-hover};
+    --app-primary-soft: #{$dark-primary-soft};
+
+    --app-accent: #{$dark-accent};
+    --app-accent-soft: #{$dark-accent-soft};
+
+    // Neutrals
+    --app-background: #{$dark-background};
+    --app-surface: #{$dark-surface};
+    --app-surface-elevated: #{$dark-surface-elevated};
+
+    --app-text: #{$dark-text-primary};
+    --app-text-secondary: #{$dark-text-secondary};
+
+    --app-border: #{$dark-border};
+
+    --app-shadow-card: #{$dark-shadow-card};
+
+    // PrimeNG Dark Overrides
+    --p-primary-color: var(--app-primary);
+    --p-primary-hover-color: var(--app-primary-hover);
+    --p-primary-active-color: var(--app-primary-hover);
+    --p-primary-contrast-color: #ffffff;
+    --p-highlight-background: var(--app-primary-soft);
+    --p-highlight-color: var(--app-accent);
+    --p-content-background: var(--app-surface);
+    --p-content-border-color: var(--app-border);
+    --p-content-color: var(--app-text);
+    --p-text-color: var(--app-text);
+    --p-text-muted-color: var(--app-text-secondary);
+    --p-surface-ground: var(--app-background);
+}

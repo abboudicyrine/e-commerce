@@ -1,0 +1,165 @@
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+    [header]="'Images — ' + (product()?.name || '')"
+    [modal]="true"
+    [style]="{ width: '920px', maxWidth: '96vw' }"
+    [breakpoints]="{ '960px': '92vw', '640px': '96vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [dismissableMask]="true">
+
+    <div class="flex flex-col gap-5 py-2">
+        <!-- Section Upload -->
+        <div class="upload-section">
+            <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-200 mb-2 flex items-center gap-2">
+                <i class="pi pi-cloud-upload text-primary"></i>
+                <span>Ajouter de nouvelles images</span>
+            </h3>
+
+            @if (uploading()) {
+                <div class="mb-3">
+                    <p-progressbar mode="indeterminate" [style]="{ height: '4px' }" />
+                    <span class="text-xs text-surface-500 mt-1 block">Téléversement des fichiers en cours...</span>
+                </div>
+            }
+
+            <p-fileupload
+                #fileUpload
+                name="file"
+                [customUpload]="true"
+                [multiple]="true"
+                accept="image/jpeg,image/png,image/webp"
+                [maxFileSize]="5242880"
+                (uploadHandler)="handleUpload($event, fileUpload)"
+                chooseLabel="Choisir"
+                uploadLabel="Téléverser"
+                cancelLabel="Effacer"
+                chooseIcon="pi pi-images"
+                uploadIcon="pi pi-upload"
+                cancelIcon="pi pi-times"
+                [disabled]="uploading()"
+                styleClass="w-full">
+                <ng-template pTemplate="empty">
+                    <div class="flex flex-col items-center justify-center p-4 text-center">
+                        <i class="pi pi-cloud-upload text-3xl mb-2 text-surface-400"></i>
+                        <p class="m-0 text-sm text-surface-600 dark:text-surface-400">
+                            Glissez-déposez plusieurs fichiers ici ou cliquez sur <strong>Choisir</strong>
+                        </p>
+                        <span class="text-xs text-surface-400 dark:text-surface-500 mt-1">
+                            Formats acceptés : JPEG, PNG, WEBP (Max 5 Mo par fichier)
+                        </span>
+                    </div>
+                </ng-template>
+            </p-fileupload>
+        </div>
+
+        <!-- Section Galerie -->
+        <div class="gallery-section">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-200 m-0 flex items-center gap-2">
+                    <i class="pi pi-images text-primary"></i>
+                    <span>Galerie des images</span>
+                    <span class="text-xs font-normal text-surface-500">({{ images().length }} {{ images().length > 1 ? 'images' : 'image' }})</span>
+                </h3>
+            </div>
+
+            <!-- Empty State -->
+            @if (!loading() && images().length === 0) {
+                <div class="empty-state-box text-center py-8 px-4 rounded-lg border border-dashed border-surface-300 dark:border-surface-700 bg-surface-50 dark:bg-surface-900">
+                    <i class="pi pi-image text-4xl text-surface-400 mb-3 block"></i>
+                    <h4 class="text-base font-semibold text-surface-800 dark:text-surface-100 m-0">
+                        Aucune image pour ce produit
+                    </h4>
+                    <p class="text-sm text-surface-500 dark:text-surface-400 mt-1 mb-0">
+                        Sélectionnez et téléversez des images ci-dessus pour enrichir la fiche produit.
+                    </p>
+                </div>
+            }
+
+            <!-- Grid Galerie -->
+            @if (images().length > 0) {
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    @for (img of images(); track img.id; let first = $first; let last = $last) {
+                        <div class="image-card" [class.main-card]="img.mainImage">
+                            <div class="image-preview-wrapper">
+                                <img
+                                    [src]="getImageUrl(img)"
+                                    [alt]="img.fileName"
+                                    class="image-preview"
+                                    loading="lazy" />
+
+                                <div class="badges-overlay">
+                                    @if (img.mainImage) {
+                                        <p-tag
+                                            value="Principale"
+                                            icon="pi pi-star-fill"
+                                            severity="warn"
+                                            class="main-badge" />
+                                    }
+                                    <span class="order-badge">
+                                        Ordre {{ img.displayOrder }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="image-actions">
+                                <div class="flex items-center gap-1">
+                                    @if (!img.mainImage) {
+                                        <button
+                                            pButton
+                                            icon="pi pi-star"
+                                            class="p-button-text p-button-rounded p-button-sm p-button-secondary"
+                                            pTooltip="Définir comme principale"
+                                            tooltipPosition="top"
+                                            (click)="setMainImage(img)">
+                                        </button>
+                                    }
+                                    <button
+                                        pButton
+                                        icon="pi pi-arrow-up"
+                                        class="p-button-text p-button-rounded p-button-sm p-button-secondary"
+                                        [disabled]="first"
+                                        pTooltip="Monter"
+                                        tooltipPosition="top"
+                                        (click)="moveUp(img)">
+                                    </button>
+                                    <button
+                                        pButton
+                                        icon="pi pi-arrow-down"
+                                        class="p-button-text p-button-rounded p-button-sm p-button-secondary"
+                                        [disabled]="last"
+                                        pTooltip="Descendre"
+                                        tooltipPosition="top"
+                                        (click)="moveDown(img)">
+                                    </button>
+                                </div>
+
+                                <button
+                                    pButton
+                                    icon="pi pi-trash"
+                                    class="p-button-text p-button-rounded p-button-sm p-button-danger"
+                                    pTooltip="Supprimer cette image"
+                                    tooltipPosition="top"
+                                    (click)="confirmDelete(img)">
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <ng-template #footer>
+        <button
+            pButton
+            type="button"
+            label="Fermer"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="close()">
+        </button>
+    </ng-template>
+</p-dialog>

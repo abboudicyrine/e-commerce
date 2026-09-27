@@ -1,0 +1,12 @@
+// ============================================================================
+// TABLE CONVENTIONS
+// front-end-admin
+// ============================================================================
+@use '../theme/tokens' as *;
+
+.app-table-wrapper {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+    overflow: hidden;
+}

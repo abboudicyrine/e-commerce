@@ -1,0 +1,182 @@
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+    [header]="'Commande #' + (order()?.id || '')"
+    [modal]="true"
+    [style]="{ width: '780px', maxWidth: '96vw' }"
+    [breakpoints]="{ '960px': '88vw', '640px': '96vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [dismissableMask]="true">
+
+    @if (order(); as ord) {
+        <div class="flex flex-col gap-5 py-2">
+            <!-- Section 1 : En-tête statut & méta -->
+            <div class="p-4 rounded-lg bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <span class="text-xs font-semibold text-surface-500 uppercase tracking-wider block">Référence commande</span>
+                    <span class="text-lg font-bold text-surface-900 dark:text-surface-0 font-mono">#{{ ord.id }}</span>
+                    <span class="text-xs text-surface-500 block mt-0.5">
+                        Passée le {{ ord.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <p-tag
+                        [value]="getStatusLabel(ord.status)"
+                        [severity]="getStatusSeverity(ord.status)"
+                        [icon]="getStatusIcon(ord.status)"
+                        class="text-sm px-3 py-1" />
+                </div>
+            </div>
+
+            <!-- Section 2 : Informations Client & Livraison -->
+            <div class="section-card">
+                <h4 class="text-sm font-bold text-surface-900 dark:text-surface-0 mb-3 flex items-center gap-2">
+                    <i class="pi pi-user text-primary"></i>
+                    <span>Informations Client & Livraison</span>
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="info-group">
+                        <span class="info-label">Nom du client</span>
+                        <span class="info-value font-semibold">{{ ord.customerName }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Téléphone</span>
+                        <span class="info-value font-mono">{{ ord.customerPhone }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">E-mail</span>
+                        <span class="info-value">{{ ord.customerEmail || 'Non communiqué' }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Date de mise à jour</span>
+                        <span class="info-value">{{ ord.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                    </div>
+                    <div class="info-group sm:col-span-2">
+                        <span class="info-label">Adresse de livraison</span>
+                        <span class="info-value">{{ ord.deliveryAddress }}</span>
+                    </div>
+                    @if (ord.notes) {
+                        <div class="info-group sm:col-span-2">
+                            <span class="info-label">Instructions / Notes</span>
+                            <span class="info-value italic text-surface-600 dark:text-surface-300">{{ ord.notes }}</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Section 3 : Produits commandés -->
+            <div class="section-card">
+                <h4 class="text-sm font-bold text-surface-900 dark:text-surface-0 mb-3 flex items-center gap-2">
+                    <i class="pi pi-box text-primary"></i>
+                    <span>Articles commandés ({{ ord.items.length }})</span>
+                </h4>
+
+                <div class="overflow-x-auto rounded border border-surface-200 dark:border-surface-800">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 font-semibold text-xs uppercase">
+                            <tr>
+                                <th class="p-3">Produit</th>
+                                <th class="p-3 text-right">Prix unitaire</th>
+                                <th class="p-3 text-center">Quantité</th>
+                                <th class="p-3 text-right">Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-200 dark:divide-surface-800">
+                            @for (item of ord.items; track item.id) {
+                                <tr class="hover:bg-surface-50 dark:hover:bg-surface-900 transition-colors">
+                                    <td class="p-3">
+                                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ item.productName }}</span>
+                                        <span class="text-xs text-surface-400 block font-mono">Réf: #{{ item.productId }}</span>
+                                    </td>
+                                    <td class="p-3 text-right font-medium text-surface-700 dark:text-surface-300">
+                                        {{ item.unitPrice | number:'1.3-3' }} DT
+                                    </td>
+                                    <td class="p-3 text-center">
+                                        <span class="px-2 py-0.5 rounded bg-surface-200 dark:bg-surface-700 text-xs font-bold font-mono">
+                                            × {{ item.quantity }}
+                                        </span>
+                                    </td>
+                                    <td class="p-3 text-right font-bold text-surface-900 dark:text-surface-0">
+                                        {{ item.lineTotal | number:'1.3-3' }} DT
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Total Amount Card -->
+                <div class="mt-4 flex justify-between items-center p-3 rounded-lg bg-surface-100 dark:bg-surface-800">
+                    <span class="font-bold text-base text-surface-800 dark:text-surface-100">Total de la commande :</span>
+                    <span class="text-xl font-extrabold text-primary">
+                        {{ ord.totalAmount | number:'1.3-3' }} DT
+                    </span>
+                </div>
+            </div>
+
+            <!-- Section 4 : Gestion du statut -->
+            <div class="section-card">
+                <h4 class="text-sm font-bold text-surface-900 dark:text-surface-0 mb-3 flex items-center gap-2">
+                    <i class="pi pi-cog text-primary"></i>
+                    <span>Statut de la commande</span>
+                </h4>
+
+                @if (ord.status === 'PENDING') {
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 p-3 rounded border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900">
+                        <div class="text-sm">
+                            <span class="font-semibold text-amber-800 dark:text-amber-300 block">Cette commande est en attente</span>
+                            <span class="text-xs text-amber-700 dark:text-amber-400">
+                                Vous pouvez confirmer la commande (ce qui décrémentera le stock des produits) ou l'annuler.
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button
+                                pButton
+                                label="Confirmer"
+                                icon="pi pi-check"
+                                class="p-button-success p-button-sm flex-1 sm:flex-initial"
+                                [disabled]="loading()"
+                                (click)="confirmOrder()">
+                            </button>
+                            <button
+                                pButton
+                                label="Annuler"
+                                icon="pi pi-times"
+                                class="p-button-danger p-button-outlined p-button-sm flex-1 sm:flex-initial"
+                                [disabled]="loading()"
+                                (click)="cancelOrder()">
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @if (ord.status === 'CONFIRMED') {
+                    <div class="p-3 rounded border border-green-200 bg-green-50 dark:bg-green-950/30 dark:border-green-900 text-sm text-green-800 dark:text-green-300 flex items-center gap-2">
+                        <i class="pi pi-check-circle text-lg"></i>
+                        <span>Cette commande a été <strong>confirmée</strong>. Le stock des produits associés a été débité.</span>
+                    </div>
+                }
+
+                @if (ord.status === 'CANCELLED') {
+                    <div class="p-3 rounded border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900 text-sm text-red-800 dark:text-red-300 flex items-center gap-2">
+                        <i class="pi pi-times-circle text-lg"></i>
+                        <span>Cette commande a été <strong>annulée</strong>. Aucun stock n'a été décompté.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <ng-template #footer>
+        <button
+            pButton
+            type="button"
+            label="Fermer"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="close()">
+        </button>
+    </ng-template>
+</p-dialog>

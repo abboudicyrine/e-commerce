@@ -141,4 +141,28 @@ class ProductImageControllerTest {
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Image file not found"));
     }
+
+    @Test
+    @DisplayName("PUT /api/admin/products/{productId}/images/{imageId}/move-up should return 200 OK")
+    void shouldMoveUpImageAndReturn200() throws Exception {
+        when(productImageService.moveUp(15L, 1L)).thenReturn(List.of(sampleDto));
+
+        mockMvc.perform(put("/api/admin/products/15/images/1/move-up"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Image order updated successfully"))
+                .andExpect(jsonPath("$.data").isArray());
+    }
+
+    @Test
+    @DisplayName("PUT /api/admin/products/{productId}/images/{imageId}/move-down should return 200 OK")
+    void shouldMoveDownImageAndReturn200() throws Exception {
+        when(productImageService.moveDown(15L, 1L)).thenReturn(List.of(sampleDto));
+
+        mockMvc.perform(put("/api/admin/products/15/images/1/move-down"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Image order updated successfully"))
+                .andExpect(jsonPath("$.data").isArray());
+    }
 }

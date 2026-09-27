@@ -10,11 +10,11 @@
     top: 5.75rem;
     inset-inline-start: 1rem;
     transition: transform var(--layout-section-transition-duration), inset-inline-start var(--layout-section-transition-duration);
-    background-color: var(--surface-card);
-    border: 1px solid rgba(226, 232, 240, 0.8);
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
     border-radius: 32px;
     padding: 2rem 1.5rem;
-    box-shadow: 0 24px 80px rgba(15, 23, 42, 0.22);
+    box-shadow: var(--app-shadow-card);
 }
 
 .layout-menu {
@@ -101,9 +101,9 @@
             }
 
             &.active-route {
-                background-color: var(--onas-primary);
-                box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.3);
-                border-color: var(--blue-600);
+                background-color: var(--app-primary);
+                box-shadow: 0 6px 16px -4px rgba(76, 29, 69, 0.25);
+                border-color: var(--app-primary-hover);
                 
                 &::before {
                     content: '';
@@ -112,7 +112,7 @@
                     top: 25%;
                     height: 50%;
                     width: 4px;
-                    background: #fff;
+                    background: var(--app-accent);
                     border-radius: 0 4px 4px 0;
                 }
 
@@ -130,12 +130,13 @@
             }
 
             &:hover:not(.active-route) {
-                background-color: var(--onas-ui-hover);
-                border-color: var(--onas-ui-border-hover);
+                background-color: var(--app-primary-soft);
+                border-color: var(--app-border);
                 padding-inline-start: 1.75rem;
                 
                 .layout-menuitem-icon {
                     transform: scale(1.1);
+                    color: var(--app-primary);
                 }
             }
 

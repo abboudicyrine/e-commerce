@@ -103,6 +103,12 @@ public class CategoryService {
                 .toList();
     }
 
+    public List<CategoryDto> findActiveCategories() {
+        return categoryRepository.findByActiveTrueOrderByNameAsc().stream()
+                .map(categoryMapper::toDto)
+                .toList();
+    }
+
     @Transactional
     public void delete(Long id) {
         Category category = categoryRepository.findById(id)

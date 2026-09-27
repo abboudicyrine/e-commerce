@@ -22,7 +22,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByActiveTrue();
 
+    List<Product> findByActiveTrueAndCategoryActiveTrueOrderByCreatedAtDesc();
+
+    List<Product> findByCategoryIdAndActiveTrueAndCategoryActiveTrueOrderByCreatedAtDesc(Long categoryId);
+
     Optional<Product> findBySlugIgnoreCase(String slug);
+
+    Optional<Product> findBySlugIgnoreCaseAndActiveTrueAndCategoryActiveTrue(String slug);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Product p WHERE p.id = :id")

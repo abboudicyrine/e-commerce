@@ -1,0 +1,134 @@
+// ============================================================================
+// BUTTON CONVENTIONS
+// front-end-client
+// ============================================================================
+@use '../theme/tokens' as *;
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-spacing-sm);
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-primary);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: 1px solid var(--app-primary);
+    cursor: pointer;
+    transition: background-color var(--app-transition), border-color var(--app-transition), transform 0.1s ease;
+
+    &:hover {
+        background-color: var(--app-primary-hover);
+        border-color: var(--app-primary-hover);
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
+
+.btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-spacing-sm);
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-accent);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: 1px solid var(--app-accent);
+    cursor: pointer;
+    transition: background-color var(--app-transition), opacity var(--app-transition);
+
+    &:hover {
+        opacity: 0.9;
+    }
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-spacing-sm);
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--app-radius-md);
+    background-color: transparent;
+    color: var(--app-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: 1px solid var(--app-primary);
+    cursor: pointer;
+    transition: background-color var(--app-transition), color var(--app-transition);
+
+    &:hover {
+        background-color: var(--app-primary-soft);
+    }
+}
+
+// Filter Pills
+.pill-filter,
+.category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border-radius: var(--app-radius-full);
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+    color: var(--app-text);
+    cursor: pointer;
+    transition: all var(--app-transition);
+
+    .pill-count {
+        font-size: 0.725rem;
+        opacity: 0.75;
+    }
+
+    &:hover {
+        border-color: var(--app-primary);
+        color: var(--app-primary);
+        background: var(--app-primary-soft);
+    }
+
+    &.active {
+        background: var(--app-primary);
+        border-color: var(--app-primary);
+        color: #ffffff;
+        font-weight: 600;
+    }
+}
+
+// Circular Icon Action Button (Header, controls)
+.header-action-btn {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: var(--app-radius-full);
+    border: 1px solid var(--app-border);
+    background-color: transparent;
+    color: var(--app-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: background-color var(--app-transition), color var(--app-transition), border-color var(--app-transition);
+
+    &:hover {
+        background-color: var(--app-primary-soft);
+        color: var(--app-primary);
+        border-color: var(--app-primary);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary);
+        outline-offset: 2px;
+    }
+}

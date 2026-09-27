@@ -26,10 +26,15 @@
                             {
                                 "glob": "**/*",
                                 "input": "public"
+                            },
+                            {
+                                "glob": "**/*",
+                                "input": "src/images",
+                                "output": "images"
                             }
                         ],
                         "styles": [
-                            "src/assets/styles.scss",
+                            "src/styles/styles.scss",
                             "src/assets/tailwind.css"
                         ],
                         "scripts": []
@@ -83,7 +88,7 @@
                             "src/assets"
                         ],
                         "styles": [
-                            "src/assets/styles.scss"
+                            "src/styles/styles.scss"
                         ],
                         "scripts": []
                     }

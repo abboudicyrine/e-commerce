@@ -8,11 +8,7 @@
     width: 100%;
     padding: 1rem;
     overflow: hidden;
-    background-color: #f8fafc; // Fallback light
-
-    .app-dark & {
-        background-color: #09090b; // Fallback dark
-    }
+    background-color: var(--app-background);
 }
 
 .auth-background-layer {

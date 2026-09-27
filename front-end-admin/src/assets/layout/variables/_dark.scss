@@ -1,28 +1,26 @@
-:root[class*='app-dark'] {
-    --surface-ground: var(--p-surface-950);
-    --code-background: var(--p-surface-800);
-    --code-color: var(--p-surface-100);
+:root[class*='app-dark'],
+.app-dark {
+    --surface-ground: var(--app-background);
+    --code-background: var(--app-surface-elevated);
+    --code-color: var(--app-text);
 
-    /* ONAS Dark Mode Micro-Polish */
-    --onas-bg-card: var(--p-surface-900);
-    --onas-bg-card-rgb: 24, 24, 27; /* Estimate for surface-900 */
-    --onas-bg-soft: var(--p-surface-800);
-    --onas-border-card: var(--p-surface-800);
-    --onas-border-subtle: var(--p-surface-800);
-    --onas-text-title: var(--p-surface-0);
-    --onas-text-body: var(--p-surface-300);
-    --onas-text-muted: var(--p-surface-400);
-    --onas-text-muted-alt: var(--p-surface-500);
+    --onas-bg-card: var(--app-surface);
+    --onas-bg-card-rgb: 30, 25, 29;
+    --onas-bg-soft: var(--app-surface-elevated);
+    --onas-border-card: var(--app-border);
+    --onas-border-subtle: var(--app-border);
+    --onas-text-title: var(--app-text);
+    --onas-text-body: var(--app-text);
+    --onas-text-muted: var(--app-text-secondary);
+    --onas-text-muted-alt: var(--app-text-secondary);
 
-    /* Dark Mode Adaptive UI */
-    --onas-ui-hover: var(--p-surface-800);
-    --onas-ui-border-hover: var(--p-surface-700);
-    --onas-ui-bg-pill: var(--p-surface-800);
-    --onas-ui-text-accent: var(--p-blue-400);
-    --onas-ui-text-title: var(--p-blue-100);
-    --onas-ui-gradient-pill: linear-gradient(135deg, var(--p-surface-800), var(--p-surface-900));
+    --onas-ui-hover: var(--app-primary-soft);
+    --onas-ui-border-hover: var(--app-border);
+    --onas-ui-bg-pill: var(--app-surface-elevated);
+    --onas-ui-text-accent: var(--app-accent);
+    --onas-ui-text-title: var(--app-text);
+    --onas-ui-gradient-pill: linear-gradient(135deg, var(--app-surface-elevated), var(--app-surface));
 
-    /* PrimeNG Neutral Overrides for softer dark feel */
-    --p-content-background: var(--onas-bg-card);
-    --p-content-border-color: var(--onas-border-card);
+    --p-content-background: var(--app-surface);
+    --p-content-border-color: var(--app-border);
 }

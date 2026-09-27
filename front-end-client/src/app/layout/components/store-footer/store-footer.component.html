@@ -1,36 +1,50 @@
 <footer class="store-footer">
-    <div class="store-footer-container">
+    <div class="store-footer-container app-container">
         <div class="footer-grid">
-            <div class="footer-col">
+            <!-- Brand Column -->
+            <div class="footer-col brand-col">
                 <div class="footer-brand">
-                    <i class="pi pi-shopping-bag"></i>
-                    <span>E-SHOP</span>
+                    <span class="footer-brand-title">E<span class="brand-accent-dot">·</span>SHOP</span>
+                    <span class="footer-brand-sub">MAROQUINERIE & ACCESSOIRES</span>
                 </div>
                 <p class="footer-desc">
-                    Votre destination e-commerce préférée pour des achats en ligne simples, rapides et sécurisés.
+                    Maroquinerie raffinée et accessoires d'exception, conçus avec l'exigence du savoir-faire artisanal et des matières nobles.
                 </p>
             </div>
 
+            <!-- Navigation Column -->
             <div class="footer-col">
                 <h4 class="footer-title">Navigation</h4>
                 <ul class="footer-links">
                     <li><a routerLink="/" class="footer-link">Accueil</a></li>
                     <li><a routerLink="/shop" class="footer-link">Boutique</a></li>
                     <li><a routerLink="/cart" class="footer-link">Panier</a></li>
+                    <li><a routerLink="/contact" class="footer-link">Contact</a></li>
                 </ul>
             </div>
 
+            <!-- Informations & Services (No dead links) -->
             <div class="footer-col">
-                <h4 class="footer-title">Informations</h4>
-                <ul class="footer-links">
-                    <li><a routerLink="/contact" class="footer-link">Nous contacter</a></li>
-                    <li><a routerLink="/checkout" class="footer-link">Commande Express (Invité)</a></li>
+                <h4 class="footer-title">Engagements</h4>
+                <ul class="footer-info-list">
+                    <li class="footer-info-item">
+                        <i class="pi pi-truck"></i>
+                        <span>Livraison soignée partout en Tunisie</span>
+                    </li>
+                    <li class="footer-info-item">
+                        <i class="pi pi-shield"></i>
+                        <span>Commande directe sans compte obligatoire</span>
+                    </li>
+                    <li class="footer-info-item">
+                        <i class="pi pi-check-circle"></i>
+                        <span>Sélection exclusive & authenticité garantie</span>
+                    </li>
                 </ul>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>© {{ currentYear }} E-Shop. Tous droits réservés. Commande sans compte requise (Guest Checkout).</p>
+            <p>© {{ currentYear }} E-Shop. Tous droits réservés. Maroquinerie & Accessoires d'Exception.</p>
         </div>
     </div>
 </footer>

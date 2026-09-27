@@ -1,15 +1,16 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
+import { AuthService } from '@/app/features/auth/services/auth.service';
 
 export const authGuard: CanActivateFn = (route, state) => {
+    const authService = inject(AuthService);
     const router = inject(Router);
-    const token = sessionStorage.getItem('admin_token');
 
-    if (token) {
+    if (authService.isAuthenticated()) {
         return true;
     }
 
-    // Auth infrastructure placeholder ready for next feature
-    // In dev phase prior to login implementation, allow access or redirect
-    return true;
+    return router.createUrlTree(['/login'], {
+        queryParams: { returnUrl: state.url }
+    });
 };

@@ -1,9 +1,9 @@
 .footer-brand {
     font-weight: 700;
-    color: var(--primary-color, #10b981);
+    color: var(--app-primary);
 }
 
 .footer-copyright {
-    color: var(--text-color-secondary, #64748b);
+    color: var(--app-text-secondary);
     font-size: 0.85rem;
 }

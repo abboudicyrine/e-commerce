@@ -11,7 +11,7 @@ export interface StoreLayoutConfig {
 export class LayoutService {
     readonly layoutConfig = signal<StoreLayoutConfig>({
         darkTheme: false,
-        primary: 'emerald'
+        primary: 'aubergine'
     });
 
     readonly mobileMenuOpen = signal<boolean>(false);

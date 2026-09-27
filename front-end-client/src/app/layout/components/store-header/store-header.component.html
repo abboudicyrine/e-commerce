@@ -1,48 +1,65 @@
 <header class="store-header" [class.header-scrolled]="isScrolled()">
-    <div class="store-header-container">
-        <!-- Logo -->
-        <a routerLink="/" class="store-brand">
-            <div class="store-brand-icon">
-                <i class="pi pi-shopping-bag"></i>
-            </div>
-            <div class="store-brand-text">
-                <span class="store-brand-title">E-SHOP</span>
-                <span class="store-brand-sub">BOUTIQUE EN LIGNE</span>
-            </div>
+    <div class="store-header-container app-container">
+        <!-- Mobile Menu Toggle Button (Visible on mobile only) -->
+        <button 
+            type="button" 
+            class="header-action-btn mobile-menu-toggle" 
+            (click)="toggleMobileMenu()" 
+            aria-label="Ouvrir le menu de navigation"
+            [attr.aria-expanded]="layoutService.mobileMenuOpen()">
+            <i class="pi pi-bars"></i>
+        </button>
+
+        <!-- Brand / Logo Area -->
+        <a routerLink="/" class="store-brand" aria-label="Maison M - Accueil">
+            <img 
+                src="images/logo.png" 
+                alt="Maison M - Portefeuilles d'Exception" 
+                class="store-logo" />
         </a>
 
-        <!-- Desktop Nav -->
-        <nav class="store-nav-desktop">
-            <a routerLink="/" routerLinkActive="active-nav-link" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
+        <!-- Desktop Navigation -->
+        <nav class="store-nav-desktop" aria-label="Navigation principale">
+            <a 
+                routerLink="/" 
+                routerLinkActive="active-nav-link" 
+                [routerLinkActiveOptions]="{ exact: true }" 
+                class="nav-link">
                 Accueil
             </a>
-            <a routerLink="/shop" routerLinkActive="active-nav-link" class="nav-link">
+            <a 
+                routerLink="/shop" 
+                routerLinkActive="active-nav-link" 
+                class="nav-link">
                 Boutique
             </a>
-            <a routerLink="/contact" routerLinkActive="active-nav-link" class="nav-link">
+            <a 
+                routerLink="/contact" 
+                routerLinkActive="active-nav-link" 
+                class="nav-link">
                 Contact
             </a>
         </nav>
 
-        <!-- Header Actions -->
+        <!-- Header Actions Area -->
         <div class="store-header-actions">
             <!-- Theme Toggle -->
-            <button type="button" class="action-btn" (click)="toggleDarkMode()" aria-label="Basculer le thème">
+            <button 
+                type="button" 
+                class="header-action-btn" 
+                (click)="toggleDarkMode()" 
+                [attr.aria-label]="layoutService.isDarkTheme() ? 'Activer le mode clair' : 'Activer le mode sombre'"
+                [title]="layoutService.isDarkTheme() ? 'Mode clair' : 'Mode sombre'">
                 <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
             </button>
 
-            <!-- Cart Action -->
-            <a routerLink="/cart" class="action-btn cart-btn" aria-label="Panier">
-                <i class="pi pi-shopping-cart"></i>
-                @if (cartItemCount() > 0) {
-                    <p-badge [value]="cartItemCount().toString()" severity="danger"></p-badge>
-                }
+            <!-- Cart Action (Visual preparation, no fake business logic) -->
+            <a 
+                routerLink="/cart" 
+                class="header-action-btn cart-btn" 
+                aria-label="Voir le panier">
+                <i class="pi pi-shopping-bag"></i>
             </a>
-
-            <!-- Mobile Menu Toggle Button -->
-            <button type="button" class="action-btn mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Ouvrir le menu mobile">
-                <i class="pi pi-bars"></i>
-            </button>
         </div>
     </div>
 </header>
@@ -51,26 +68,56 @@
 <p-drawer 
     [visible]="layoutService.mobileMenuOpen()" 
     (visibleChange)="closeMobileMenu()" 
-    position="right" 
-    [style]="{ width: '280px' }"
-    header="Menu de navigation">
+    position="left" 
+    [style]="{ width: '300px', 'max-width': '85vw' }"
+    [modal]="true">
     
+    <ng-template #header>
+        <div class="mobile-drawer-brand">
+            <span class="drawer-brand-title">E<span class="brand-accent-dot">·</span>SHOP</span>
+            <span class="drawer-brand-sub">MAROQUINERIE & ACCESSOIRES</span>
+        </div>
+    </ng-template>
+
     <div class="mobile-drawer-content">
-        <a routerLink="/" (click)="closeMobileMenu()" class="mobile-nav-link">
-            <i class="pi pi-home"></i>
-            <span>Accueil</span>
-        </a>
-        <a routerLink="/shop" (click)="closeMobileMenu()" class="mobile-nav-link">
-            <i class="pi pi-th-large"></i>
-            <span>Boutique</span>
-        </a>
-        <a routerLink="/cart" (click)="closeMobileMenu()" class="mobile-nav-link">
-            <i class="pi pi-shopping-cart"></i>
-            <span>Mon Panier</span>
-        </a>
-        <a routerLink="/contact" (click)="closeMobileMenu()" class="mobile-nav-link">
-            <i class="pi pi-envelope"></i>
-            <span>Contact</span>
-        </a>
+        <nav class="mobile-nav-list" aria-label="Navigation mobile">
+            <a 
+                routerLink="/" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-mobile-link" 
+                [routerLinkActiveOptions]="{ exact: true }" 
+                class="mobile-nav-link">
+                <i class="pi pi-home"></i>
+                <span>Accueil</span>
+            </a>
+            <a 
+                routerLink="/shop" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-mobile-link" 
+                class="mobile-nav-link">
+                <i class="pi pi-th-large"></i>
+                <span>Boutique</span>
+            </a>
+            <a 
+                routerLink="/cart" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-mobile-link" 
+                class="mobile-nav-link">
+                <i class="pi pi-shopping-bag"></i>
+                <span>Panier</span>
+            </a>
+            <a 
+                routerLink="/contact" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-mobile-link" 
+                class="mobile-nav-link">
+                <i class="pi pi-envelope"></i>
+                <span>Contact</span>
+            </a>
+        </nav>
+
+        <div class="mobile-drawer-footer">
+            <p class="mobile-drawer-note">Pièces raffinées & finitions d'exception</p>
+        </div>
     </div>
 </p-drawer>

@@ -1,0 +1,58 @@
+<article class="product-card">
+    <!-- Image Area -->
+    <a [routerLink]="productLink" class="product-image-container" [attr.aria-label]="product.name">
+        @if (hasValidImage) {
+            <img 
+                [src]="resolvedImageUrl" 
+                [alt]="product.name" 
+                (error)="onImageError()" 
+                loading="lazy" 
+                class="product-image" />
+        } @else {
+            <div class="product-image-placeholder">
+                <i class="pi pi-shopping-bag"></i>
+                <span class="placeholder-text">Collection Exclusive</span>
+            </div>
+        }
+
+        <!-- Stock Status (Discreet luxury indicator only when out of stock) -->
+        @if (!isAvailable) {
+            <div class="product-badge-overlay">
+                <span class="stock-pill stock-pill-out">Rupture de stock</span>
+            </div>
+        }
+    </a>
+
+    <!-- Card Body -->
+    <div class="product-card-body">
+        @if (product.categoryName) {
+            <span class="product-category">{{ product.categoryName }}</span>
+        }
+
+        <h3 class="product-title" [pTooltip]="product.name" tooltipPosition="top">
+            <a [routerLink]="productLink">{{ product.name }}</a>
+        </h3>
+
+        @if (product.description) {
+            <p class="product-desc">{{ product.description }}</p>
+        }
+
+        <div class="product-price-row">
+            <span class="product-price-value">{{ formattedPrice }}</span>
+        </div>
+    </div>
+
+    <!-- Card Action -->
+    <div class="product-card-footer">
+        <a [routerLink]="productLink" class="block w-full">
+            <p-button 
+                label="Découvrir la pièce" 
+                icon="pi pi-arrow-right" 
+                iconPos="right" 
+                [outlined]="true" 
+                size="small" 
+                styleClass="w-full product-view-btn">
+            </p-button>
+        </a>
+    </div>
+</article>

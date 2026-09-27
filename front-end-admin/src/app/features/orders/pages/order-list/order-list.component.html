@@ -1,0 +1,179 @@
+<app-page-header
+    title="Commandes"
+    subtitle="Gestion et suivi des commandes du catalogue"
+    [items]="[{ label: 'Ventes' }, { label: 'Commandes' }]">
+</app-page-header>
+
+<div class="card">
+    <!-- Toolbar & Filtres -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+        <div>
+            <h2 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">Liste des Commandes</h2>
+            <p class="text-surface-500 dark:text-surface-400 text-sm mt-1 mb-0">Consultez, confirmez ou annulez les commandes reçues</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <!-- Filtre Statut -->
+            <p-select
+                [options]="statusOptions"
+                [ngModel]="selectedStatus()"
+                (ngModelChange)="selectedStatus.set($event)"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Statut"
+                class="w-full sm:w-48"
+                styleClass="w-full">
+            </p-select>
+
+            <!-- Recherche globale -->
+            <p-iconfield class="w-full sm:w-auto">
+                <p-inputicon class="pi pi-search" />
+                <input
+                    pInputText
+                    type="text"
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                    placeholder="Rechercher..."
+                    class="w-full sm:w-60" />
+            </p-iconfield>
+
+            <!-- Rafraîchir -->
+            <button
+                pButton
+                icon="pi pi-refresh"
+                class="p-button-outlined p-button-secondary whitespace-nowrap"
+                pTooltip="Actualiser la liste"
+                tooltipPosition="top"
+                (click)="loadOrders()">
+            </button>
+        </div>
+    </div>
+
+    <!-- Tableau des commandes -->
+    <p-table
+        #dt
+        [value]="displayedOrders()"
+        [globalFilterFields]="['id', 'customerName', 'customerPhone', 'customerEmail', 'deliveryAddress']"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} commandes"
+        [rowHover]="true"
+        dataKey="id"
+        responsiveLayout="scroll">
+        <ng-template #header>
+            <tr>
+                <th pSortableColumn="id" style="width: 12%">
+                    N° Commande <p-sortIcon field="id" />
+                </th>
+                <th pSortableColumn="customerName" style="width: 24%">
+                    Client <p-sortIcon field="customerName" />
+                </th>
+                <th pSortableColumn="createdAt" style="width: 18%">
+                    Date <p-sortIcon field="createdAt" />
+                </th>
+                <th style="width: 10%; text-align: center">
+                    Articles
+                </th>
+                <th pSortableColumn="totalAmount" style="width: 14%; text-align: right">
+                    Total <p-sortIcon field="totalAmount" />
+                </th>
+                <th pSortableColumn="status" style="width: 12%; text-align: center">
+                    Statut <p-sortIcon field="status" />
+                </th>
+                <th style="width: 10%; text-align: center">Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template #body let-order>
+            <tr class="cursor-pointer" (click)="openDetails(order)">
+                <td>
+                    <span class="font-mono font-bold text-primary">#{{ order.id }}</span>
+                </td>
+                <td>
+                    <div class="flex flex-col">
+                        <span class="font-semibold text-surface-900 dark:text-surface-0">{{ order.customerName }}</span>
+                        <span class="text-xs text-surface-500 font-mono flex items-center gap-1 mt-0.5">
+                            <i class="pi pi-phone text-[10px]"></i>
+                            {{ order.customerPhone }}
+                        </span>
+                    </div>
+                </td>
+                <td>
+                    <div class="flex flex-col">
+                        <span class="text-surface-900 dark:text-surface-0 text-sm">
+                            {{ order.createdAt | date:'dd/MM/yyyy' }}
+                        </span>
+                        <span class="text-xs text-surface-500">
+                            {{ order.createdAt | date:'HH:mm' }}
+                        </span>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
+                        {{ order.items?.length || 0 }} {{ (order.items?.length || 0) > 1 ? 'articles' : 'article' }}
+                    </span>
+                </td>
+                <td class="text-right">
+                    <span class="font-bold text-surface-900 dark:text-surface-0">
+                        {{ order.totalAmount | number:'1.3-3' }} DT
+                    </span>
+                </td>
+                <td class="text-center">
+                    <p-tag
+                        [value]="getStatusLabel(order.status)"
+                        [severity]="getStatusSeverity(order.status)"
+                        [icon]="getStatusIcon(order.status)" />
+                </td>
+                <td class="text-center" (click)="$event.stopPropagation()">
+                    <div class="flex items-center justify-center gap-1">
+                        <button
+                            pButton
+                            icon="pi pi-eye"
+                            class="p-button-text p-button-rounded p-button-info"
+                            pTooltip="Voir les détails"
+                            tooltipPosition="top"
+                            (click)="openDetails(order)">
+                        </button>
+
+                        @if (order.status === 'PENDING') {
+                            <button
+                                pButton
+                                icon="pi pi-check"
+                                class="p-button-text p-button-rounded p-button-success"
+                                pTooltip="Confirmer la commande"
+                                tooltipPosition="top"
+                                (click)="confirmOrder(order, $event)">
+                            </button>
+                            <button
+                                pButton
+                                icon="pi pi-times"
+                                class="p-button-text p-button-rounded p-button-danger"
+                                pTooltip="Annuler la commande"
+                                tooltipPosition="top"
+                                (click)="cancelOrder(order, $event)">
+                            </button>
+                        }
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="7" class="text-center py-8 text-surface-500 dark:text-surface-400">
+                    <i class="pi pi-shopping-cart text-3xl mb-2 block"></i>
+                    <span class="font-semibold block">Aucune commande trouvée</span>
+                    <span class="text-xs">Les commandes passées par les clients apparaîtront ici.</span>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Modal Détails Commande -->
+<app-order-details
+    [(visible)]="detailsDialogVisible"
+    [(order)]="selectedOrder"
+    (orderUpdated)="onOrderUpdated($event)">
+</app-order-details>

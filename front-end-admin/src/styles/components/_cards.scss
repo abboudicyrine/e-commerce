@@ -1,0 +1,24 @@
+// ============================================================================
+// CARD CONVENTIONS
+// front-end-admin
+// ============================================================================
+@use '../theme/tokens' as *;
+
+.card,
+.app-card {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-lg);
+    padding: var(--app-spacing-lg);
+    box-shadow: var(--app-shadow-card);
+    transition: background-color var(--app-transition), border-color var(--app-transition), box-shadow var(--app-transition);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--app-spacing-md);
+    padding-bottom: var(--app-spacing-sm);
+    border-bottom: 1px solid var(--app-border);
+}

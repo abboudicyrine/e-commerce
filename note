@@ -1,0 +1,7 @@
+cd back-end 
+cd ecommerce-api  
+.\mvnw.cmd spring-boot:run
+cd front-end-admin 
+ng serve
+cd front-end-client 
+ng serve 

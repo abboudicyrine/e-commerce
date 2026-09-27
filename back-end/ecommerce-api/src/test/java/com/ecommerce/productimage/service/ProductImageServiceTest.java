@@ -302,4 +302,80 @@ class ProductImageServiceTest {
         verify(localFileStorageService).delete("products/1/only.jpg");
         verify(productImageRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("19. moveUp swaps target image with previous image and normalizes displayOrder")
+    void shouldMoveUpImageAndSwapOrders() {
+        ProductImage img1 = ProductImage.builder().id(10L).product(sampleProduct).fileName("f1.jpg").displayOrder(1).build();
+        ProductImage img2 = ProductImage.builder().id(11L).product(sampleProduct).fileName("f2.jpg").displayOrder(2).build();
+
+        when(productRepository.existsById(1L)).thenReturn(true);
+        when(productImageRepository.findById(11L)).thenReturn(Optional.of(img2));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(1L)).thenReturn(List.of(img1, img2));
+
+        List<ProductImageDto> result = productImageService.moveUp(1L, 11L);
+
+        assertEquals(2, result.size());
+        assertEquals(11L, result.get(0).getId());
+        assertEquals(1, result.get(0).getDisplayOrder());
+        assertEquals(10L, result.get(1).getId());
+        assertEquals(2, result.get(1).getDisplayOrder());
+        verify(productImageRepository).saveAll(anyList());
+    }
+
+    @Test
+    @DisplayName("20. moveUp on first image is a no-op")
+    void shouldNotMoveUpIfAlreadyFirst() {
+        ProductImage img1 = ProductImage.builder().id(10L).product(sampleProduct).fileName("f1.jpg").displayOrder(1).build();
+        ProductImage img2 = ProductImage.builder().id(11L).product(sampleProduct).fileName("f2.jpg").displayOrder(2).build();
+
+        when(productRepository.existsById(1L)).thenReturn(true);
+        when(productImageRepository.findById(10L)).thenReturn(Optional.of(img1));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(1L)).thenReturn(List.of(img1, img2));
+
+        List<ProductImageDto> result = productImageService.moveUp(1L, 10L);
+
+        assertEquals(2, result.size());
+        assertEquals(10L, result.get(0).getId());
+        assertEquals(11L, result.get(1).getId());
+        verify(productImageRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    @DisplayName("21. moveDown swaps target image with next image and normalizes displayOrder")
+    void shouldMoveDownImageAndSwapOrders() {
+        ProductImage img1 = ProductImage.builder().id(10L).product(sampleProduct).fileName("f1.jpg").displayOrder(1).build();
+        ProductImage img2 = ProductImage.builder().id(11L).product(sampleProduct).fileName("f2.jpg").displayOrder(2).build();
+
+        when(productRepository.existsById(1L)).thenReturn(true);
+        when(productImageRepository.findById(10L)).thenReturn(Optional.of(img1));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(1L)).thenReturn(List.of(img1, img2));
+
+        List<ProductImageDto> result = productImageService.moveDown(1L, 10L);
+
+        assertEquals(2, result.size());
+        assertEquals(11L, result.get(0).getId());
+        assertEquals(1, result.get(0).getDisplayOrder());
+        assertEquals(10L, result.get(1).getId());
+        assertEquals(2, result.get(1).getDisplayOrder());
+        verify(productImageRepository).saveAll(anyList());
+    }
+
+    @Test
+    @DisplayName("22. moveDown on last image is a no-op")
+    void shouldNotMoveDownIfAlreadyLast() {
+        ProductImage img1 = ProductImage.builder().id(10L).product(sampleProduct).fileName("f1.jpg").displayOrder(1).build();
+        ProductImage img2 = ProductImage.builder().id(11L).product(sampleProduct).fileName("f2.jpg").displayOrder(2).build();
+
+        when(productRepository.existsById(1L)).thenReturn(true);
+        when(productImageRepository.findById(11L)).thenReturn(Optional.of(img2));
+        when(productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(1L)).thenReturn(List.of(img1, img2));
+
+        List<ProductImageDto> result = productImageService.moveDown(1L, 11L);
+
+        assertEquals(2, result.size());
+        assertEquals(10L, result.get(0).getId());
+        assertEquals(11L, result.get(1).getId());
+        verify(productImageRepository, never()).saveAll(anyList());
+    }
 }

@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 import { AppLayoutComponent } from './app/layout/components/app-layout/app-layout.component';
+import { authGuard } from './app/core/guards/auth.guard';
 
 export const appRoutes: Routes = [
     {
         path: '',
         component: AppLayoutComponent,
+        canActivate: [authGuard],
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             {
@@ -14,18 +16,18 @@ export const appRoutes: Routes = [
             },
             {
                 path: 'categories',
-                loadComponent: () =>
-                    import('./app/features/categories/categories.component').then((m) => m.CategoriesComponent)
+                loadChildren: () =>
+                    import('./app/features/categories/categories.routes').then((m) => m.CATEGORY_ROUTES)
             },
             {
                 path: 'products',
-                loadComponent: () =>
-                    import('./app/features/products/products.component').then((m) => m.ProductsComponent)
+                loadChildren: () =>
+                    import('./app/features/products/products.routes').then((m) => m.PRODUCT_ROUTES)
             },
             {
                 path: 'orders',
-                loadComponent: () =>
-                    import('./app/features/orders/orders.component').then((m) => m.OrdersComponent)
+                loadChildren: () =>
+                    import('./app/features/orders/orders.routes').then((m) => m.ORDER_ROUTES)
             },
             {
                 path: 'admins',

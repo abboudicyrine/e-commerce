@@ -19,7 +19,7 @@ export abstract class BaseApiService {
         return this.http.put<T>(`${this.baseUrl}${path}`, body);
     }
 
-    protected delete<T>(path: string): Observable<T> {
+    protected httpDelete<T>(path: string): Observable<T> {
         return this.http.delete<T>(`${this.baseUrl}${path}`);
     }
 

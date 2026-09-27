@@ -1,0 +1,44 @@
+// ============================================================================
+// DIALOG CONVENTIONS
+// front-end-client
+// ============================================================================
+@use '../theme/tokens' as *;
+
+.p-dialog {
+    border-radius: var(--app-radius-lg);
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+    .p-dialog-header {
+        background: var(--app-surface);
+        color: var(--app-text);
+        border-bottom: 1px solid var(--app-border);
+        padding: var(--app-spacing-lg);
+        border-top-left-radius: var(--app-radius-lg);
+        border-top-right-radius: var(--app-radius-lg);
+
+        .p-dialog-title {
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+    }
+
+    .p-dialog-content {
+        background: var(--app-surface);
+        color: var(--app-text);
+        padding: var(--app-spacing-lg);
+    }
+
+    .p-dialog-footer {
+        background: var(--app-surface);
+        border-top: 1px solid var(--app-border);
+        padding: var(--app-spacing-md) var(--app-spacing-lg);
+        border-bottom-left-radius: var(--app-radius-lg);
+        border-bottom-right-radius: var(--app-radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--app-spacing-sm);
+    }
+}

@@ -12,7 +12,7 @@
 .top-progress-indicator {
     height: 100%;
     width: 100%;
-    background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #10b981 100%);
+    background: linear-gradient(90deg, var(--app-primary) 0%, var(--app-accent) 50%, var(--app-primary) 100%);
     background-size: 200% 100%;
     animation: top-bar-motion 1.8s linear infinite;
 }

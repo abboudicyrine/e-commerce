@@ -1,0 +1,53 @@
+// ============================================================================
+// TYPOGRAPHY CONVENTIONS
+// front-end-admin
+// ============================================================================
+@use '../theme/tokens' as *;
+
+.app-page-title,
+h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--app-text);
+    letter-spacing: -0.025em;
+    margin: 0 0 0.5rem 0;
+}
+
+.app-section-title,
+h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--app-text);
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem 0;
+}
+
+h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--app-text);
+    margin: 0 0 0.5rem 0;
+}
+
+.app-body-text,
+p {
+    font-size: 0.925rem;
+    line-height: 1.6;
+    color: var(--app-text);
+    margin: 0 0 1rem 0;
+}
+
+.app-secondary-text,
+.text-secondary {
+    font-size: 0.875rem;
+    color: var(--app-text-secondary);
+}
+
+.app-label,
+label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--app-text);
+    margin-bottom: 0.25rem;
+    display: inline-block;
+}

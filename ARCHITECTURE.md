@@ -159,6 +159,10 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
 * **Lazy Loading** : Chargement différé systématique des routes fonctionnelles via `loadComponent` ou `loadChildren`.
 * **Formulaires Réactifs** : Utilisation exclusive de `ReactiveFormsModule` pour tous les formulaires (validation stricte, états typés).
 * **Composants UI PrimeNG 21 & Thème Sakai** : Bibliothèque de composants riches (tableaux, dialogues, boutons, champs de saisie, toasts) combinée à Tailwind CSS v4.
+* **Design System Centralisé & Charte Graphique (`DESIGN_SYSTEM.md`)** :
+  * `DESIGN_SYSTEM.md` est la source de vérité UI/UX partagée pour les deux front-ends (`front-end-admin` et `front-end-client`).
+  * Source technique unique par front-end : `src/styles/theme/_tokens.scss` (palette Aubergine `#4C1D45` / Or `#C6A15B`, neutres, sémantiques, light/dark).
+  * **Règle absolue** : Les features doivent exclusivement consommer les CSS custom properties globales (`--app-primary`, `--app-surface`, `--app-border`, etc.) ; aucune couleur ne doit être hardcodée dans les composants de feature.
 * **Séparation stricte des fichiers de composants** :
   Chaque composant Angular est obligatoirement composé de **3 fichiers séparés** :
   ```text

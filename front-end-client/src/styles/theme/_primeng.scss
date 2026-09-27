@@ -1,0 +1,206 @@
+// ============================================================================
+// PRIMENG HARMONIZATION
+// front-end-client
+// ============================================================================
+
+// Primary Buttons
+.p-button-primary,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-text):not(.p-button-outlined) {
+    background-color: var(--app-primary) !important;
+    border-color: var(--app-primary) !important;
+    color: #ffffff !important;
+
+    &:enabled:hover {
+        background-color: var(--app-primary-hover) !important;
+        border-color: var(--app-primary-hover) !important;
+    }
+
+    &:enabled:active {
+        background-color: var(--app-primary-hover) !important;
+        border-color: var(--app-primary-hover) !important;
+    }
+}
+
+// Outlined & Text Primary Buttons
+.p-button.p-button-outlined.p-button-primary {
+    background: transparent !important;
+    color: var(--app-primary) !important;
+    border-color: var(--app-primary) !important;
+
+    &:enabled:hover {
+        background-color: var(--app-primary-soft) !important;
+    }
+}
+
+.p-button.p-button-text.p-button-primary {
+    background: transparent !important;
+    color: var(--app-primary) !important;
+
+    &:enabled:hover {
+        background-color: var(--app-primary-soft) !important;
+    }
+}
+
+// Form Controls: InputText, Textarea, Select
+.p-inputtext:enabled:focus,
+.p-textarea:enabled:focus,
+.p-select:not(.p-disabled).p-focus {
+    border-color: var(--app-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(76, 29, 69, 0.15) !important;
+}
+
+// ToggleSwitch
+.p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+    background: var(--app-primary) !important;
+}
+
+// Checkbox
+.p-checkbox.p-checkbox-checked .p-checkbox-box {
+    background: var(--app-primary) !important;
+    border-color: var(--app-primary) !important;
+}
+
+// Paginator
+.p-paginator {
+    background: var(--app-surface) !important;
+    border-color: var(--app-border) !important;
+
+    .p-paginator-page.p-paginator-page-selected {
+        background: var(--app-primary) !important;
+        color: #ffffff !important;
+    }
+}
+
+// Tags
+.p-tag.p-tag-primary {
+    background: var(--app-primary-soft) !important;
+    color: var(--app-primary) !important;
+}
+
+// Tooltips
+.p-tooltip .p-tooltip-text {
+    background: var(--app-text) !important;
+    color: var(--app-surface) !important;
+    border-radius: var(--app-radius-sm);
+    font-size: 0.8rem;
+}
+
+// Drawer / Mobile Sidebar
+.p-drawer {
+    background: var(--app-surface) !important;
+    color: var(--app-text) !important;
+    border-color: var(--app-border) !important;
+
+    .p-drawer-header {
+        background: var(--app-surface) !important;
+        border-bottom: 1px solid var(--app-border) !important;
+        color: var(--app-text) !important;
+        padding: 1.25rem 1.5rem !important;
+
+        .p-drawer-close-button {
+            color: var(--app-text-secondary) !important;
+            border-radius: var(--app-radius-full) !important;
+
+            &:hover {
+                color: var(--app-primary) !important;
+                background: var(--app-primary-soft) !important;
+            }
+        }
+    }
+
+    .p-drawer-content {
+        background: var(--app-surface) !important;
+        color: var(--app-text) !important;
+        padding: 1.5rem 1rem !important;
+    }
+}
+
+// Mobile Drawer Interior Navigation
+.mobile-drawer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    user-select: none;
+}
+
+.drawer-brand-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--app-primary);
+    line-height: 1.1;
+}
+
+.drawer-brand-sub {
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--app-text-secondary);
+    margin-top: 0.2rem;
+}
+
+.mobile-drawer-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--app-radius-md);
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: var(--app-text);
+    text-decoration: none;
+    transition: background-color var(--app-transition), color var(--app-transition);
+
+    i {
+        font-size: 1.05rem;
+        color: var(--app-text-secondary);
+        transition: color var(--app-transition);
+    }
+
+    &:hover {
+        background-color: var(--app-primary-soft);
+        color: var(--app-primary);
+
+        i {
+            color: var(--app-primary);
+        }
+    }
+
+    &.active-mobile-link {
+        background-color: var(--app-primary-soft);
+        color: var(--app-primary);
+        font-weight: 600;
+        border-left: 3px solid var(--app-accent);
+
+        i {
+            color: var(--app-primary);
+        }
+    }
+}
+
+.mobile-drawer-footer {
+    margin-top: auto;
+    padding-top: 2rem;
+    border-top: 1px solid var(--app-border);
+
+    .mobile-drawer-note {
+        font-size: 0.75rem;
+        color: var(--app-text-secondary);
+        margin: 0;
+        line-height: 1.4;
+    }
+}

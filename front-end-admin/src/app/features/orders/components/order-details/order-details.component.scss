@@ -1,0 +1,32 @@
+:host {
+    display: block;
+}
+
+.section-card {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-md, 10px);
+    padding: var(--spacing-md, 1rem);
+}
+
+.info-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--app-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.info-value {
+    color: var(--app-text);
+}
+
+.text-primary {
+    color: var(--app-primary);
+}

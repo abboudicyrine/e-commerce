@@ -9,6 +9,7 @@ import com.ecommerce.product.dto.ProductDto;
 import com.ecommerce.product.entity.Product;
 import com.ecommerce.product.mapper.ProductMapper;
 import com.ecommerce.product.repository.ProductRepository;
+import com.ecommerce.productimage.dto.ProductImagePublicDto;
 import com.ecommerce.productimage.entity.ProductImage;
 import com.ecommerce.productimage.repository.ProductImageRepository;
 import lombok.RequiredArgsConstructor;
@@ -205,6 +206,22 @@ public class ProductService {
                 .mainImageUrl(mainImageUrl)
                 .createdAt(p.getCreatedAt())
                 .build();
+    }
+
+    public List<ProductImagePublicDto> findPublicImages(Long productId) {
+        Product product = productRepository.findByIdAndActiveTrueAndCategoryActiveTrue(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "id", productId));
+
+        List<ProductImage> images = productImageRepository.findByProductIdOrderByDisplayOrderAscIdAsc(product.getId());
+
+        return images.stream()
+                .map(img -> ProductImagePublicDto.builder()
+                        .id(img.getId())
+                        .url("/api/public/images/products/" + product.getId() + "/" + img.getFileName())
+                        .mainImage(Boolean.TRUE.equals(img.getMainImage()))
+                        .displayOrder(img.getDisplayOrder())
+                        .build())
+                .toList();
     }
 
     @Transactional

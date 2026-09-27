@@ -438,6 +438,36 @@ Both frontends have been initialized and aligned with the architectural referenc
   * Zéro modification apportée au backend Spring Boot (`ecommerce-api`).
   * Zéro modification apportée à l'administration (`front-end-admin`).
 
+### `Product Detail Client` (Proposition A — Galerie Premium Classique) — DONE
+* **Backend (`ecommerce-api`)** :
+  * **Endpoint Product par slug** : Réutilisation de `GET /api/public/products/slug/{slug}` retournant `ApiResponse<ProductCatalogDto>`. Filtrage strict de visibilité (`active = true` et `category.active = true`) ; tout produit inactif renvoie 404 (`ResourceNotFoundException`).
+  * **Nouvel endpoint public d'images** : `GET /api/public/products/{productId}/images` (`PublicProductController`), read-only, sans JWT requis. Renvoie 404 si le produit est inactif ou n'existe pas.
+  * **Sécurité stricte** : Aucune opération d'écriture publique autorisée (`POST`, `PUT`, `DELETE` interdits).
+  * **DTO Image Public** : `ProductImagePublicDto` contenant strictement `{ id, url, mainImage, displayOrder }`, sans exposer de chemins internes ni de données techniques.
+  * **Ordre & Performance (Zéro N+1)** : Images triées par `displayOrder ASC, id ASC`. Au chargement, exactement **2 appels API métier** (`GET /api/public/products/slug/{slug}` puis `GET /api/public/products/{productId}/images`).
+  * **Tests automatisés** : 185 tests réussis (`mvn clean test`), incluant la validation des produits inactifs, produits sans images, ordre des images, identification de `mainImage`, et protection des endpoints publics.
+* **Frontend Client (`front-end-client`)** :
+  * **Route** : `/products/:slug` (avec redirection rétrocompatible `/product/:slug` $\rightarrow$ `/products/:slug`).
+  * **ProductCard** : Mise à jour du lien de navigation vers `/products/:slug` avec **zéro modification de design** (dimensions, couleurs, typographie et hover 100% inchangés).
+  * **Galerie Proposition A (`ProductGalleryComponent`)** :
+    * Miniatures verticales à gauche de la grande image sur Desktop.
+    * Grande image dominante au centre respectant son ratio sans déformation (`object-fit: cover`).
+    * Image sélectionnée initialement : `mainImage = true` (fallback : première image selon `displayOrder`, fallback si aucune image : placeholder Maison M luxe).
+    * Changement d'image instantané au clic sur miniature sans aucun appel HTTP supplémentaire.
+    * Bordure Gold subtile (`2px solid var(--app-accent)`) sur la miniature active.
+    * Sur mobile : disposition verticale fluide (grande image en haut, miniatures horizontales avec scroll local).
+  * **Informations Produit** :
+    * Catégorie en micro-capitales Gold discrètes (`--app-accent`).
+    * Nom du produit en typographie de marque hiérarchisée.
+    * Prix formaté en Dinars Tunisiens avec 3 décimales (`49,900 DT`).
+    * Indicateur sémantique de stock : pastille verte "Disponible" si stock > 0, pastille rouge "Rupture de stock" si stock = 0 (quantité numérique masquée).
+    * Séparateur sobre (`--app-border`).
+    * Description aérée et lisible.
+    * **Exclusion stricte du Panier** : Aucun faux bouton "Ajouter au panier", aucun CartService ni sélecteur de quantité implémenté.
+    * Gestion d'erreur élégante : état vide Maison M avec bouton retour boutique si le produit est inexistant ou inactif (pas de page cassée, pas de `alert()`).
+  * **Design System** : Utilisation exclusive des CSS custom properties (`--app-primary`, `--app-accent`, `--app-surface`, `--app-border`, etc.), 0 couleur hardcodée, support natif du mode sombre.
+  * **Build Angular 21** : `npm run build` réussi avec **0 erreur et 0 warning** (budgets SCSS respectés).
+
 ---
 
 ## 10. Current Roadmap
@@ -460,12 +490,12 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Public Catalog API (Backend)
 - Boutique Front Client (front-end-client)
 - Client UI Shell / Premium Layout (front-end-client)
+- Product Detail Client (front-end-client)
 
 ### NEXT
-- Product Detail Client (fiche produit complète avec galerie multi-images)
+- Cart (Panier client avec CartService, localStorage, badge et drawer/page panier)
 
 ### THEN
-- Cart
 - Checkout
 - Contact / Mail
 - Stock Admin UI

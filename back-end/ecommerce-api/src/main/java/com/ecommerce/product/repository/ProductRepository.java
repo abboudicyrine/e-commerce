@@ -30,6 +30,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findBySlugIgnoreCaseAndActiveTrueAndCategoryActiveTrue(String slug);
 
+    Optional<Product> findByIdAndActiveTrueAndCategoryActiveTrue(Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Product p WHERE p.id = :id")
     Optional<Product> findByIdForUpdate(@Param("id") Long id);

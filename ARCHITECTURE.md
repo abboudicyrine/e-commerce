@@ -121,7 +121,9 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
 
 * **`/api/public/**`** : Endpoints ouverts à tous les clients, sans authentification requise.
   * Consultation du catalogue (catégories et produits actifs).
-  * Consultation des images de produits (`GET /api/public/images/products/{productId}/{fileName}`).
+  * Consultation du détail produit par slug (`GET /api/public/products/slug/{slug}`).
+  * Consultation des images d'un produit (`GET /api/public/products/{productId}/images`).
+  * Consultation des fichiers images de produits (`GET /api/public/images/products/{productId}/{fileName}`).
   * Création de commande en mode invité (`POST /api/public/orders`).
   * Soumission du formulaire de contact (`POST /api/public/contact`).
 * **`/api/auth/**`** : Endpoints d'authentification publique.

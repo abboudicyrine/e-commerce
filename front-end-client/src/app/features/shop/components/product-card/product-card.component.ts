@@ -44,7 +44,7 @@ export class ProductCardComponent {
     }
 
     get productLink(): string[] {
-        return ['/product', this.product?.slug || String(this.product?.id)];
+        return ['/products', this.product?.slug || String(this.product?.id)];
     }
 
     onImageError(): void {

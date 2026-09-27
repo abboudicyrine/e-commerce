@@ -220,4 +220,88 @@ class PublicCatalogIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
     }
+
+    @Test
+    @DisplayName("GET /api/public/products/slug/{slug} for active product should return 200 with product details")
+    void shouldReturnActiveProductBySlug() throws Exception {
+        mockMvc.perform(get("/api/public/products/slug/" + activeProduct1.getSlug()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.id").value(activeProduct1.getId()))
+                .andExpect(jsonPath("$.data.name").value(activeProduct1.getName()))
+                .andExpect(jsonPath("$.data.slug").value(activeProduct1.getSlug()))
+                .andExpect(jsonPath("$.data.mainImageUrl").value("/api/public/images/products/" + activeProduct1.getId() + "/main-wallet.jpg"));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/products/slug/{slug} for inactive product must return 404")
+    void shouldReturn404ForInactiveProductBySlug() throws Exception {
+        mockMvc.perform(get("/api/public/products/slug/" + inactiveProduct.getSlug()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/products/slug/{slug} for product in inactive category must return 404")
+    void shouldReturn404ForProductInInactiveCategoryBySlug() throws Exception {
+        mockMvc.perform(get("/api/public/products/slug/" + productInInactiveCategory.getSlug()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/products/{productId}/images should return all images ordered by displayOrder with mainImage identified")
+    void shouldReturnProductImagesInOrderWithoutJwt() throws Exception {
+        mockMvc.perform(get("/api/public/products/" + activeProduct1.getId() + "/images"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data", hasSize(2)))
+                .andExpect(jsonPath("$.data[0].displayOrder").value(1))
+                .andExpect(jsonPath("$.data[0].mainImage").value(false))
+                .andExpect(jsonPath("$.data[0].url").value("/api/public/images/products/" + activeProduct1.getId() + "/secondary.jpg"))
+                .andExpect(jsonPath("$.data[1].displayOrder").value(2))
+                .andExpect(jsonPath("$.data[1].mainImage").value(true))
+                .andExpect(jsonPath("$.data[1].url").value("/api/public/images/products/" + activeProduct1.getId() + "/main-wallet.jpg"));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/products/{productId}/images for product without images returns 200 with empty list")
+    void shouldReturnEmptyListForProductWithoutImages() throws Exception {
+        mockMvc.perform(get("/api/public/products/" + activeProduct2.getId() + "/images"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data", hasSize(0)));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/products/{productId}/images for inactive product returns 404")
+    void shouldReturn404ForInactiveProductImages() throws Exception {
+        mockMvc.perform(get("/api/public/products/" + inactiveProduct.getId() + "/images"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("GET /api/public/products/{productId}/images for product in inactive category returns 404")
+    void shouldReturn404ForProductInInactiveCategoryImages() throws Exception {
+        mockMvc.perform(get("/api/public/products/" + productInInactiveCategory.getId() + "/images"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    @DisplayName("POST /api/public/products/{productId}/images must NOT be allowed (Method Not Allowed)")
+    void shouldForbidPublicUpload() throws Exception {
+        mockMvc.perform(post("/api/public/products/" + activeProduct1.getId() + "/images"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    @DisplayName("DELETE /api/public/products/{productId}/images/{imageId} must NOT be allowed")
+    void shouldForbidPublicDelete() throws Exception {
+        mockMvc.perform(delete("/api/public/products/" + activeProduct1.getId() + "/images/1"))
+                .andExpect(status().isNotFound());
+    }
 }

@@ -17,9 +17,13 @@ export const appRoutes: Routes = [
                     import('./app/features/shop/shop.component').then((m) => m.ShopComponent)
             },
             {
-                path: 'product/:slug',
+                path: 'products/:slug',
                 loadComponent: () =>
                     import('./app/features/product/product-detail.component').then((m) => m.ProductDetailComponent)
+            },
+            {
+                path: 'product/:slug',
+                redirectTo: 'products/:slug'
             },
             {
                 path: 'cart',

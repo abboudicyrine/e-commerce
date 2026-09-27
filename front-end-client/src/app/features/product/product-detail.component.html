@@ -1,17 +1,85 @@
-<app-page-header
-    [title]="'Détail du Produit : ' + (slug || 'Article')"
-    subtitle="Informations, spécifications et ajout au panier"
-    [items]="[
-        { label: 'Boutique', routerLink: '/shop' },
-        { label: slug || 'Produit' }
-    ]">
-</app-page-header>
+<div class="w-full pt-6 pb-14">
+    <!-- Breadcrumb / Back link -->
+    <nav class="flex items-center flex-wrap gap-2 mb-8 text-sm" aria-label="Fil d'ariane">
+        <a routerLink="/shop" class="inline-flex items-center gap-1.5 text-[var(--app-text-secondary)] hover:text-[var(--app-accent)] font-medium no-underline transition-colors">
+            <i class="pi pi-arrow-left text-xs"></i>
+            <span>Retour à la collection</span>
+        </a>
+        @if (product(); as prod) {
+            <span class="text-[var(--app-border)] select-none">/</span>
+            @if (prod.categoryName) {
+                <span class="text-[var(--app-text-secondary)] uppercase text-xs tracking-wider">{{ prod.categoryName }}</span>
+                <span class="text-[var(--app-border)] select-none">/</span>
+            }
+            <span class="text-[var(--app-text)] font-semibold truncate max-w-[280px]">{{ prod.name }}</span>
+        }
+    </nav>
 
-<app-empty-state
-    title="Fiche produit en préparation"
-    description="La vue détaillée du produit avec sélection de variantes et gestion du stock sera développée lors de la phase produit."
-    icon="pi pi-box">
-    <a routerLink="/shop" class="text-emerald-600 font-semibold hover:underline">
-        ← Retourner à la boutique
-    </a>
-</app-empty-state>
+    <!-- Error State -->
+    @if (hasError()) {
+        <div class="p-8 sm:p-12 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] max-w-xl mx-auto my-8">
+            <app-empty-state
+                title="Pièce introuvable"
+                description="Cette pièce d'exception n'est pas disponible ou a été retirée de notre collection."
+                icon="pi pi-compass">
+                <a routerLink="/shop">
+                    <p-button
+                        label="Découvrir la collection"
+                        icon="pi pi-arrow-left"
+                        [outlined]="true">
+                    </p-button>
+                </a>
+            </app-empty-state>
+        </div>
+    }
+
+    <!-- Content (Product Detail Layout - Proposition A) -->
+    @if (!hasError() && product(); as prod) {
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+            <!-- Left Zone: Galerie (Thumbnails + Large Image) -->
+            <section class="lg:col-span-7 w-full" aria-label="Galerie d'images">
+                <app-product-gallery
+                    [images]="images()"
+                    [productName]="prod.name"
+                    [fallbackImageUrl]="prod.mainImageUrl ?? null">
+                </app-product-gallery>
+            </section>
+
+            <!-- Right Zone: Product Information -->
+            <section class="lg:col-span-5 flex flex-col pt-1" aria-label="Détails du produit">
+                <!-- 1. Catégorie -->
+                @if (prod.categoryName) {
+                    <span class="text-xs font-semibold tracking-[0.16em] uppercase text-[var(--app-accent)] mb-2">{{ prod.categoryName }}</span>
+                }
+
+                <!-- 2. Nom du produit -->
+                <h1 class="text-2xl lg:text-3xl font-bold text-[var(--app-text)] leading-tight tracking-tight m-0 mb-4">{{ prod.name }}</h1>
+
+                <!-- 3. Prix -->
+                <div class="text-2xl font-bold text-[var(--app-primary)] tracking-tight mb-4">{{ formattedPrice }}</div>
+
+                <!-- 4. Disponibilité -->
+                <div class="flex items-center gap-2 mb-6">
+                    @if (isAvailable) {
+                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--app-success)] ring-4 ring-emerald-500/15" aria-hidden="true"></span>
+                        <span class="text-sm font-medium text-[var(--app-success)]">Disponible</span>
+                    } @else {
+                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--app-danger)] ring-4 ring-rose-500/15" aria-hidden="true"></span>
+                        <span class="text-sm font-medium text-[var(--app-danger)]">Rupture de stock</span>
+                    }
+                </div>
+
+                <!-- 5. Séparateur -->
+                <hr class="border-0 border-t border-[var(--app-border)] my-6 w-full" />
+
+                <!-- 6. Description -->
+                <div class="flex flex-col">
+                    <h2 class="text-xs font-semibold tracking-wider uppercase text-[var(--app-text)] m-0 mb-2">Description</h2>
+                    <p class="text-[0.95rem] leading-relaxed text-[var(--app-text-secondary)] m-0 whitespace-pre-line">
+                        {{ prod.description || 'Cette création Maison M témoigne de notre savoir-faire artisanal d\'exception. Confectionnée avec des matériaux nobles rigoureusement sélectionnés pour accompagner votre quotidien.' }}
+                    </p>
+                </div>
+            </section>
+        </article>
+    }
+</div>

@@ -117,28 +117,18 @@
 
 // Mobile Drawer Interior Navigation
 .mobile-drawer-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+    text-decoration: none;
 }
 
-.drawer-brand-title {
-    font-size: 1.15rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--app-primary);
-    line-height: 1.1;
-}
-
-.drawer-brand-sub {
-    font-size: 0.55rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--app-text-secondary);
-    margin-top: 0.2rem;
+.mobile-drawer-logo {
+    display: block;
+    height: 38px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
 }
 
 .mobile-drawer-content {
@@ -189,6 +179,23 @@
         i {
             color: var(--app-primary);
         }
+    }
+
+    .mobile-drawer-badge {
+        margin-left: auto;
+        background-color: var(--app-accent);
+        color: var(--app-primary);
+        font-size: 0.7rem;
+        font-weight: 700;
+        min-width: 20px;
+        height: 20px;
+        line-height: 20px;
+        border-radius: var(--app-radius-full);
+        text-align: center;
+        padding: 0 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 }
 

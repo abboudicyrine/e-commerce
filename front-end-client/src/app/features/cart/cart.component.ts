@@ -1,15 +1,68 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
-import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { ButtonModule } from 'primeng/button';
+import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { CartService } from './services/cart.service';
+import { CartItem } from './models/cart-item.model';
+import { CatalogService } from '@/app/features/shop/services/catalog.service';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
     selector: 'app-cart',
     standalone: true,
-    imports: [CommonModule, RouterModule, PageHeaderComponent, EmptyStateComponent, ButtonModule],
+    imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent],
     templateUrl: './cart.component.html',
     styleUrl: './cart.component.scss'
 })
-export class CartComponent {}
+export class CartComponent {
+    readonly cartService = inject(CartService);
+    private readonly catalogService = inject(CatalogService);
+    private readonly confirmationService = inject(ConfirmationService);
+
+    // Track failed images per productId
+    private failedImages = new Set<number>();
+
+    increaseQuantity(item: CartItem): void {
+        this.cartService.increaseQuantity(item.productId);
+    }
+
+    decreaseQuantity(item: CartItem): void {
+        this.cartService.decreaseQuantity(item.productId);
+    }
+
+    removeItem(item: CartItem): void {
+        this.cartService.removeItem(item.productId);
+    }
+
+    confirmClearCart(): void {
+        this.confirmationService.confirm({
+            message: 'Êtes-vous sûr de vouloir vider l\'intégralité de votre panier ?',
+            header: 'Vider le panier',
+            icon: 'pi pi-exclamation-triangle',
+            acceptLabel: 'Vider',
+            rejectLabel: 'Annuler',
+            acceptButtonStyleClass: 'p-button-danger p-button-sm',
+            rejectButtonStyleClass: 'p-button-text p-button-secondary p-button-sm',
+            accept: () => {
+                this.cartService.clearCart();
+            }
+        });
+    }
+
+    formatPrice(amount: number): string {
+        return this.cartService.formatPrice(amount);
+    }
+
+    getItemImageUrl(item: CartItem): string {
+        return this.catalogService.getImageUrl(item.imageUrl);
+    }
+
+    hasValidImage(item: CartItem): boolean {
+        return !!item.imageUrl && !this.failedImages.has(item.productId);
+    }
+
+    onImageError(item: CartItem): void {
+        this.failedImages.add(item.productId);
+    }
+}

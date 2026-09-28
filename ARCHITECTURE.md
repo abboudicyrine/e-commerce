@@ -190,3 +190,9 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
   Les images binaires ne sont pas stockées en base (aucun BLOB/bytea PostgreSQL). Les fichiers physiques sont conservés sur le disque local dans `uploads/products/{productId}/`. Seules les métadonnées relationnelles sont enregistrées en base.
 * **Décrément de stock différé à la confirmation** :
   La création d'une commande par un client la place à l'état `PENDING` sans toucher au stock physique. Le décrément effectif du stock a lieu uniquement lorsque l'administrateur confirme la commande (`PUT /api/admin/orders/{id}/confirm`), sous verrou pessimiste (`PESSIMISTIC_WRITE`) pour empêcher toute sur-réservation concurrente.
+* **Panier client comme état UX local non autoritaire** :
+  Le panier d'achat vit exclusivement dans le front-end client (`CartService` Angular Signals + `localStorage`). Les données du panier constituent un état d'expérience utilisateur (UX) temporaire :
+  * Les prix, les stocks disponibles, les totaux de lignes (`lineTotal`) et le sous-total calculés ou stockés dans le front-end ne doivent **JAMAIS** être considérés comme une vérité métier lors du traitement de la commande (*Cart data is client-side UX state. Price, stock and totals stored/calculated in the frontend must never be trusted for order processing*).
+  * Lors de la création d'une commande (Checkout), le backend Spring Boot relit obligatoirement les produits depuis PostgreSQL et recalcule l'intégralité des montants de manière souveraine.
+* **Absence de réservation ou décrémentation de stock par le panier** :
+  L'ajout d'un article au panier, la modification de quantité ou le maintien d'articles dans le panier ne réserve **JAMAIS** et ne décrémente **JAMAIS** l'inventaire en base de données (*Cart operations never reserve or decrement inventory*). Le stock physique reste intégralement disponible pour tout autre acheteur jusqu'à la commande et confirmation.

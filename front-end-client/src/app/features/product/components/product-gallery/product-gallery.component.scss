@@ -9,8 +9,8 @@
 }
 
 .thumb-btn {
-    width: 76px;
-    height: 76px;
+    width: 68px;
+    height: 68px;
     border-radius: var(--app-radius-md);
     border: 1px solid var(--app-border);
     background-color: var(--app-surface);
@@ -32,7 +32,8 @@
     }
 
     @media (max-width: 767px) {
-        width: 64px;
-        height: 64px;
+        width: 52px;
+        height: 52px;
+        border-radius: var(--app-radius-sm);
     }
 }

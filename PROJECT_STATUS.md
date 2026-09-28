@@ -468,6 +468,45 @@ Both frontends have been initialized and aligned with the architectural referenc
   * **Design System** : Utilisation exclusive des CSS custom properties (`--app-primary`, `--app-accent`, `--app-surface`, `--app-border`, etc.), 0 couleur hardcodée, support natif du mode sombre.
   * **Build Angular 21** : `npm run build` réussi avec **0 erreur et 0 warning** (budgets SCSS respectés).
 
+### `Cart Client / Panier Client` (front-end-client) — DONE
+* **Architecture Feature** : `src/app/features/cart/` (`models/cart-item.model.ts`, `services/cart.service.ts`, `cart.component.ts`, `cart.component.html`, `cart.component.scss`, `cart.routes.ts`).
+* **Source unique de vérité (Angular Signals)** :
+  * `items = signal<CartItem[]>([])`
+  * `totalItems = computed(() => ...)` (somme des quantités)
+  * `subtotal = computed(() => ...)` (somme des montants de ligne)
+  * `formattedSubtotal = computed(() => ...)` (`xx,xxx DT`)
+  * `isEmpty = computed(() => items().length === 0)`
+* **Persistance Robuste `localStorage`** :
+  * Clé de stockage namespacée : `maison_m_cart`.
+  * Chargement initial sécurisé avec validation et tolérance aux pannes (récupération silencieuse sans crash si JSON corrompu ou format invalide).
+  * Synchronisation automatique à chaque modification d'état via `effect()`.
+* **Modèle `CartItem` (Données UX non autoritaires)** :
+  * Champs : `productId`, `slug`, `name`, `price`, `imageUrl`, `quantity`, `stockQuantity`, `categoryName`.
+  * **Règle métier fondamentale** : Ces données sont uniquement destinées à l'expérience utilisateur et à l'affichage indicatif. Le panier ne fait autorité ni sur le prix réel, ni sur le stock disponible, ni sur le montant total définitif. Le backend Spring Boot recalculera tout souverainement lors de la commande.
+* **Règle de gestion des stocks (Zéro réservation)** :
+  * L'ajout au panier ou le séjour dans le panier ne réserve **JAMAIS** et ne décrémente **JAMAIS** le stock dans PostgreSQL.
+  * Dans l'interface, la quantité sélectionnable est bornée par le `stockQuantity` connu du produit au moment de l'ajout.
+  * Notification Toast PrimeNG "Quantité maximale disponible atteinte" si l'utilisateur tente de dépasser le stock connu.
+  * Sur la fiche produit : bouton "Ajouter au panier" désactivé avec mention "Rupture de stock" si `stockQuantity <= 0`.
+* **Badge Panier Réactif** :
+  * Présent sur le bouton panier du Header Desktop et dans le Drawer mobile de navigation.
+  * Affiche la somme des quantités (`totalItems()`).
+  * Masqué automatiquement lorsque le panier est vide (`totalItems() === 0`).
+* **Page Panier Épurée (`CartComponent`)** :
+  * En-tête éditorial Maison M : "MON PANIER" / "Votre sélection Maison M".
+  * État vide premium : composant `app-empty-state` avec icône sac, message d'invitation et bouton CTA "Découvrir la collection" redirigeant vers `/shop`.
+  * Liste des articles : visuel produit avec fallback d'image, nom avec lien vers fiche produit, prix unitaire, sélecteur de quantité stepper (`[-]` désactivé à 1, `[+]` désactivé au stock max), total de ligne dynamique, et bouton discret de suppression ("Supprimer").
+  * Actions secondaires : lien "Continuer mes achats" et bouton "Vider le panier" sécurisé par un dialogue de confirmation PrimeNG (`ConfirmationService`).
+  * Carte de récapitulatif latérale (sticky sur desktop) : décompte des articles, sous-total mis en valeur en aubergine, bouton d'engagement "Passer la commande" orientant vers `/checkout`, mention explicite "Prix indicatif avant validation de la commande", et réassurance (sans création de compte, livraison sur toute la Tunisie).
+* **Responsive Mobile (400px - 1280px)** :
+  * Grille 2 colonnes compacte sur mobile sans débordement horizontal (`scrollWidth <= clientWidth`).
+  * Drawer mobile synchronisé avec fermeture propre et navigation fluide.
+* **Vérifications & Build** :
+  * Tests automatisés end-to-end validés via Chrome/Edge CDP : ajout au panier, incrémentation badge, stepper, dialogue vider le panier, état vide, résilience corruption JSON, contrôle 400px sans overflow.
+  * `npm run build` dans `front-end-client` : **BUILD SUCCESS**, 0 erreur, 0 warning (budgets SCSS respectés).
+  * Zéro modification apportée au backend Spring Boot (`ecommerce-api`).
+  * Zéro modification apportée à l'administration (`front-end-admin`).
+
 ---
 
 ## 10. Current Roadmap
@@ -491,12 +530,12 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Boutique Front Client (front-end-client)
 - Client UI Shell / Premium Layout (front-end-client)
 - Product Detail Client (front-end-client)
+- Cart Client (front-end-client)
 
 ### NEXT
-- Cart (Panier client avec CartService, localStorage, badge et drawer/page panier)
+- Checkout (Commande invité avec formulaire, récapitulatif et appel POST /api/public/orders)
 
 ### THEN
-- Checkout
 - Contact / Mail
 - Stock Admin UI
 - Dashboard

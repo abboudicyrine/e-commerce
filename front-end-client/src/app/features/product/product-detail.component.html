@@ -1,17 +1,17 @@
-<div class="w-full pt-6 pb-14">
+<div class="w-full pt-3 sm:pt-6 pb-10 sm:pb-14">
     <!-- Breadcrumb / Back link -->
-    <nav class="flex items-center flex-wrap gap-2 mb-8 text-sm" aria-label="Fil d'ariane">
-        <a routerLink="/shop" class="inline-flex items-center gap-1.5 text-[var(--app-text-secondary)] hover:text-[var(--app-accent)] font-medium no-underline transition-colors">
+    <nav class="flex items-center flex-wrap gap-2 mb-5 sm:mb-8 text-sm" aria-label="Fil d'ariane">
+        <a routerLink="/shop" class="inline-flex items-center gap-1.5 text-[var(--app-text-secondary)] hover:text-[var(--app-accent)] font-medium no-underline transition-colors text-xs sm:text-sm">
             <i class="pi pi-arrow-left text-xs"></i>
             <span>Retour à la collection</span>
         </a>
         @if (product(); as prod) {
             <span class="text-[var(--app-border)] select-none">/</span>
             @if (prod.categoryName) {
-                <span class="text-[var(--app-text-secondary)] uppercase text-xs tracking-wider">{{ prod.categoryName }}</span>
+                <span class="text-[var(--app-text-secondary)] uppercase text-[0.7rem] sm:text-xs tracking-wider">{{ prod.categoryName }}</span>
                 <span class="text-[var(--app-border)] select-none">/</span>
             }
-            <span class="text-[var(--app-text)] font-semibold truncate max-w-[280px]">{{ prod.name }}</span>
+            <span class="text-[var(--app-text)] font-semibold truncate max-w-[200px] sm:max-w-[280px] text-xs sm:text-sm">{{ prod.name }}</span>
         }
     </nav>
 
@@ -35,9 +35,9 @@
 
     <!-- Content (Product Detail Layout - Proposition A) -->
     @if (!hasError() && product(); as prod) {
-        <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-            <!-- Left Zone: Galerie (Thumbnails + Large Image) -->
-            <section class="lg:col-span-7 w-full" aria-label="Galerie d'images">
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 xl:gap-14 items-start">
+            <!-- Left Zone: Galerie (Thumbnails + Large Image max 540px) -->
+            <section class="lg:col-span-6 xl:col-span-6 w-full flex justify-start" aria-label="Galerie d'images">
                 <app-product-gallery
                     [images]="images()"
                     [productName]="prod.name"
@@ -46,36 +46,49 @@
             </section>
 
             <!-- Right Zone: Product Information -->
-            <section class="lg:col-span-5 flex flex-col pt-1" aria-label="Détails du produit">
+            <section class="lg:col-span-6 xl:col-span-6 flex flex-col pt-0 lg:pt-1" aria-label="Détails du produit">
                 <!-- 1. Catégorie -->
                 @if (prod.categoryName) {
-                    <span class="text-xs font-semibold tracking-[0.16em] uppercase text-[var(--app-accent)] mb-2">{{ prod.categoryName }}</span>
+                    <span class="text-[0.7rem] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[var(--app-accent)] mb-2">{{ prod.categoryName }}</span>
                 }
 
                 <!-- 2. Nom du produit -->
-                <h1 class="text-2xl lg:text-3xl font-bold text-[var(--app-text)] leading-tight tracking-tight m-0 mb-4">{{ prod.name }}</h1>
+                <h1 class="text-xl sm:text-2xl lg:text-[1.85rem] font-bold text-[var(--app-text)] leading-snug tracking-tight m-0 mb-3">{{ prod.name }}</h1>
 
                 <!-- 3. Prix -->
-                <div class="text-2xl font-bold text-[var(--app-primary)] tracking-tight mb-4">{{ formattedPrice }}</div>
+                <div class="text-xl sm:text-2xl font-bold text-[var(--app-primary)] tracking-tight mb-3.5">{{ formattedPrice }}</div>
 
                 <!-- 4. Disponibilité -->
-                <div class="flex items-center gap-2 mb-6">
+                <div class="flex items-center gap-2 mb-4 sm:mb-5">
                     @if (isAvailable) {
-                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--app-success)] ring-4 ring-emerald-500/15" aria-hidden="true"></span>
-                        <span class="text-sm font-medium text-[var(--app-success)]">Disponible</span>
+                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[var(--app-success)] ring-4 ring-emerald-500/15" aria-hidden="true"></span>
+                        <span class="text-xs sm:text-sm font-medium text-[var(--app-success)]">Disponible</span>
                     } @else {
-                        <span class="w-2.5 h-2.5 rounded-full bg-[var(--app-danger)] ring-4 ring-rose-500/15" aria-hidden="true"></span>
-                        <span class="text-sm font-medium text-[var(--app-danger)]">Rupture de stock</span>
+                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[var(--app-danger)] ring-4 ring-rose-500/15" aria-hidden="true"></span>
+                        <span class="text-xs sm:text-sm font-medium text-[var(--app-danger)]">Rupture de stock</span>
                     }
                 </div>
 
-                <!-- 5. Séparateur -->
-                <hr class="border-0 border-t border-[var(--app-border)] my-6 w-full" />
+                <!-- 5. CTA Ajouter au panier -->
+                <div class="mb-5 sm:mb-6">
+                    <button 
+                        type="button" 
+                        class="add-to-cart-btn" 
+                        [disabled]="!isAvailable"
+                        (click)="addToCart()"
+                        [attr.aria-label]="isAvailable ? 'Ajouter au panier' : 'Produit en rupture de stock'">
+                        <i class="pi pi-shopping-bag"></i>
+                        <span>{{ isAvailable ? 'Ajouter au panier' : 'Rupture de stock' }}</span>
+                    </button>
+                </div>
+
+                <!-- 6. Séparateur -->
+                <hr class="border-0 border-t border-[var(--app-border)] my-4 sm:my-5 w-full" />
 
                 <!-- 6. Description -->
                 <div class="flex flex-col">
-                    <h2 class="text-xs font-semibold tracking-wider uppercase text-[var(--app-text)] m-0 mb-2">Description</h2>
-                    <p class="text-[0.95rem] leading-relaxed text-[var(--app-text-secondary)] m-0 whitespace-pre-line">
+                    <h2 class="text-[0.7rem] font-medium tracking-[0.12em] uppercase text-[var(--app-text-secondary)] m-0 mb-2">Description</h2>
+                    <p class="text-sm sm:text-[0.925rem] leading-relaxed text-[var(--app-text-secondary)] m-0 whitespace-pre-line max-w-prose">
                         {{ prod.description || 'Cette création Maison M témoigne de notre savoir-faire artisanal d\'exception. Confectionnée avec des matériaux nobles rigoureusement sélectionnés pour accompagner votre quotidien.' }}
                     </p>
                 </div>

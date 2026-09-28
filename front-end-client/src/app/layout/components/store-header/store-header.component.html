@@ -1,15 +1,5 @@
 <header class="store-header" [class.header-scrolled]="isScrolled()">
     <div class="store-header-container app-container">
-        <!-- Mobile Menu Toggle Button (Visible on mobile only) -->
-        <button 
-            type="button" 
-            class="header-action-btn mobile-menu-toggle" 
-            (click)="toggleMobileMenu()" 
-            aria-label="Ouvrir le menu de navigation"
-            [attr.aria-expanded]="layoutService.mobileMenuOpen()">
-            <i class="pi pi-bars"></i>
-        </button>
-
         <!-- Brand / Logo Area -->
         <a routerLink="/" class="store-brand" aria-label="Maison M - Accueil">
             <img 
@@ -43,6 +33,16 @@
 
         <!-- Header Actions Area -->
         <div class="store-header-actions">
+            <!-- Mobile Menu Toggle Button (Visible on mobile only) -->
+            <button 
+                type="button" 
+                class="header-action-btn mobile-menu-toggle" 
+                (click)="toggleMobileMenu()" 
+                aria-label="Ouvrir le menu de navigation"
+                [attr.aria-expanded]="layoutService.mobileMenuOpen()">
+                <i class="pi pi-bars"></i>
+            </button>
+
             <!-- Theme Toggle -->
             <button 
                 type="button" 
@@ -59,6 +59,9 @@
                 class="header-action-btn cart-btn" 
                 aria-label="Voir le panier">
                 <i class="pi pi-shopping-bag"></i>
+                @if (cartService.totalItems() > 0) {
+                    <span class="absolute -top-1.5 -right-1.5 bg-[#C6A15B] text-[#4C1D45] text-[0.65rem] font-bold min-w-[18px] h-[18px] rounded-full px-1 border-2 border-[#4C1D45] pointer-events-none inline-flex items-center justify-center leading-none">{{ cartService.totalItems() }}</span>
+                }
             </a>
         </div>
     </div>
@@ -66,17 +69,18 @@
 
 <!-- Mobile Navigation Drawer -->
 <p-drawer 
-    [visible]="layoutService.mobileMenuOpen()" 
-    (visibleChange)="closeMobileMenu()" 
+    [(visible)]="layoutService.mobileMenuOpen" 
     position="left" 
     [style]="{ width: '300px', 'max-width': '85vw' }"
     [modal]="true">
     
     <ng-template #header>
-        <div class="mobile-drawer-brand">
-            <span class="drawer-brand-title">E<span class="brand-accent-dot">·</span>SHOP</span>
-            <span class="drawer-brand-sub">MAROQUINERIE & ACCESSOIRES</span>
-        </div>
+        <a routerLink="/" (click)="closeMobileMenu()" class="mobile-drawer-brand" aria-label="Maison M - Accueil">
+            <img 
+                src="images/logo.png" 
+                alt="Maison M - Portefeuilles d'Exception" 
+                class="mobile-drawer-logo" />
+        </a>
     </ng-template>
 
     <div class="mobile-drawer-content">
@@ -105,6 +109,9 @@
                 class="mobile-nav-link">
                 <i class="pi pi-shopping-bag"></i>
                 <span>Panier</span>
+                @if (cartService.totalItems() > 0) {
+                    <span class="mobile-drawer-badge">{{ cartService.totalItems() }}</span>
+                }
             </a>
             <a 
                 routerLink="/contact" 

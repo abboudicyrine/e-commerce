@@ -2,3 +2,51 @@
     display: block;
     width: 100%;
 }
+
+.add-to-cart-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.8rem 1.75rem;
+    background-color: var(--app-primary);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: var(--app-radius-md);
+    border: 1px solid var(--app-primary);
+    transition: background-color var(--app-transition), border-color var(--app-transition), transform var(--app-transition), box-shadow var(--app-transition);
+    cursor: pointer;
+
+    i {
+        font-size: 0.95rem;
+        color: var(--app-accent);
+    }
+
+    &:hover:not(:disabled) {
+        background-color: var(--app-primary-hover);
+        border-color: var(--app-primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(76, 29, 69, 0.2);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-accent);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        background-color: var(--app-border);
+        border-color: var(--app-border);
+        color: var(--app-text-secondary);
+
+        i {
+            color: var(--app-text-secondary);
+        }
+    }
+}
+

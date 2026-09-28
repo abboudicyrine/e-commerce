@@ -7,6 +7,7 @@ import { ProductGalleryComponent } from './components/product-gallery/product-ga
 import { ProductDetailService } from './services/product-detail.service';
 import { CatalogProduct } from '@/app/features/shop/models/catalog-product.model';
 import { ProductImage } from './models/product-image.model';
+import { CartService } from '@/app/features/cart/services/cart.service';
 
 @Component({
     selector: 'app-product-detail',
@@ -24,6 +25,7 @@ import { ProductImage } from './models/product-image.model';
 export class ProductDetailComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly productService = inject(ProductDetailService);
+    private readonly cartService = inject(CartService);
 
     product = signal<CatalogProduct | null>(null);
     images = signal<ProductImage[]>([]);
@@ -90,5 +92,21 @@ export class ProductDetailComponent implements OnInit {
                 maximumFractionDigits: 3
             }).format(val) + ' DT'
         );
+    }
+
+    addToCart(): void {
+        const prod = this.product();
+        if (!prod || !this.isAvailable) {
+            return;
+        }
+        this.cartService.addItem({
+            productId: prod.id,
+            slug: prod.slug,
+            name: prod.name,
+            price: prod.price,
+            imageUrl: prod.mainImageUrl ?? null,
+            stockQuantity: prod.stockQuantity,
+            categoryName: prod.categoryName
+        });
     }
 }

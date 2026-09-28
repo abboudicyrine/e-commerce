@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DrawerModule } from 'primeng/drawer';
 import { LayoutService } from '@/app/layout/service/layout.service';
+import { CartService } from '@/app/features/cart/services/cart.service';
 
 @Component({
     selector: 'app-store-header',
@@ -16,6 +17,7 @@ import { LayoutService } from '@/app/layout/service/layout.service';
 })
 export class StoreHeaderComponent {
     readonly layoutService = inject(LayoutService);
+    readonly cartService = inject(CartService);
     private readonly router = inject(Router);
 
     isScrolled = signal<boolean>(false);

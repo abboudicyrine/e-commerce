@@ -1,3 +1,8 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
 .empty-state-container {
     display: flex;
     flex-direction: column;
@@ -5,42 +10,47 @@
     justify-content: center;
     padding: 3.5rem 1.5rem;
     text-align: center;
-    background-color: var(--app-surface);
-    border-radius: var(--app-radius-lg);
-    border: 2px dashed var(--app-border);
+    background-color: transparent;
+    border: none;
 }
 
 .empty-state-icon-wrapper {
-    width: 5rem;
-    height: 5rem;
-    border-radius: var(--app-radius-full);
-    background-color: var(--app-primary-soft);
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    border: 1px solid var(--store-border, var(--app-border));
+    background-color: var(--store-surface-muted, rgba(0, 0, 0, 0.02));
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .empty-state-icon {
-    font-size: 2.25rem;
-    color: var(--app-primary);
+    font-size: 1.5rem;
+    color: var(--store-text-muted, var(--app-text-secondary));
+    font-weight: 300;
 }
 
 .empty-state-title {
+    font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
     font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--app-text);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--store-text, var(--app-text));
     margin: 0 0 0.5rem 0;
 }
 
 .empty-state-description {
     font-size: 0.875rem;
-    color: var(--app-text-secondary);
+    color: var(--store-text-muted, var(--app-text-secondary));
     max-width: 28rem;
-    line-height: 1.5;
+    line-height: 1.6;
+    font-weight: 300;
     margin: 0;
 }
 
 .empty-state-actions {
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
 }

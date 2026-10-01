@@ -1,10 +1,10 @@
 .page-header-container {
-    margin-bottom: 2rem;
+    margin-bottom: 2.5rem;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--store-border, var(--app-border));
     display: flex;
     flex-direction: column;
-    gap: var(--app-spacing-sm);
+    gap: var(--app-spacing-sm, 1rem);
 }
 
 .page-header-top {
@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--app-spacing-md);
+    gap: var(--app-spacing-md, 1.5rem);
 }
 
 .page-header-titles {
@@ -20,23 +20,22 @@
 }
 
 .page-header-title {
-    font-size: 1.85rem;
-    font-weight: 700;
-    color: var(--app-text);
-    letter-spacing: -0.015em;
+    font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+    font-weight: 400;
+    color: var(--store-text, var(--app-text));
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     margin: 0;
-
-    @media (min-width: 768px) {
-        font-size: 2.25rem;
-    }
 }
 
 .page-header-subtitle {
-    font-size: 0.95rem;
-    color: var(--app-text-secondary);
-    font-weight: 400;
+    font-size: 0.875rem;
+    color: var(--store-text-muted, var(--app-text-secondary));
+    font-weight: 300;
+    letter-spacing: 0.04em;
     line-height: 1.6;
-    margin: 0.35rem 0 0 0;
+    margin: 0.5rem 0 0 0;
     max-width: 650px;
 }
 
@@ -50,14 +49,16 @@
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 
     .p-breadcrumb-item-link {
-        color: var(--app-text-secondary) !important;
-        transition: color var(--app-transition);
+        color: var(--store-text-muted, var(--app-text-secondary)) !important;
+        transition: color var(--store-transition, 0.25s ease);
 
         &:hover {
-            color: var(--app-primary) !important;
+            color: var(--store-text, var(--app-text)) !important;
         }
     }
 }

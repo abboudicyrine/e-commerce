@@ -212,8 +212,96 @@ src/styles/
   - Suppression de la surcharge visuelle : aucun badge superflu en cas de disponibilité ; affichage sobre d'une pastille discrète uniquement en cas de rupture de stock.
   - Eyebrow de catégorie en or sobre (`--app-accent`), titre épuré et prix proéminent en aubergine (`--app-primary`).
 - **Pied de Page (`StoreFooterComponent`)** :
-  - Grille sobre à 3 colonnes : Vision de marque, Navigation vers les routes existantes réelles (zéro lien mort), et engagements de service concrets (livraison, commande directe sans compte, authenticité).
+  - Grille sobre à 3 colonnes : Vision de marque Maison M, Navigation vers les routes existantes réelles (zéro lien mort), et engagements de service concrets (livraison, commande directe sans compte, authenticité).
 - **Mode Sombre Natif** : Mappings stricts des variables CSS sans aucune couleur hardcodée.
+
+### 7.3 Storefront Phase 1 : Luxury Editorial Storefront (Maison M)
+
+La refonte visuelle Phase 1 instaure les codes de la haute maroquinerie et du luxe éditorial sur la page d'accueil, l'en-tête et la navigation :
+
+- **Principes Directeurs** :
+  - **Media First** : Vidéo Hero plein écran (`100svh`), visuels éditoriaux dominants au ratio noble (4:5, 3:4), suppression des bordures épaisses et ombres artificielles.
+  - **Minimal Navigation** : Suppression du bandeau massif au profit d'un en-tête épuré à 3 colonnes garantissant un centrage optique et mathématique absolu du logo `MAISON M` à tout niveau de zoom ou responsive.
+  - **Editorial Spacing** : Respiration verticale généreuse (6rem à 10rem), composition asymétrique créant une narration de marque plutôt qu'une simple grille de produits.
+  - **Restrained Brand Colors** : L'ivoire (`#FAF9F7`), le blanc et le texte sombre (`#181517`) constituent la toile de fond majeure ; l'aubergine (`#4C1D45`) et le doré (`#C6A15B`) interviennent uniquement en signature et ponctuation délicate.
+  - **Immersive Hero & Fallback Sûr** : Balise vidéo HTML5 autonome sans dépendance JavaScript superflue (`autoplay`, `muted`, `loop`, `playsinline`) accompagnée d'un fallback atmosphérique cinématographique sombre en cas d'absence temporaire des fichiers mp4.
+  - **Subtle Motion** : Animations contenues (micro-zoom `1.025x` au survol, transition d'en-tête à 200ms, glissement latéral du tiroir), avec désactivation complète en cas de `prefers-reduced-motion: reduce`.
+- **Comportement de l'En-tête (`StoreHeaderComponent`)** :
+  - *Au-dessus du Hero* : Transparent, texte et icônes clairs (`#ffffff`), logo inversé blanc pur (`filter: brightness(0) invert(1)`).
+  - *Après défilement (> 40px) ou hors Home* : Hauteur compacte (60px), fond ivoire/surface translucide avec flou dynamique (`backdrop-filter: blur(16px)`), typographie sombre, bordure inférieure discrète.
+- **Tiroir de Navigation (`p-drawer.luxury-drawer`)** :
+  - Déploiement latéral gauche respirant (420px sur desktop, plein écran fluide sur mobile).
+  - Typographie principale ample et fine en micro-capitales espacées (`font-weight: 300`, `letter-spacing: 0.16em`).
+  - Fermeture automatique au clic sur un lien, à chaque changement de route (`NavigationEnd`) et à la touche `Échap` (`Escape`).
+- **Structure Narration Home** :
+  1. *Header Transparent*
+  2. *Fullscreen Video Hero (100svh)*
+  3. *Collection Editorial* (2 blocs d'exception)
+  4. *Nos Signatures* (réutilisation stricte des `ProductCardComponent` existantes validées)
+  5. *Brand Story Pleine Largeur* ("Le Savoir-Faire")
+  6. *Univers Maison M* (composition asymétrique)
+  7. *Footer Maison M*
+
+> [!NOTE]
+> En Phase 1, les pages Boutique, Fiche Produit, Panier et Checkout avaient été temporairement préservées. Elles ont fait l'objet de la refonte globale Phase 2 détaillée ci-dessous.
+
+---
+
+### 7.4 Storefront Phase 2 : Refonte Globale & Harmonisation Haute Maroquinerie
+
+La Phase 2 achève la transformation du storefront client en étendant l'identité de marque **Maison M** à l'ensemble du parcours d'achat (Boutique, Fiche Produit, Panier, Checkout, Confirmation, Suivi de Commande, Contact) tout en conservant intacts les contrats d'API, les services métier et la base de données.
+
+#### 1. Principes Fondamentaux de la Refonte
+- **Élimination des artefacts "Template SaaS / Sakai"** :
+  - Suppression intégrale des conteneurs "Card" arrondis (`rounded-2xl`) et des ombres portées (`box-shadow`).
+  - Rayons de courbure réduits au minimum luxe : `0px` à `2px` (`--store-radius-xs: 2px`).
+  - Séparateurs et bordures ultra-fins (1px) aux teintes minérales chaudes (`--store-border: #e5e0d8`).
+  - Boutons d'action primaires en noir obsidienne / aubergine profond (`--store-primary: #171513`) au lieu des boutons d'application standard.
+- **Typographie & Respiration** :
+  - Titres de collections et d'en-têtes en `Playfair Display` avec micro-capitales espacées (`letter-spacing: 0.12em` à `0.16em`).
+  - Informations de prix, références et descriptifs traités avec élégance éditoriale.
+  - Grands espaces blancs (`whitespace`) laissant respirer la photographie produit.
+
+#### 2. Détail par Écran du Storefront
+
+##### A. Carte Produit (`ProductCardComponent`)
+- **Format d'image** : Ratio éditorial 4:5 (`aspect-ratio: 4 / 5`), fond neutre chaud (`--store-surface-muted`), `object-fit: cover`.
+- **Interactions** : Micro-zoom discret de l'image au survol (`scale(1.025)`).
+- **Sobriété** : Suppression des bordures de carte, suppression des ombres. Seul le badge de rupture de stock est conservé en cas de stock nul.
+- **Typographie** : Nom du produit sobre et prix au format monétaire tunisien (`0,000 DT`).
+
+##### B. Boutique (`ShopComponent`)
+- **En-tête éditorial** : Kicker "MAISON M", titre "LA COLLECTION", sous-titre invitant à la découverte des pièces d'artisanat.
+- **Filtres & Catégories** : Navigation par liens texte minimalistes avec soulignement fin actif (sans pastilles ni pills de template).
+- **Recherche** : Champ épuré avec ligne de séparation fine et icône de loupe discrète.
+- **Grille** : Grille aérée à 4 colonnes sur desktop, 2 colonnes sur tablette, 1 colonne sur mobile.
+
+##### C. Fiche Produit (`ProductDetailComponent` & `ProductGalleryComponent`)
+- **Galerie** : Bandeau vertical de miniatures à gauche, vue principale généreuse sans bordure superflue, affichage élégant des images réelles ou d'une œuvre de remplacement soignée en cas d'absence d'image.
+- **Volet d'information (Sticky)** : Fil d'Ariane minimaliste, titre noble, prix mis en valeur, sélecteur de quantité `- 1 +` respectant scrupuleusement la limite de stock disponible (`maxQuantity`).
+- **CTA** : Bouton `AJOUTER AU PANIER` pleine largeur, noir obsidienne, avec état désactivé élégant en rupture de stock.
+- **Accordéons de détails** : Sections dépliantes sobres (`DESCRIPTION`, `LIVRAISON & SERVICE`, `DÉTAILS & MATIÈRES`) avec séparateurs 1px.
+
+##### D. Panier (`CartComponent`)
+- **Tableau éditorial** : Suppression des cartes imbriquées au profit de séparateurs horizontaux discrets, miniature produit soignée, réglage de quantité minimaliste, suppression discrète.
+- **Récapitulatif** : Panneau latéral sticky sobre, détail des montants (Sous-total, Livraison offerte), bouton d'action `COMMANDER` obsidienne.
+- **État vide** : Expérience aérée invitant à explorer la collection via un bouton primaire minimaliste.
+
+##### E. Commande & Confirmation (`CheckoutComponent`)
+- **Formulaire actif** : Découpage en 2 volets clairs (8 colonnes pour les données personnelles et l'adresse de livraison, 4 colonnes pour le récapitulatif de commande sticky). Champs de formulaire avec bordure fine 1px, rayon 2px, focus subtil sans halo violet massif.
+- **Confirmation de commande (Success)** : Suppression complète de la boîte d'alerte verte SaaS. Page de confirmation épurée avec référence `CMD-...`, badge de statut sobre `EN ATTENTE`, récapitulatif des pièces commandées et boutons d'action (`Suivre ma commande` et `Continuer mes achats`).
+
+##### F. Suivi de Commande (`OrderTrackingComponent`)
+- **Recherche** : Champ de recherche par téléphone épuré, bouton de recherche obsidienne.
+- **Cartes de commande** : Conteneurs 1px sans ombre, badges de statut discrets (`PENDING`, `CONFIRMED`, `CANCELLED`), tiroir de détail dépliable affichant l'historique complet et les articles commandés.
+
+##### G. Contact (`ContactComponent`)
+- **Page Atelier & Conciergerie** : Agencement à 2 colonnes associant les coordonnées réelles de l'atelier Maison M (adresse, téléphone, horaires, email) et un formulaire de contact minimaliste avec retour visuel d'envoi.
+
+##### H. Composants Partagés (`EmptyStateComponent`, `StatusBadgeComponent`, `PageHeaderComponent`)
+- **EmptyState** : Suppression de la bordure pointillée 2px et du gros cercle violet au profit d'un conteneur transparent, d'une icône fine et d'une typographie serif.
+- **StatusBadge** : Suppression des ombres portées et graisses 700 au profit de typographies légères avec micro-capitales espacées.
+- **PageHeader** : Intégration de la police Display `Playfair Display` et de la typographie de luxe.
 
 ---
 

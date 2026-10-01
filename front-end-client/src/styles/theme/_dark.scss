@@ -42,4 +42,21 @@
     --p-text-color: var(--app-text);
     --p-text-muted-color: var(--app-text-secondary);
     --p-surface-ground: var(--app-background);
+
+    // Storefront Luxury Semantic Tokens (Dark Mode)
+    --storefront-background: #{$storefront-dark-bg};
+    --storefront-surface: #{$storefront-dark-surface};
+    --storefront-text: #{$storefront-dark-text};
+    --storefront-text-secondary: #{$storefront-dark-text-secondary};
+    --storefront-text-muted: #8E858C;
+    --storefront-border: #{$storefront-dark-border};
+    --storefront-border-subtle: #{$storefront-dark-border-subtle};
+    --storefront-accent: #{$dark-accent};
+    --storefront-accent-soft: #{$dark-accent-soft};
+    --storefront-aubergine: #{$dark-primary};
+    --storefront-header-overlay-text: #FFFFFF;
+    --storefront-header-overlay-border: rgba(255, 255, 255, 0.18);
+    --storefront-header-scrolled-bg: rgba(17, 14, 17, 0.94);
+    --storefront-header-scrolled-text: #{$storefront-dark-text};
+    --storefront-header-scrolled-border: rgba(255, 255, 255, 0.08);
 }

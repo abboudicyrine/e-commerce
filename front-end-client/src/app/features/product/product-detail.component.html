@@ -1,43 +1,40 @@
-<div class="w-full pt-3 sm:pt-6 pb-10 sm:pb-14">
-    <!-- Breadcrumb / Back link -->
-    <nav class="flex items-center flex-wrap gap-2 mb-5 sm:mb-8 text-sm" aria-label="Fil d'ariane">
-        <a routerLink="/shop" class="inline-flex items-center gap-1.5 text-[var(--app-text-secondary)] hover:text-[var(--app-accent)] font-medium no-underline transition-colors text-xs sm:text-sm">
-            <i class="pi pi-arrow-left text-xs"></i>
-            <span>Retour à la collection</span>
-        </a>
+<div class="luxury-product-detail-page">
+    <!-- Breadcrumb -->
+    <nav class="detail-breadcrumb" aria-label="Fil d'ariane">
+        <a routerLink="/" class="breadcrumb-link">Accueil</a>
+        <span class="breadcrumb-sep">/</span>
+        <a routerLink="/shop" class="breadcrumb-link">La Collection</a>
         @if (product(); as prod) {
-            <span class="text-[var(--app-border)] select-none">/</span>
             @if (prod.categoryName) {
-                <span class="text-[var(--app-text-secondary)] uppercase text-[0.7rem] sm:text-xs tracking-wider">{{ prod.categoryName }}</span>
-                <span class="text-[var(--app-border)] select-none">/</span>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-cat">{{ prod.categoryName }}</span>
             }
-            <span class="text-[var(--app-text)] font-semibold truncate max-w-[200px] sm:max-w-[280px] text-xs sm:text-sm">{{ prod.name }}</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{{ prod.name }}</span>
         }
     </nav>
 
     <!-- Error State -->
     @if (hasError()) {
-        <div class="p-8 sm:p-12 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] max-w-xl mx-auto my-8">
+        <div class="detail-error-box">
             <app-empty-state
                 title="Pièce introuvable"
-                description="Cette pièce d'exception n'est pas disponible ou a été retirée de notre collection."
+                description="Cette création d'exception n'est plus disponible ou a été retirée de la collection."
                 icon="pi pi-compass">
-                <a routerLink="/shop">
-                    <p-button
-                        label="Découvrir la collection"
-                        icon="pi pi-arrow-left"
-                        [outlined]="true">
-                    </p-button>
-                </a>
+                <div class="mt-4">
+                    <a routerLink="/shop" class="luxury-return-btn">
+                        <span>RETOUR À LA COLLECTION</span>
+                    </a>
+                </div>
             </app-empty-state>
         </div>
     }
 
-    <!-- Content (Product Detail Layout - Proposition A) -->
+    <!-- Product Content -->
     @if (!hasError() && product(); as prod) {
-        <article class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 xl:gap-14 items-start">
-            <!-- Left Zone: Galerie (Thumbnails + Large Image max 540px) -->
-            <section class="lg:col-span-6 xl:col-span-6 w-full flex justify-start" aria-label="Galerie d'images">
+        <article class="detail-layout">
+            <!-- Left: Gallery -->
+            <section class="detail-gallery-column" aria-label="Galerie de visuels">
                 <app-product-gallery
                     [images]="images()"
                     [productName]="prod.name"
@@ -45,52 +42,140 @@
                 </app-product-gallery>
             </section>
 
-            <!-- Right Zone: Product Information -->
-            <section class="lg:col-span-6 xl:col-span-6 flex flex-col pt-0 lg:pt-1" aria-label="Détails du produit">
-                <!-- 1. Catégorie -->
-                @if (prod.categoryName) {
-                    <span class="text-[0.7rem] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[var(--app-accent)] mb-2">{{ prod.categoryName }}</span>
-                }
-
-                <!-- 2. Nom du produit -->
-                <h1 class="text-xl sm:text-2xl lg:text-[1.85rem] font-bold text-[var(--app-text)] leading-snug tracking-tight m-0 mb-3">{{ prod.name }}</h1>
-
-                <!-- 3. Prix -->
-                <div class="text-xl sm:text-2xl font-bold text-[var(--app-primary)] tracking-tight mb-3.5">{{ formattedPrice }}</div>
-
-                <!-- 4. Disponibilité -->
-                <div class="flex items-center gap-2 mb-4 sm:mb-5">
-                    @if (isAvailable) {
-                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[var(--app-success)] ring-4 ring-emerald-500/15" aria-hidden="true"></span>
-                        <span class="text-xs sm:text-sm font-medium text-[var(--app-success)]">Disponible</span>
-                    } @else {
-                        <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[var(--app-danger)] ring-4 ring-rose-500/15" aria-hidden="true"></span>
-                        <span class="text-xs sm:text-sm font-medium text-[var(--app-danger)]">Rupture de stock</span>
+            <!-- Right: Sticky Product Info Panel -->
+            <section class="detail-info-column" aria-label="Informations sur la création">
+                <div class="detail-sticky-panel">
+                    <!-- Eyebrow Category -->
+                    @if (prod.categoryName) {
+                        <span class="detail-category">{{ prod.categoryName }}</span>
                     }
-                </div>
 
-                <!-- 5. CTA Ajouter au panier -->
-                <div class="mb-5 sm:mb-6">
-                    <button 
-                        type="button" 
-                        class="add-to-cart-btn" 
-                        [disabled]="!isAvailable"
-                        (click)="addToCart()"
-                        [attr.aria-label]="isAvailable ? 'Ajouter au panier' : 'Produit en rupture de stock'">
-                        <i class="pi pi-shopping-bag"></i>
-                        <span>{{ isAvailable ? 'Ajouter au panier' : 'Rupture de stock' }}</span>
-                    </button>
-                </div>
+                    <!-- Product Name -->
+                    <h1 class="detail-title">{{ prod.name }}</h1>
 
-                <!-- 6. Séparateur -->
-                <hr class="border-0 border-t border-[var(--app-border)] my-4 sm:my-5 w-full" />
+                    <!-- Price -->
+                    <div class="detail-price">{{ formattedPrice }}</div>
 
-                <!-- 6. Description -->
-                <div class="flex flex-col">
-                    <h2 class="text-[0.7rem] font-medium tracking-[0.12em] uppercase text-[var(--app-text-secondary)] m-0 mb-2">Description</h2>
-                    <p class="text-sm sm:text-[0.925rem] leading-relaxed text-[var(--app-text-secondary)] m-0 whitespace-pre-line max-w-prose">
-                        {{ prod.description || 'Cette création Maison M témoigne de notre savoir-faire artisanal d\'exception. Confectionnée avec des matériaux nobles rigoureusement sélectionnés pour accompagner votre quotidien.' }}
-                    </p>
+                    <!-- Availability Indicator -->
+                    <div class="detail-stock-row">
+                        @if (isAvailable) {
+                            <span class="stock-dot in-stock" aria-hidden="true"></span>
+                            <span class="stock-text in-stock">Pièce disponible</span>
+                        } @else {
+                            <span class="stock-dot out-of-stock" aria-hidden="true"></span>
+                            <span class="stock-text out-of-stock">Rupture de stock temporaire</span>
+                        }
+                    </div>
+
+                    <!-- Quantity & Add to Cart -->
+                    @if (isAvailable) {
+                        <div class="detail-actions-group">
+                            <!-- Minimal Quantity Stepper -->
+                            <div class="luxury-stepper" role="group" aria-label="Sélection de la quantité">
+                                <button 
+                                    type="button" 
+                                    class="stepper-action" 
+                                    [disabled]="selectedQuantity() <= 1"
+                                    (click)="decreaseQuantity()" 
+                                    aria-label="Diminuer la quantité">
+                                    <i class="pi pi-minus"></i>
+                                </button>
+                                <span class="stepper-count" aria-live="polite">{{ selectedQuantity() }}</span>
+                                <button 
+                                    type="button" 
+                                    class="stepper-action" 
+                                    [disabled]="selectedQuantity() >= prod.stockQuantity"
+                                    (click)="increaseQuantity()" 
+                                    aria-label="Augmenter la quantité">
+                                    <i class="pi pi-plus"></i>
+                                </button>
+                            </div>
+
+                            <!-- Primary Add to Cart Button -->
+                            <button 
+                                type="button" 
+                                class="luxury-add-btn" 
+                                (click)="addToCart()"
+                                [attr.aria-label]="'Ajouter ' + prod.name + ' au panier'">
+                                <span>AJOUTER AU PANIER</span>
+                            </button>
+                        </div>
+                    } @else {
+                        <div class="detail-actions-group">
+                            <button type="button" class="luxury-add-btn is-disabled" disabled>
+                                <span>INDISPONIBLE</span>
+                            </button>
+                        </div>
+                    }
+
+                    <!-- Quick Assurance Note -->
+                    <div class="detail-assurance">
+                        <i class="pi pi-shield"></i>
+                        <span>Fabrication soignée · Commande directe sans compte obligatoire</span>
+                    </div>
+
+                    <!-- Minimalist Accordions -->
+                    <div class="detail-accordions">
+                        <!-- 1. Description -->
+                        <div class="accordion-item">
+                            <button 
+                                type="button" 
+                                class="accordion-trigger" 
+                                (click)="toggleAccordion('desc')"
+                                [attr.aria-expanded]="isAccordionOpen('desc')">
+                                <span class="accordion-label">DESCRIPTION</span>
+                                <i class="pi" [ngClass]="isAccordionOpen('desc') ? 'pi-minus' : 'pi-plus'"></i>
+                            </button>
+                            @if (isAccordionOpen('desc')) {
+                                <div class="accordion-body">
+                                    <p class="accordion-text">
+                                        {{ prod.description || 'Cette création Maison M illustre l\'exigence et le savoir-faire de notre atelier. Confectionnée avec des matières rigoureusement sélectionnées pour leur tenue et leur noblesse, elle est pensée pour accompagner votre quotidien avec une élégance intemporelle.' }}
+                                    </p>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- 2. Livraison & Retours -->
+                        <div class="accordion-item">
+                            <button 
+                                type="button" 
+                                class="accordion-trigger" 
+                                (click)="toggleAccordion('delivery')"
+                                [attr.aria-expanded]="isAccordionOpen('delivery')">
+                                <span class="accordion-label">LIVRAISON & SERVICE</span>
+                                <i class="pi" [ngClass]="isAccordionOpen('delivery') ? 'pi-minus' : 'pi-plus'"></i>
+                            </button>
+                            @if (isAccordionOpen('delivery')) {
+                                <div class="accordion-body">
+                                    <p class="accordion-text">
+                                        Expédition soignée sur l'ensemble du territoire tunisien. Livraison effectuée sous 24 à 48 heures ouvrées avec confirmation préalable par nos conseillers. Règlement en espèces à la livraison.
+                                    </p>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- 3. Détails & Confection -->
+                        <div class="accordion-item">
+                            <button 
+                                type="button" 
+                                class="accordion-trigger" 
+                                (click)="toggleAccordion('details')"
+                                [attr.aria-expanded]="isAccordionOpen('details')">
+                                <span class="accordion-label">DÉTAILS & MATIÈRES</span>
+                                <i class="pi" [ngClass]="isAccordionOpen('details') ? 'pi-minus' : 'pi-plus'"></i>
+                            </button>
+                            @if (isAccordionOpen('details')) {
+                                <div class="accordion-body">
+                                    <ul class="accordion-list">
+                                        <li>Cuirs sélectionnés avec soin</li>
+                                        <li>Surpiqûres de précision et finitions de tranche lisses</li>
+                                        <li>Signature discrète Maison M</li>
+                                        <li>Réf : {{ prod.slug || ('MM-' + prod.id) }}</li>
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </div>
                 </div>
             </section>
         </article>

@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { ProductGalleryComponent } from './components/product-gallery/product-gallery.component';
 import { ProductDetailService } from './services/product-detail.service';
@@ -15,7 +14,6 @@ import { CartService } from '@/app/features/cart/services/cart.service';
     imports: [
         CommonModule,
         RouterModule,
-        ButtonModule,
         EmptyStateComponent,
         ProductGalleryComponent
     ],
@@ -32,6 +30,12 @@ export class ProductDetailComponent implements OnInit {
     isLoading = signal<boolean>(true);
     hasError = signal<boolean>(false);
 
+    // Quantity selector
+    selectedQuantity = signal<number>(1);
+
+    // Accordions
+    openAccordions = signal<Set<string>>(new Set(['desc', 'delivery']));
+
     ngOnInit(): void {
         this.route.paramMap.subscribe((params) => {
             const slug = params.get('slug');
@@ -47,15 +51,14 @@ export class ProductDetailComponent implements OnInit {
     loadProduct(slug: string): void {
         this.isLoading.set(true);
         this.hasError.set(false);
+        this.selectedQuantity.set(1);
 
-        // 1. Fetch product by slug
         this.productService.getProductBySlug(slug).subscribe({
             next: (res) => {
                 if (res.success && res.data) {
                     const prod = res.data;
                     this.product.set(prod);
 
-                    // 2. Fetch all product images
                     this.productService.getProductImages(prod.id).subscribe({
                         next: (imgRes) => {
                             if (imgRes.success && imgRes.data) {
@@ -64,7 +67,6 @@ export class ProductDetailComponent implements OnInit {
                             this.isLoading.set(false);
                         },
                         error: () => {
-                            // If images call fails, fallback to product data
                             this.isLoading.set(false);
                         }
                     });
@@ -94,6 +96,35 @@ export class ProductDetailComponent implements OnInit {
         );
     }
 
+    increaseQuantity(): void {
+        const max = this.product()?.stockQuantity ?? 1;
+        if (this.selectedQuantity() < max) {
+            this.selectedQuantity.update((q) => q + 1);
+        }
+    }
+
+    decreaseQuantity(): void {
+        if (this.selectedQuantity() > 1) {
+            this.selectedQuantity.update((q) => q - 1);
+        }
+    }
+
+    toggleAccordion(section: string): void {
+        this.openAccordions.update((set) => {
+            const next = new Set(set);
+            if (next.has(section)) {
+                next.delete(section);
+            } else {
+                next.add(section);
+            }
+            return next;
+        });
+    }
+
+    isAccordionOpen(section: string): boolean {
+        return this.openAccordions().has(section);
+    }
+
     addToCart(): void {
         const prod = this.product();
         if (!prod || !this.isAvailable) {
@@ -106,7 +137,8 @@ export class ProductDetailComponent implements OnInit {
             price: prod.price,
             imageUrl: prod.mainImageUrl ?? null,
             stockQuantity: prod.stockQuantity,
-            categoryName: prod.categoryName
+            categoryName: prod.categoryName,
+            quantity: this.selectedQuantity()
         });
     }
 }

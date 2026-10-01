@@ -88,3 +88,24 @@ $shadow-lg: 0 10px 15px -3px rgba(76, 29, 69, 0.08), 0 4px 6px -4px rgba(76, 29,
 $transition-fast: 0.15s ease;
 $transition-base: 0.2s ease;
 $transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ----------------------------------------------------------------------------
+// 6. STOREFRONT LUXURY EDITORIAL TOKENS
+// ----------------------------------------------------------------------------
+$storefront-bg: #FAF9F7;
+$storefront-surface: #FFFFFF;
+$storefront-text: #181517;
+$storefront-text-secondary: #6B6369;
+$storefront-text-muted: #8E858C;
+$storefront-border: rgba(33, 24, 32, 0.08);
+$storefront-border-subtle: rgba(33, 24, 32, 0.04);
+$storefront-accent: #C6A15B;
+$storefront-accent-soft: rgba(198, 161, 91, 0.15);
+$storefront-aubergine-signature: #4C1D45;
+
+$storefront-dark-bg: #110E11;
+$storefront-dark-surface: #181518;
+$storefront-dark-text: #F6F4F5;
+$storefront-dark-text-secondary: #ACA4AA;
+$storefront-dark-border: rgba(255, 255, 255, 0.08);
+$storefront-dark-border-subtle: rgba(255, 255, 255, 0.04);

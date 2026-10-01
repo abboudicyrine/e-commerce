@@ -1,6 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { LoaderStore } from '@/app/core/ui/loader.store';
@@ -27,4 +29,24 @@ import { LoaderOverlayComponent } from '../loader-overlay/loader-overlay.compone
 })
 export class MainLayoutComponent {
     readonly loader = inject(LoaderStore);
+    private readonly router = inject(Router);
+
+    readonly isHome = signal<boolean>(this.checkIfHome(this.router.url));
+
+    constructor() {
+        this.router.events
+            .pipe(
+                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+                takeUntilDestroyed()
+            )
+            .subscribe((event) => {
+                this.isHome.set(this.checkIfHome(event.urlAfterRedirects || event.url));
+            });
+    }
+
+    private checkIfHome(url: string): boolean {
+        const cleanUrl = (url || '').split('?')[0].split('#')[0];
+        return cleanUrl === '/' || cleanUrl === '';
+    }
 }
+

@@ -1,11 +1,11 @@
-<div class="flex flex-col md:flex-row gap-2.5 md:gap-3.5 w-full items-start justify-start">
-    <!-- Miniatures (Thumbnails) -->
+<div class="luxury-gallery-root">
+    <!-- Thumbnails Column / Row -->
     @if (images && images.length > 1) {
-        <nav class="order-2 md:order-1 flex flex-row md:flex-col gap-2 md:gap-2.5 w-full md:w-auto shrink-0 max-h-[540px] overflow-x-auto md:overflow-y-auto thumbnails-strip pb-0.5 md:pb-0" aria-label="Galerie de miniatures du produit">
+        <nav class="luxury-gallery-thumbs" aria-label="Galerie de miniatures du produit">
             @for (img of images; track img.id) {
                 <button
                     type="button"
-                    class="thumb-btn shrink-0 overflow-hidden cursor-pointer flex items-center justify-center p-0 m-0"
+                    class="luxury-thumb-btn"
                     [class.active]="isSelected(img)"
                     (click)="selectImage(img)"
                     [attr.aria-label]="'Afficher l\'image ' + img.displayOrder + ' de ' + productName">
@@ -15,10 +15,10 @@
                             [alt]="productName + ' - Vue ' + img.displayOrder"
                             (error)="onThumbnailError(img.id)"
                             loading="lazy"
-                            class="w-full h-full object-cover block" />
+                            class="luxury-thumb-img" />
                     } @else {
-                        <div class="w-full h-full flex items-center justify-center text-[var(--app-text-secondary)]">
-                            <i class="pi pi-image text-xs"></i>
+                        <div class="luxury-thumb-fallback">
+                            <i class="pi pi-image"></i>
                         </div>
                     }
                 </button>
@@ -26,24 +26,19 @@
         </nav>
     }
 
-    <!-- Grande Image (Main Viewport - 520-560px max balanced on desktop) -->
-    <div class="order-1 md:order-2 relative flex-1 min-w-0 w-full max-w-[540px] aspect-square rounded-2xl bg-[var(--app-surface)] border border-[var(--app-border)] overflow-hidden flex items-center justify-center">
+    <!-- Main Viewport -->
+    <div class="luxury-gallery-main">
         @if (hasValidMainImage) {
             <img
                 [src]="currentImageUrl"
                 [alt]="productName"
                 (error)="onMainImageError()"
-                class="w-full h-full object-cover block transition-opacity duration-200" />
+                class="luxury-main-img" />
         } @else {
-            <div class="flex flex-col items-center justify-center p-6 text-center w-full h-full bg-[var(--app-surface)]">
-                <i class="pi pi-shopping-bag text-3xl sm:text-4xl text-[var(--app-accent)] mb-2.5 opacity-85"></i>
-                <span class="text-xs font-bold tracking-[0.25em] uppercase text-[var(--app-text)]">MAISON M</span>
-                <div class="flex items-center gap-2 my-2" aria-hidden="true">
-                    <span class="w-5 h-px bg-[var(--app-accent)] opacity-60"></span>
-                    <span class="text-[0.45rem] text-[var(--app-accent)]">◆</span>
-                    <span class="w-5 h-px bg-[var(--app-accent)] opacity-60"></span>
-                </div>
-                <span class="text-xs text-[var(--app-text-secondary)] tracking-wider">Collection Exclusive</span>
+            <div class="luxury-main-placeholder">
+                <i class="pi pi-shopping-bag placeholder-icon"></i>
+                <span class="placeholder-brand">MAISON M</span>
+                <span class="placeholder-caption">Collection Exclusive</span>
             </div>
         }
     </div>

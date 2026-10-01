@@ -1,8 +1,8 @@
 :host ::ng-deep .status-badge-tag {
-    padding: 0.25rem 0.75rem;
-    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    font-weight: 500;
     font-size: 0.65rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    letter-spacing: 0.12em;
+    box-shadow: none !important;
 }

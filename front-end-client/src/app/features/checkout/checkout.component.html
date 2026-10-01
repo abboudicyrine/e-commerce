@@ -1,78 +1,85 @@
-<div class="w-full pt-4 sm:pt-8 pb-14">
+<div class="checkout-page w-full pt-6 sm:pt-10 pb-20">
     @if (confirmedOrder(); as order) {
         <!-- ============================================================== -->
         <!-- SUCCESS STATE: ORDER CONFIRMED BY BACKEND (PENDING)            -->
         <!-- ============================================================== -->
-        <header class="text-center mb-8 sm:mb-10">
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.16em] uppercase text-[var(--app-text)] m-0">COMMANDE ENREGISTRÉE</h1>
-            <p class="text-sm sm:text-base text-[var(--app-text-secondary)] mt-1.5 mb-0">Merci pour votre confiance en Maison M.</p>
-            <div class="flex items-center justify-center gap-3 mt-3 select-none" aria-hidden="true">
-                <span class="w-8 h-px bg-[var(--app-accent)] opacity-60"></span>
-                <span class="text-[0.45rem] text-[var(--app-accent)] leading-none opacity-85">◆</span>
-                <span class="w-8 h-px bg-[var(--app-accent)] opacity-60"></span>
+        <header class="checkout-header text-center mb-10 sm:mb-14">
+            <span class="checkout-kicker">MAISON M</span>
+            <h1 class="checkout-title">COMMANDE ENREGISTRÉE</h1>
+            <p class="checkout-subtitle">Merci pour votre confiance. Notre atelier prépare votre commande avec le plus grand soin.</p>
+            <div class="checkout-separator" aria-hidden="true">
+                <span class="sep-line"></span>
+                <span class="sep-diamond">◆</span>
+                <span class="sep-line"></span>
             </div>
         </header>
 
-        <div class="max-w-2xl mx-auto">
-            <div class="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl shadow-sm p-6 sm:p-10">
+        <div class="max-w-2xl mx-auto px-4">
+            <div class="checkout-box checkout-success-box p-6 sm:p-10">
                 <!-- Status Banner -->
-                <div class="flex flex-col items-center text-center pb-6 border-b border-[var(--app-border)]">
-                    <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mb-3">
-                        <i class="pi pi-check text-2xl"></i>
+                <div class="flex flex-col items-center text-center pb-8 border-b border-[var(--store-border,var(--app-border))]">
+                    <div class="w-12 h-12 rounded-full border border-[var(--store-text,var(--app-text))] flex items-center justify-center mb-4 text-[var(--store-text,var(--app-text))]">
+                        <i class="pi pi-check text-lg"></i>
                     </div>
-                    <h2 class="text-lg sm:text-xl font-bold text-[var(--app-text)] m-0">Votre commande a été enregistrée</h2>
-                    <p class="text-sm text-[var(--app-text-secondary)] mt-1.5 mb-0 max-w-md">
-                        Votre commande est actuellement <strong class="text-[var(--app-primary)]">en attente de confirmation</strong>.
+                    <h2 class="text-lg sm:text-xl font-normal tracking-[0.08em] text-[var(--store-text,var(--app-text))] m-0 uppercase">
+                        Votre commande est confirmée
+                    </h2>
+                    <p class="text-sm text-[var(--store-text-muted,var(--app-text-secondary))] mt-2 mb-0 max-w-md font-light leading-relaxed">
+                        Un conseiller Maison M prendra contact avec vous par téléphone pour valider l'expédition.
                     </p>
                 </div>
 
                 <!-- Order Reference & Status Details -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6 border-b border-[var(--app-border)] text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-6 py-8 border-b border-[var(--store-border,var(--app-border))] text-sm">
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-[var(--app-text-secondary)] block mb-1">Référence</span>
-                        <span class="order-ref font-bold text-[var(--app-primary)] tracking-wide">{{ getOrderReference(order) }}</span>
+                        <span class="checkout-field-label">Référence</span>
+                        <span class="order-ref font-medium text-[var(--store-primary,var(--app-primary))] tracking-wider">
+                            {{ getOrderReference(order) }}
+                        </span>
                     </div>
 
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-[var(--app-text-secondary)] block mb-1">Statut</span>
-                        <span class="order-status-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--app-primary-soft)] text-[var(--app-primary)]">
+                        <span class="checkout-field-label">Statut</span>
+                        <span class="order-status-badge luxury-status-badge">
                             EN ATTENTE
                         </span>
                     </div>
 
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-[var(--app-text-secondary)] block mb-1">Client</span>
-                        <span class="font-medium text-[var(--app-text)]">{{ order.customerName }}</span>
+                        <span class="checkout-field-label">Client</span>
+                        <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ order.customerName }}</span>
                     </div>
 
                     <div>
-                        <span class="text-xs uppercase tracking-wider text-[var(--app-text-secondary)] block mb-1">Téléphone</span>
-                        <span class="font-medium text-[var(--app-text)]">{{ order.customerPhone }}</span>
+                        <span class="checkout-field-label">Téléphone</span>
+                        <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ order.customerPhone }}</span>
                     </div>
 
                     <div class="sm:col-span-2">
-                        <span class="text-xs uppercase tracking-wider text-[var(--app-text-secondary)] block mb-1">Adresse de livraison</span>
-                        <span class="font-medium text-[var(--app-text)]">{{ order.deliveryAddress }}</span>
+                        <span class="checkout-field-label">Adresse de livraison</span>
+                        <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ order.deliveryAddress }}</span>
                     </div>
 
                     @if (order.notes) {
                         <div class="sm:col-span-2">
-                            <span class="text-xs uppercase tracking-wider text-[var(--app-text-secondary)] block mb-1">Instructions</span>
-                            <span class="italic text-[var(--app-text-secondary)]">{{ order.notes }}</span>
+                            <span class="checkout-field-label">Instructions</span>
+                            <span class="font-light italic text-[var(--store-text-muted,var(--app-text-secondary))]">{{ order.notes }}</span>
                         </div>
                     }
                 </div>
 
                 <!-- Validated Items from Backend -->
-                <div class="py-6 border-b border-[var(--app-border)]">
-                    <h3 class="text-xs font-bold tracking-wider uppercase text-[var(--app-text)] m-0 mb-4">Articles commandés</h3>
+                <div class="py-8 border-b border-[var(--store-border,var(--app-border))]">
+                    <h3 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-4">
+                        Articles commandés
+                    </h3>
                     <div class="flex flex-col gap-3">
                         @for (item of order.items; track item.id) {
-                            <div class="flex items-center justify-between text-sm">
-                                <span class="text-[var(--app-text)]">
-                                    {{ item.productName }} <span class="text-[var(--app-text-secondary)]">× {{ item.quantity }}</span>
+                            <div class="flex items-center justify-between text-sm py-1">
+                                <span class="text-[var(--store-text,var(--app-text))] font-light">
+                                    {{ item.productName }} <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">× {{ item.quantity }}</span>
                                 </span>
-                                <span class="font-semibold text-[var(--app-text)]">
+                                <span class="font-medium text-[var(--store-text,var(--app-text))] tracking-wide">
                                     {{ formatPrice(item.lineTotal) }}
                                 </span>
                             </div>
@@ -81,27 +88,26 @@
                 </div>
 
                 <!-- Backend Total Amount -->
-                <div class="pt-6 pb-4">
+                <div class="pt-6 pb-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-base font-bold text-[var(--app-text)]">Total validé</span>
-                        <span class="order-total-val text-xl sm:text-2xl font-bold text-[var(--app-primary)]">
+                        <span class="text-xs uppercase tracking-[0.16em] text-[var(--store-text-muted,var(--app-text-secondary))] font-medium">Total validé</span>
+                        <span class="order-total-val text-xl sm:text-2xl font-light text-[var(--store-text,var(--app-text))] tracking-tight">
                             {{ formatPrice(order.totalAmount) }}
                         </span>
                     </div>
-                    <p class="text-xs text-[var(--app-text-secondary)] mt-2 mb-0">
-                        Notre équipe vous contactera par téléphone pour confirmer la livraison. Règlement en espèces à la livraison.
+                    <p class="text-xs text-[var(--store-text-muted,var(--app-text-secondary))] mt-3 mb-0 font-light leading-relaxed">
+                        Paiement sécurisé en espèces à la livraison auprès du transporteur.
                     </p>
                 </div>
 
-                <!-- Back to Shop Action & Secondary Action -->
-                <div class="mt-6 pt-6 border-t border-[var(--app-border)] flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a routerLink="/shop" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-white !text-white text-sm font-semibold tracking-wider uppercase rounded-xl transition-all shadow-sm no-underline">
-                        <span>Retour à la boutique</span>
-                        <i class="pi pi-arrow-right text-xs text-white !text-white"></i>
-                    </a>
-                    <a [routerLink]="['/order-tracking']" [queryParams]="{ phone: order.customerPhone }" class="checkout-track-order-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-[var(--app-border)] hover:border-[var(--app-accent)] text-[var(--app-text)] hover:text-[var(--app-primary)] text-sm font-semibold tracking-wider uppercase rounded-xl transition-all bg-transparent no-underline">
-                        <i class="pi pi-search text-xs"></i>
+                <!-- Actions -->
+                <div class="mt-8 pt-6 border-t border-[var(--store-border,var(--app-border))] flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <a [routerLink]="['/order-tracking']" [queryParams]="{ phone: order.customerPhone }" class="checkout-track-order-btn luxury-btn-primary w-full sm:w-auto text-center no-underline">
                         <span>Suivre ma commande</span>
+                        <i class="pi pi-arrow-right text-xs ml-2"></i>
+                    </a>
+                    <a routerLink="/shop" class="luxury-btn-outline w-full sm:w-auto text-center no-underline">
+                        <span>Continuer mes achats</span>
                     </a>
                 </div>
             </div>
@@ -111,20 +117,21 @@
         <!-- ============================================================== -->
         <!-- EMPTY CART STATE                                               -->
         <!-- ============================================================== -->
-        <header class="text-center mb-8 sm:mb-12">
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.16em] uppercase text-[var(--app-text)] m-0">FINALISER MA COMMANDE</h1>
-            <p class="text-sm sm:text-base text-[var(--app-text-secondary)] mt-1.5 mb-0">Votre panier est actuellement vide.</p>
+        <header class="checkout-header text-center mb-10 sm:mb-14">
+            <span class="checkout-kicker">COMMANDE</span>
+            <h1 class="checkout-title">FINALISER MA COMMANDE</h1>
+            <p class="checkout-subtitle">Votre sélection est actuellement vide.</p>
         </header>
 
-        <div class="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl p-8 sm:p-12 max-w-xl mx-auto text-center shadow-sm">
+        <div class="checkout-box max-w-xl mx-auto p-8 sm:p-14 text-center">
             <app-empty-state
                 title="Votre panier est vide"
                 description="Ajoutez des créations Maison M à votre sélection avant de procéder à la finalisation de votre commande."
                 icon="pi pi-shopping-bag">
-                <div class="mt-4">
-                    <a routerLink="/shop" class="inline-flex items-center gap-2 px-6 py-3 bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-white !text-white text-sm font-semibold tracking-wider uppercase rounded-xl transition-all shadow-sm no-underline">
+                <div class="mt-6">
+                    <a routerLink="/shop" class="luxury-btn-primary inline-flex items-center gap-2 no-underline">
                         <span>Découvrir la collection</span>
-                        <i class="pi pi-arrow-right text-xs text-white !text-white"></i>
+                        <i class="pi pi-arrow-right text-xs"></i>
                     </a>
                 </div>
             </app-empty-state>
@@ -134,31 +141,33 @@
         <!-- ============================================================== -->
         <!-- ACTIVE CHECKOUT FORM & SUMMARY                                 -->
         <!-- ============================================================== -->
-        <header class="text-center mb-8 sm:mb-12">
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.16em] uppercase text-[var(--app-text)] m-0">FINALISER MA COMMANDE</h1>
-            <p class="text-sm sm:text-base text-[var(--app-text-secondary)] mt-1.5 mb-0">Coordonnées de livraison · Paiement à la réception</p>
-            <div class="flex items-center justify-center gap-3 mt-3 select-none" aria-hidden="true">
-                <span class="w-8 h-px bg-[var(--app-accent)] opacity-60"></span>
-                <span class="text-[0.45rem] text-[var(--app-accent)] leading-none opacity-85">◆</span>
-                <span class="w-8 h-px bg-[var(--app-accent)] opacity-60"></span>
+        <header class="checkout-header text-center mb-10 sm:mb-14">
+            <span class="checkout-kicker">COMMANDE</span>
+            <h1 class="checkout-title">FINALISER MA COMMANDE</h1>
+            <p class="checkout-subtitle">Coordonnées de livraison · Règlement en espèces à la réception</p>
+            <div class="checkout-separator" aria-hidden="true">
+                <span class="sep-line"></span>
+                <span class="sep-diamond">◆</span>
+                <span class="sep-line"></span>
             </div>
         </header>
 
-        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" novalidate>
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" novalidate class="max-w-6xl mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 
                 <!-- Left Column: Informations Client (8 cols) -->
-                <div class="lg:col-span-8 flex flex-col gap-6">
-                    <section class="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl shadow-sm p-6 sm:p-8" aria-label="Informations client">
-                        <h2 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--app-text)] m-0 mb-6 pb-3 border-b border-[var(--app-border)] flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-full bg-[var(--app-primary)] text-white text-[0.65rem] flex items-center justify-center font-bold">1</span>
-                            <span>INFORMATIONS PERSONNELLES</span>
-                        </h2>
+                <div class="lg:col-span-8 flex flex-col gap-8">
+                    <section class="checkout-box p-6 sm:p-10" aria-label="Informations client">
+                        <div class="section-title-wrap mb-6 pb-3 border-b border-[var(--store-border,var(--app-border))]">
+                            <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0">
+                                01. INFORMATIONS PERSONNELLES
+                            </h2>
+                        </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                             <!-- Prénom -->
                             <div>
-                                <label for="firstName" class="checkout-label">Prénom <span class="text-red-500">*</span></label>
+                                <label for="firstName" class="checkout-label">Prénom <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
                                 <input 
                                     id="firstName" 
                                     type="text" 
@@ -173,7 +182,7 @@
 
                             <!-- Nom -->
                             <div>
-                                <label for="lastName" class="checkout-label">Nom <span class="text-red-500">*</span></label>
+                                <label for="lastName" class="checkout-label">Nom <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
                                 <input 
                                     id="lastName" 
                                     type="text" 
@@ -188,7 +197,7 @@
 
                             <!-- Téléphone -->
                             <div>
-                                <label for="phone" class="checkout-label">Téléphone <span class="text-red-500">*</span></label>
+                                <label for="phone" class="checkout-label">Téléphone <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
                                 <input 
                                     id="phone" 
                                     type="tel" 
@@ -203,7 +212,7 @@
 
                             <!-- Email -->
                             <div>
-                                <label for="email" class="checkout-label">Email <span class="text-[var(--app-text-secondary)] text-xs font-normal">(Optionnel)</span></label>
+                                <label for="email" class="checkout-label">Email <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">(Optionnel)</span></label>
                                 <input 
                                     id="email" 
                                     type="email" 
@@ -217,25 +226,29 @@
                             </div>
                         </div>
 
-                        <h2 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--app-text)] m-0 mt-8 mb-6 pb-3 border-b border-[var(--app-border)] flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-full bg-[var(--app-primary)] text-white text-[0.65rem] flex items-center justify-center font-bold">2</span>
-                            <span>ADRESSE DE LIVRAISON</span>
-                        </h2>
+                        <div class="section-title-wrap mt-10 mb-6 pb-3 border-b border-[var(--store-border,var(--app-border))]">
+                            <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0">
+                                02. ADRESSE DE LIVRAISON
+                            </h2>
+                        </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                             <!-- Gouvernorat -->
                             <div>
-                                <label for="governorate" class="checkout-label">Gouvernorat <span class="text-red-500">*</span></label>
-                                <select 
-                                    id="governorate" 
-                                    formControlName="governorate" 
-                                    class="checkout-select" 
-                                    [class.input-error]="isFieldInvalid('governorate')">
-                                    <option value="" disabled selected>Sélectionner votre gouvernorat</option>
-                                    @for (gov of governorates; track gov) {
-                                        <option [value]="gov">{{ gov }}</option>
-                                    }
-                                </select>
+                                <label for="governorate" class="checkout-label">Gouvernorat <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                <div class="select-wrapper">
+                                    <select 
+                                        id="governorate" 
+                                        formControlName="governorate" 
+                                        class="checkout-select" 
+                                        [class.input-error]="isFieldInvalid('governorate')">
+                                        <option value="" disabled selected>Sélectionner votre gouvernorat</option>
+                                        @for (gov of governorates; track gov) {
+                                            <option [value]="gov">{{ gov }}</option>
+                                        }
+                                    </select>
+                                    <i class="pi pi-chevron-down select-chevron" aria-hidden="true"></i>
+                                </div>
                                 @if (isFieldInvalid('governorate')) {
                                     <span class="checkout-error">Le gouvernorat est requis.</span>
                                 }
@@ -243,7 +256,7 @@
 
                             <!-- Code Postal -->
                             <div>
-                                <label for="postalCode" class="checkout-label">Code postal <span class="text-[var(--app-text-secondary)] text-xs font-normal">(Optionnel)</span></label>
+                                <label for="postalCode" class="checkout-label">Code postal <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">(Optionnel)</span></label>
                                 <input 
                                     id="postalCode" 
                                     type="text" 
@@ -254,12 +267,12 @@
 
                             <!-- Adresse complète -->
                             <div class="sm:col-span-2">
-                                <label for="address" class="checkout-label">Adresse de livraison <span class="text-red-500">*</span></label>
+                                <label for="address" class="checkout-label">Adresse de livraison <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
                                 <input 
                                     id="address" 
                                     type="text" 
                                     formControlName="address" 
-                                    placeholder="Rue, numéro de rue, bâtiment, étage, appartement..." 
+                                    placeholder="Rue, numéro, résidence, étage, appartement..." 
                                     class="checkout-input" 
                                     [class.input-error]="isFieldInvalid('address')" />
                                 @if (isFieldInvalid('address')) {
@@ -269,12 +282,12 @@
 
                             <!-- Notes -->
                             <div class="sm:col-span-2">
-                                <label for="notes" class="checkout-label">Instructions pour le livreur <span class="text-[var(--app-text-secondary)] text-xs font-normal">(Optionnel)</span></label>
+                                <label for="notes" class="checkout-label">Instructions pour la livraison <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">(Optionnel)</span></label>
                                 <textarea 
                                     id="notes" 
                                     rows="2" 
                                     formControlName="notes" 
-                                    placeholder="Instructions spécifiques de livraison, point de repère, digicode..." 
+                                    placeholder="Instructions particulières, point de repère..." 
                                     class="checkout-textarea"></textarea>
                             </div>
                         </div>
@@ -283,80 +296,79 @@
 
                 <!-- Right Column: Votre Commande / Summary (4 cols) -->
                 <aside class="lg:col-span-4" aria-label="Votre commande">
-                    <div class="bg-[var(--app-surface)] border border-[var(--app-border)] rounded-2xl shadow-sm p-6 sticky top-24">
-                        <h2 class="text-xs font-bold tracking-[0.16em] uppercase text-[var(--app-text)] m-0 mb-4 pb-3 border-b border-[var(--app-border)]">
+                    <div class="checkout-box p-6 sm:p-8 sticky top-28">
+                        <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-5 pb-3 border-b border-[var(--store-border,var(--app-border))]">
                             VOTRE COMMANDE
                         </h2>
 
                         <!-- Articles List -->
-                        <div class="flex flex-col gap-3 py-1">
+                        <div class="flex flex-col gap-3.5 py-1">
                             @for (item of cartService.items(); track item.productId) {
-                                <div class="flex items-center justify-between text-sm gap-2">
-                                    <span class="text-[var(--app-text)] truncate">
-                                        {{ item.name }} <span class="text-[var(--app-text-secondary)] text-xs font-medium">× {{ item.quantity }}</span>
+                                <div class="flex items-center justify-between text-sm gap-3">
+                                    <span class="text-[var(--store-text,var(--app-text))] font-light truncate">
+                                        {{ item.name }} <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">× {{ item.quantity }}</span>
                                     </span>
-                                    <span class="font-semibold text-[var(--app-text)] shrink-0">
+                                    <span class="font-medium text-[var(--store-text,var(--app-text))] shrink-0 tracking-wide">
                                         {{ formatPrice(item.price * item.quantity) }}
                                     </span>
                                 </div>
                             }
                         </div>
 
-                        <hr class="border-0 border-t border-[var(--app-border)] my-4" />
+                        <hr class="border-0 border-t border-[var(--store-border,var(--app-border))] my-5" />
 
                         <!-- Totals Breakdown -->
-                        <div class="flex flex-col gap-2.5 text-sm text-[var(--app-text-secondary)]">
+                        <div class="flex flex-col gap-3 text-sm text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
                             <div class="flex items-center justify-between">
                                 <span>Sous-total indicatif</span>
-                                <span class="font-medium text-[var(--app-text)]">{{ cartService.formattedSubtotal() }}</span>
+                                <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ cartService.formattedSubtotal() }}</span>
                             </div>
 
                             <div class="flex items-center justify-between">
                                 <span>Livraison</span>
-                                <span class="font-medium text-emerald-600">Gratuite</span>
+                                <span class="font-medium text-[var(--store-text,var(--app-text))] tracking-wide">Offerte</span>
                             </div>
 
-                            <hr class="border-0 border-t border-[var(--app-border)] my-1" />
+                            <hr class="border-0 border-t border-[var(--store-border,var(--app-border))] my-1" />
 
-                            <div class="flex items-center justify-between text-base font-bold text-[var(--app-text)] pt-1">
-                                <span>TOTAL indicatif</span>
-                                <span class="text-lg text-[var(--app-primary)] font-bold">{{ cartService.formattedSubtotal() }}</span>
+                            <div class="flex items-center justify-between text-base pt-2">
+                                <span class="text-xs uppercase tracking-[0.14em] text-[var(--store-text,var(--app-text))] font-medium">TOTAL indicatif</span>
+                                <span class="text-xl text-[var(--store-text,var(--app-text))] font-light tracking-tight">{{ cartService.formattedSubtotal() }}</span>
                             </div>
                         </div>
 
                         <!-- Submit Button -->
-                        <div class="mt-6">
+                        <div class="mt-8">
                             <button 
                                 type="submit" 
                                 [disabled]="isSubmitting() || cartService.isEmpty()"
-                                class="w-full flex items-center justify-center gap-2.5 py-3.5 px-5 bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-white !text-white text-sm font-semibold tracking-wider uppercase rounded-xl transition-all shadow-sm border-0 cursor-pointer">
+                                class="luxury-btn-submit w-full">
                                 @if (isSubmitting()) {
-                                    <i class="pi pi-spin pi-spinner text-white !text-white"></i>
-                                    <span class="text-white !text-white">Enregistrement...</span>
+                                    <i class="pi pi-spin pi-spinner"></i>
+                                    <span>ENREGISTREMENT...</span>
                                 } @else {
-                                    <span class="text-white !text-white">Confirmer ma commande</span>
-                                    <i class="pi pi-check text-xs text-white !text-white"></i>
+                                    <span>CONFIRMER LA COMMANDE</span>
                                 }
                             </button>
                         </div>
 
                         <!-- Indicative Pricing Disclaimer -->
-                        <p class="text-xs text-[var(--app-text-secondary)] text-center mt-3 mb-0 leading-relaxed">
+                        <p class="text-[0.72rem] text-[var(--store-text-muted,var(--app-text-secondary))] text-center mt-4 mb-0 leading-relaxed font-light">
                             Prix indicatif avant validation de la commande. Paiement en espèces à la livraison.
                         </p>
 
                         <!-- Reassurance Points -->
-                        <div class="mt-6 pt-4 border-t border-[var(--app-border)] flex flex-col gap-2.5 text-xs text-[var(--app-text-secondary)]">
-                            <div class="flex items-center gap-2">
-                                <i class="pi pi-wallet text-[var(--app-accent)]"></i>
-                                <span>Paiement sécurisé en espèces à la livraison</span>
+                        <div class="mt-8 pt-5 border-t border-[var(--store-border,var(--app-border))] flex flex-col gap-3 text-xs text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
+                            <div class="flex items-center gap-3">
+                                <i class="pi pi-check text-[0.7rem] text-[var(--store-accent,#c5a059)]"></i>
+                                <span>Paiement en espèces à la réception</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <i class="pi pi-shield text-[var(--app-accent)]"></i>
+                            <div class="flex items-center gap-3">
+                                <i class="pi pi-check text-[0.7rem] text-[var(--store-accent,#c5a059)]"></i>
                                 <span>Commande directe sans création de compte</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <i class="pi pi-truck text-[var(--app-accent)]"></i>
+                            <div class="flex items-center gap-3">
+                                <i class="pi pi-check text-[0.7rem] text-[var(--store-accent,#c5a059)]"></i>
                                 <span>Livraison suivie sur toute la Tunisie</span>
                             </div>
                         </div>

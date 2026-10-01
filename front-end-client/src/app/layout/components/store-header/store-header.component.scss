@@ -1,108 +1,247 @@
-.store-header {
-    position: sticky;
+// ============================================================================
+// LUXURY STOREFRONT HEADER & DRAWER
+// Maison M Luxury Direction
+// ============================================================================
+@use '../../../../styles/theme/tokens' as *;
+
+.luxury-header {
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 1000;
-    background-color: #4C1D45;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    transition: box-shadow var(--app-transition);
-}
-
-.header-scrolled {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-}
-
-.store-header-container {
-    height: var(--app-header-height, 4.25rem);
+    width: 100%;
+    height: 4.5rem;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    transition: height var(--app-transition-smooth);
+    transition: height 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+
+    // 1. Initial State over Hero Video (Transparent & Light text)
+    &.header-overlay {
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.12) 65%, transparent 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--storefront-header-overlay-text, #ffffff);
+
+        .luxury-header-logo {
+            filter: brightness(0) invert(1);
+        }
+
+        .header-menu-trigger {
+            color: #ffffff;
+            .bar {
+                background-color: #ffffff;
+            }
+        }
+
+        .header-action-button {
+            border-color: rgba(255, 255, 255, 0.22);
+            background-color: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+
+            &:hover {
+                background-color: rgba(255, 255, 255, 0.18);
+                border-color: #ffffff;
+                color: #ffffff;
+            }
+        }
+
+        .luxury-cart-badge {
+            background-color: var(--storefront-accent, #C6A15B);
+            color: #181517;
+        }
+    }
+
+    // 2. Scrolled or Non-Hero Solid State (Ivory / Clean Surface)
+    &.header-solid,
+    &.header-scrolled {
+        height: 3.75rem;
+        background-color: var(--storefront-header-scrolled-bg, rgba(250, 249, 247, 0.95));
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--storefront-header-scrolled-border, rgba(0, 0, 0, 0.06));
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        color: var(--storefront-header-scrolled-text, var(--app-text));
+
+        .luxury-header-logo {
+            height: 30px;
+            filter: none;
+        }
+
+        .header-menu-trigger {
+            color: var(--storefront-text, var(--app-text));
+            .bar {
+                background-color: currentColor;
+            }
+            &:hover {
+                color: var(--storefront-aubergine, #4C1D45);
+                .bar {
+                    background-color: var(--storefront-aubergine, #4C1D45);
+                }
+            }
+        }
+
+        .header-action-button {
+            border-color: var(--storefront-border, rgba(0, 0, 0, 0.08));
+            background-color: transparent;
+            color: var(--storefront-text, var(--app-text));
+
+            &:hover {
+                background-color: var(--storefront-accent-soft, rgba(198, 161, 91, 0.12));
+                border-color: var(--storefront-accent, #C6A15B);
+                color: var(--storefront-accent, #C6A15B);
+            }
+        }
+
+        .luxury-cart-badge {
+            background-color: var(--storefront-aubergine, #4C1D45);
+            color: #ffffff;
+        }
+    }
 }
 
-.header-scrolled .store-header-container {
-    height: var(--app-header-height-scrolled, 3.75rem);
+// ----------------------------------------------------------------------------
+// Grid Layout: Guarantees Exact Viewport Center for Logo
+// ----------------------------------------------------------------------------
+.luxury-header-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+
+    @media (min-width: 768px) {
+        padding: 0 2.25rem;
+    }
 }
 
-.store-brand {
+// Left Column: Menu Button
+.header-col-left {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+}
+
+.header-menu-trigger {
     display: inline-flex;
     align-items: center;
-    line-height: 0;
+    gap: 0.65rem;
+    background: transparent;
+    border: none;
+    padding: 0.5rem 0.25rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.2s ease, opacity 0.2s ease;
+
+    &:focus-visible {
+        outline: 2px solid var(--storefront-accent);
+        outline-offset: 4px;
+        border-radius: 2px;
+    }
 }
 
-.store-logo {
-    display: block;
-    height: 46px;
-    width: auto;
-    max-width: 160px;
-    object-fit: contain;
-    transition: height var(--app-transition-smooth);
+.menu-icon-bars {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4.5px;
+    width: 18px;
+    height: 14px;
+
+    .bar {
+        display: block;
+        width: 100%;
+        height: 1.5px;
+        border-radius: 1px;
+        transition: transform 0.2s ease, background-color 0.2s ease, width 0.2s ease;
+    }
+
+    .bar-top {
+        width: 18px;
+    }
+
+    .bar-bottom {
+        width: 13px;
+    }
 }
 
-.header-scrolled .store-logo {
-    height: 38px;
+.header-menu-trigger:hover .menu-icon-bars .bar-bottom {
+    width: 18px;
 }
 
-.store-nav-desktop {
+.menu-text-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+// Center Column: Visual Center Logo
+.header-col-center {
+    justify-self: center;
     display: flex;
     align-items: center;
-    gap: 2.25rem;
+    justify-content: center;
 }
 
-.nav-link {
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #F5F3F5;
-    position: relative;
-    padding: 0.4rem 0.2rem;
-    transition: color var(--app-transition);
+.luxury-brand-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    line-height: 0;
 
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: -2px;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background-color: var(--app-accent, #C6A15B);
-        transform: scaleX(0);
-        transition: transform 0.25s ease;
-    }
-
-    &:hover {
-        color: var(--app-accent, #C6A15B);
-        &::after { transform: scaleX(0.4); }
-    }
-
-    &.active-nav-link {
-        color: var(--app-accent, #C6A15B);
-        font-weight: 600;
-        &::after { transform: scaleX(1); }
+    &:focus-visible {
+        outline: 2px solid var(--storefront-accent);
+        outline-offset: 4px;
+        border-radius: 2px;
     }
 }
 
-.store-header-actions {
+.luxury-header-logo {
+    display: block;
+    height: 38px;
+    width: auto;
+    max-width: 155px;
+    object-fit: contain;
+    transition: height 0.2s ease, filter 0.2s ease;
+
+    @media (max-width: 480px) {
+        height: 30px;
+        max-width: 120px;
+    }
+}
+
+// Right Column: Action Buttons
+.header-col-right {
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 0.65rem;
 }
 
-.header-action-btn {
-    border-color: rgba(255, 255, 255, 0.18);
-    background-color: rgba(255, 255, 255, 0.04);
-    color: #F5F3F5;
-
-    &:hover {
-        background-color: rgba(198, 161, 91, 0.14);
-        color: var(--app-accent, #C6A15B);
-        border-color: currentColor;
-    }
+.header-action-button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 
     &:focus-visible {
-        outline-color: var(--app-accent, #C6A15B);
+        outline: 2px solid var(--storefront-accent);
+        outline-offset: 3px;
     }
 }
 
@@ -110,25 +249,155 @@
     position: relative;
 }
 
-.mobile-menu-toggle {
-    display: none;
+.luxury-cart-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 9999px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    pointer-events: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-@media (max-width: 860px) {
-    .store-nav-desktop {
-        display: none;
+// Dark Mode Specific Overrides
+:host-context(.app-dark),
+.app-dark {
+    .luxury-header.header-solid,
+    .luxury-header.header-scrolled {
+        .luxury-header-logo {
+            filter: brightness(0) invert(1);
+        }
+    }
+}
+
+
+
+.luxury-drawer-header {
+    display: flex;
+    align-items: center;
+}
+
+.drawer-brand {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.drawer-brand-logo {
+    height: 36px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    transition: filter 0.2s ease;
+}
+
+.luxury-drawer-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.drawer-primary-nav {
+    display: flex;
+    flex-direction: column;
+    padding-top: 0.5rem;
+}
+
+.drawer-link {
+    font-size: 1.45rem;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--storefront-text, #181517);
+    padding: 0.95rem 0;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.25s ease, color 0.25s ease;
+
+    &:hover {
+        transform: translateX(8px);
+        color: var(--storefront-aubergine, #4C1D45);
     }
 
-    .mobile-menu-toggle {
-        display: inline-flex;
+    &.active-drawer-link {
+        font-weight: 500;
+        color: var(--storefront-aubergine, #4C1D45);
+    }
+}
+
+.drawer-divider {
+    height: 1px;
+    background-color: var(--storefront-border-subtle, rgba(0, 0, 0, 0.06));
+    margin: 2rem 0;
+}
+
+.drawer-secondary-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.drawer-sublink {
+    font-size: 0.92rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--storefront-text-secondary, #6B6369);
+    padding: 0.5rem 0;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+        color: var(--storefront-text, #181517);
+        transform: translateX(4px);
     }
 
-    .store-logo {
-        height: 38px;
-        max-width: 130px;
+    &.active-secondary-link {
+        color: var(--storefront-aubergine, #4C1D45);
+        font-weight: 500;
     }
+}
 
-    .header-scrolled .store-logo {
-        height: 32px;
-    }
+.drawer-cart-sublink {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.drawer-cart-count {
+    color: var(--storefront-accent, #C6A15B);
+    font-weight: 600;
+}
+
+.drawer-footer {
+    margin-top: auto;
+    padding-top: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.drawer-locale-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--storefront-text-secondary, #6B6369);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--storefront-border, rgba(0, 0, 0, 0.1));
+    border-radius: 2px;
+}
+
+.drawer-tagline {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--storefront-text-muted, #8E858C);
+    margin: 0;
 }

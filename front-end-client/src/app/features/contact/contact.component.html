@@ -1,10 +1,192 @@
-<app-page-header
-    title="Contactez-nous"
-    subtitle="Une question ? Notre équipe vous répond dans les plus brefs délais">
-</app-page-header>
+<div class="contact-page w-full pt-6 sm:pt-10 pb-20">
+    <div class="max-w-5xl mx-auto px-4">
+        <!-- Header -->
+        <header class="contact-header text-center mb-10 sm:mb-16">
+            <span class="contact-kicker">MAISON M</span>
+            <h1 class="contact-title">CONTACTEZ L'ATELIER</h1>
+            <p class="contact-subtitle">Une question, un conseil ou une demande particulière ? Notre équipe se tient à votre disposition.</p>
+            <div class="contact-separator" aria-hidden="true">
+                <span class="sep-line"></span>
+                <span class="sep-diamond">◆</span>
+                <span class="sep-line"></span>
+            </div>
+        </header>
 
-<app-empty-state
-    title="Formulaire de contact"
-    description="Le formulaire de contact client sera intégré lors de la phase dédiée."
-    icon="pi pi-envelope">
-</app-empty-state>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <!-- Left Info Panel (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-8">
+                <div>
+                    <span class="contact-subhead">SERVICE CLIENT & BOUTIQUE</span>
+                    <h2 class="contact-section-title">L'ÉCOUTE ET LE CONSEIL</h2>
+                    <p class="contact-text">
+                        Chaque création Maison M est le fruit d’un savoir-faire exigeant. Nos conseillers vous accompagnent dans le choix de vos pièces, le suivi de vos commandes ou l’entretien de vos cuirs.
+                    </p>
+                </div>
+
+                <div class="contact-details-list flex flex-col gap-6">
+                    <div class="contact-detail-item">
+                        <span class="detail-label">Atelier & Showroom</span>
+                        <span class="detail-value">Tunis, Tunisie</span>
+                    </div>
+
+                    <div class="contact-detail-item">
+                        <span class="detail-label">Service Téléphonique</span>
+                        <a href="tel:+21620123456" class="detail-value detail-link">+216 20 123 456</a>
+                        <span class="detail-subtext">Du Lundi au Samedi, de 9h00 à 19h00</span>
+                    </div>
+
+                    <div class="contact-detail-item">
+                        <span class="detail-label">Courrier Électronique</span>
+                        <a href="mailto:contact@maisonm.tn" class="detail-value detail-link">contact&#64;maisonm.tn</a>
+                    </div>
+
+                    <div class="contact-detail-item">
+                        <span class="detail-label">Commandes & Suivi</span>
+                        <a routerLink="/order-tracking" class="detail-link inline-flex items-center gap-1.5 text-xs tracking-wider uppercase font-medium mt-1">
+                            <span>Suivre une commande en cours</span>
+                            <i class="pi pi-arrow-right text-[0.65rem]"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="contact-concierge-card p-6 border border-[var(--store-border,#e5e0d8)]">
+                    <span class="detail-label">CONCIERGERIE</span>
+                    <h3 class="text-sm font-normal tracking-[0.08em] uppercase text-[var(--store-text,#171513)] m-0 mb-2">
+                        SUR-MESURE & ÉDITIONS SPÉCIALES
+                    </h3>
+                    <p class="text-xs text-[var(--store-text-muted,#767069)] m-0 leading-relaxed font-light">
+                        Pour toute commande personnalisée ou projet corporatif d’exception, contactez directement notre atelier de maroquinerie.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Form Panel (7 cols) -->
+            <div class="lg:col-span-7">
+                <div class="contact-box p-6 sm:p-10">
+                    @if (isSubmitted()) {
+                        <div class="text-center py-10">
+                            <div class="w-12 h-12 rounded-full border border-[var(--store-text,#171513)] text-[var(--store-text,#171513)] flex items-center justify-center mx-auto mb-4">
+                                <i class="pi pi-check text-lg"></i>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-normal tracking-[0.08em] uppercase text-[var(--store-text,#171513)] m-0 mb-2">
+                                MESSAGE TRANSMIS
+                            </h3>
+                            <p class="text-xs sm:text-sm text-[var(--store-text-muted,#767069)] max-w-md mx-auto m-0 mb-6 font-light leading-relaxed">
+                                Merci de nous avoir contactés. Nos conseillers prendront connaissance de votre message et vous répondront sous 24 heures ouvrées.
+                            </p>
+                            <button
+                                type="button"
+                                (click)="resetForm()"
+                                class="luxury-btn-outline text-xs py-2.5 px-6 cursor-pointer">
+                                Envoyer un autre message
+                            </button>
+                        </div>
+                    } @else {
+                        <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,#171513)] m-0 mb-6 pb-3 border-b border-[var(--store-border,#e5e0d8)]">
+                            FORMULAIRE DE CONTACT
+                        </h2>
+
+                        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" novalidate>
+                            <div class="flex flex-col gap-5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <!-- Nom complet -->
+                                    <div>
+                                        <label for="fullName" class="contact-label">Nom complet <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                        <input
+                                            id="fullName"
+                                            type="text"
+                                            formControlName="fullName"
+                                            placeholder="Votre nom"
+                                            class="contact-input"
+                                            [class.input-error]="isFieldInvalid('fullName')" />
+                                        @if (isFieldInvalid('fullName')) {
+                                            <span class="contact-error">Le nom est requis.</span>
+                                        }
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div>
+                                        <label for="email" class="contact-label">Email <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                        <input
+                                            id="email"
+                                            type="email"
+                                            formControlName="email"
+                                            placeholder="adresse@exemple.com"
+                                            class="contact-input"
+                                            [class.input-error]="isFieldInvalid('email')" />
+                                        @if (isFieldInvalid('email')) {
+                                            <span class="contact-error">Veuillez renseigner un email valide.</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <!-- Téléphone -->
+                                    <div>
+                                        <label for="phone" class="contact-label">Téléphone <span class="text-[var(--store-text-muted,#767069)] text-xs font-normal">(Optionnel)</span></label>
+                                        <input
+                                            id="phone"
+                                            type="tel"
+                                            formControlName="phone"
+                                            placeholder="ex: 20 123 456"
+                                            class="contact-input"
+                                            [class.input-error]="isFieldInvalid('phone')" />
+                                    </div>
+
+                                    <!-- Sujet -->
+                                    <div>
+                                        <label for="subject" class="contact-label">Sujet <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                        <input
+                                            id="subject"
+                                            type="text"
+                                            formControlName="subject"
+                                            placeholder="Objet de votre demande"
+                                            class="contact-input"
+                                            [class.input-error]="isFieldInvalid('subject')" />
+                                        @if (isFieldInvalid('subject')) {
+                                            <span class="contact-error">Le sujet est requis.</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Message -->
+                                <div>
+                                    <label for="message" class="contact-label">Votre message <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                    <textarea
+                                        id="message"
+                                        rows="4"
+                                        formControlName="message"
+                                        placeholder="Comment pouvons-nous vous accompagner ?"
+                                        class="contact-textarea"
+                                        [class.input-error]="isFieldInvalid('message')"></textarea>
+                                    @if (isFieldInvalid('message')) {
+                                        <span class="contact-error">Veuillez rédiger votre message (min. 10 caractères).</span>
+                                    }
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="mt-2">
+                                    <button
+                                        type="submit"
+                                        [disabled]="isSubmitting()"
+                                        class="luxury-btn-submit w-full">
+                                        @if (isSubmitting()) {
+                                            <i class="pi pi-spin pi-spinner"></i>
+                                            <span>TRANSMISSION...</span>
+                                        } @else {
+                                            <span>ENVOYER LE MESSAGE</span>
+                                        }
+                                    </button>
+                                </div>
+
+                                <p class="text-[0.72rem] text-[var(--store-text-muted,#767069)] text-center mt-2 mb-0 font-light">
+                                    En soumettant ce formulaire, vous acceptez d'être contacté par la Maison M au sujet de votre demande.
+                                </p>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

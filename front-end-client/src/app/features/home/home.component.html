@@ -1,43 +1,272 @@
-<section class="store-hero">
-    <div class="hero-content">
-        <span class="hero-badge">Nouvelle Collection 2026</span>
-        <h1 class="hero-title">Découvrez nos produits exceptionnels</h1>
-        <p class="hero-description">
-            Explorez notre sélection soignée de produits de qualité supérieure. Commandez en quelques clics sans obligation de créer un compte.
-        </p>
-        <div class="hero-actions">
-            <a routerLink="/shop" class="hero-cta">
-                <p-button label="Découvrir la boutique" icon="pi pi-arrow-right" iconPos="right"></p-button>
-            </a>
-            <a routerLink="/contact" class="hero-secondary-cta">
-                <p-button label="Nous contacter" [outlined]="true"></p-button>
-            </a>
-        </div>
-    </div>
-</section>
+<div class="luxury-home">
 
-<section class="store-advantages">
-    <div class="advantage-card">
-        <div class="advantage-icon">
-            <i class="pi pi-truck"></i>
-        </div>
-        <h3 class="advantage-title">Livraison Rapide</h3>
-        <p class="advantage-desc">Expédition suivie partout en Tunisie sous 24 à 48h.</p>
-    </div>
+    <!-- ====================================================================== -->
+    <!-- 1. FULLSCREEN VIDEO HERO (100svh)                                      -->
+    <!-- ====================================================================== -->
+    <section class="luxury-hero" aria-label="Présentation Maison M">
+        <div class="luxury-hero-media">
+            <!-- HTML5 Video Element -->
+            <video 
+                #heroVideo
+                class="hero-video-element"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="assets/brand/videos/hero-poster.webp"
+                (loadeddata)="onVideoLoaded()"
+                (error)="onVideoError()">
+                <source src="assets/brand/videos/hero-desktop.mp4" media="(min-width: 768px)" type="video/mp4" />
+                <source src="assets/brand/videos/hero-mobile.mp4" media="(max-width: 767px)" type="video/mp4" />
+            </video>
 
-    <div class="advantage-card">
-        <div class="advantage-icon">
-            <i class="pi pi-shield"></i>
-        </div>
-        <h3 class="advantage-title">Paiement Sécurisé</h3>
-        <p class="advantage-desc">Paiement à la livraison ou par carte en toute sécurité.</p>
-    </div>
+            <!-- Luxury Cinematic Atmosphere Fallback (active if video absent/loading) -->
+            @if (!videoLoaded() || videoError()) {
+                <div class="luxury-hero-fallback" aria-hidden="true">
+                    <div class="fallback-glow"></div>
+                    <div class="fallback-mesh"></div>
+                    <div class="fallback-brand-watermark">MAISON M</div>
+                </div>
+            }
 
-    <div class="advantage-card">
-        <div class="advantage-icon">
-            <i class="pi pi-check-circle"></i>
+            <!-- Light contrast overlay for readability -->
+            <div class="luxury-hero-overlay" aria-hidden="true"></div>
         </div>
-        <h3 class="advantage-title">Commande Guest</h3>
-        <p class="advantage-desc">Achetez instantanément sans mot de passe ni compte obligatoire.</p>
-    </div>
-</section>
+
+        <!-- Hero Editorial Typography & CTA (Directly on media) -->
+        <div class="luxury-hero-content">
+            <h1 class="luxury-hero-title">MAISON M</h1>
+            <p class="luxury-hero-subtitle">L'élégance dans le détail</p>
+            <div class="luxury-hero-cta-wrapper">
+                <a routerLink="/shop" class="luxury-hero-cta">
+                    <span class="cta-label">DÉCOUVRIR LA COLLECTION</span>
+                    <span class="cta-line"></span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Elegant Scroll Down Indicator -->
+        <div class="luxury-hero-scroll" aria-hidden="true">
+            <span class="scroll-track"></span>
+            <span class="scroll-label">DÉFILER</span>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 2. COLLECTION EDITORIAL                                                -->
+    <!-- ====================================================================== -->
+    <section class="luxury-collection-section">
+        <div class="editorial-container">
+            <header class="section-header">
+                <span class="section-eyebrow">PERSPECTIVES</span>
+                <h2 class="section-title">LA COLLECTION</h2>
+                <p class="section-subtitle">L'excellence du cuir, l'exigence du geste.</p>
+                <div class="section-ornament" aria-hidden="true">
+                    <span class="line"></span>
+                    <span class="diamond">◆</span>
+                    <span class="line"></span>
+                </div>
+            </header>
+
+            <div class="editorial-grid">
+                <!-- Block 1: Maroquinerie -->
+                <article class="editorial-card">
+                    <a routerLink="/shop" class="editorial-media-wrapper">
+                        @if (!isImageFailed('collection-01')) {
+                            <img 
+                                src="assets/brand/editorial/collection-01.webp" 
+                                alt="Maroquinerie Maison M"
+                                class="editorial-image"
+                                loading="lazy"
+                                (error)="onEditorialImageError('collection-01')" />
+                        } @else {
+                            <div class="editorial-fallback">
+                                <span class="fallback-tag">MAISON M</span>
+                                <span class="fallback-caption">Maroquinerie d'Exception</span>
+                            </div>
+                        }
+                        <div class="editorial-media-overlay"></div>
+                    </a>
+                    <div class="editorial-card-info">
+                        <h3 class="editorial-card-title">PORTEFEUILLES & MAROQUINERIE</h3>
+                        <a routerLink="/shop" class="editorial-card-link">
+                            <span>Découvrir</span>
+                            <i class="pi pi-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Block 2: Pièces d'Exception -->
+                <article class="editorial-card">
+                    <a routerLink="/shop" class="editorial-media-wrapper">
+                        @if (!isImageFailed('collection-02')) {
+                            <img 
+                                src="assets/brand/editorial/collection-02.webp" 
+                                alt="Pièces d'Exception Maison M"
+                                class="editorial-image"
+                                loading="lazy"
+                                (error)="onEditorialImageError('collection-02')" />
+                        } @else {
+                            <div class="editorial-fallback fallback-alt">
+                                <span class="fallback-tag">MAISON M</span>
+                                <span class="fallback-caption">Finitions Joaillières</span>
+                            </div>
+                        }
+                        <div class="editorial-media-overlay"></div>
+                    </a>
+                    <div class="editorial-card-info">
+                        <h3 class="editorial-card-title">PIÈCES D'EXCEPTION</h3>
+                        <a routerLink="/shop" class="editorial-card-link">
+                            <span>Découvrir</span>
+                            <i class="pi pi-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 3. NOS SIGNATURES (Catalogue réel avec ProductCards existantes)         -->
+    <!-- ====================================================================== -->
+    <section class="luxury-signatures-section">
+        <div class="editorial-container">
+            <header class="section-header">
+                <span class="section-eyebrow">SÉLECTION ICONIQUE</span>
+                <h2 class="section-title">NOS SIGNATURES</h2>
+                <p class="section-subtitle">Chaque pièce reflète l'équilibre parfait entre équilibre, matière et sobriété.</p>
+                <div class="section-ornament" aria-hidden="true">
+                    <span class="line"></span>
+                    <span class="diamond">◆</span>
+                    <span class="line"></span>
+                </div>
+            </header>
+
+            <!-- Product Cards Grid (Reusing existing validated ProductCardComponent) -->
+            @if (signatureProducts().length > 0) {
+                <div class="signatures-grid">
+                    @for (product of signatureProducts(); track product.id) {
+                        <div class="signature-product-item">
+                            <app-product-card [product]="product"></app-product-card>
+                        </div>
+                    }
+                </div>
+            } @else if (loadingSignatures()) {
+                <div class="signatures-loading">
+                    <p>Chargement des signatures...</p>
+                </div>
+            }
+
+            <div class="signatures-action">
+                <a routerLink="/shop" class="luxury-button-outline">
+                    <span>VOIR TOUTE LA COLLECTION</span>
+                    <i class="pi pi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 4. BRAND STORY (Full-Width Editorial Break)                            -->
+    <!-- ====================================================================== -->
+    <section class="luxury-brand-story" aria-label="L'artisanat Maison M">
+        <div class="brand-story-background">
+            @if (!isImageFailed('craftsmanship')) {
+                <img 
+                    src="assets/brand/editorial/craftsmanship.webp" 
+                    alt="Atelier et savoir-faire Maison M"
+                    class="story-bg-image"
+                    loading="lazy"
+                    (error)="onEditorialImageError('craftsmanship')" />
+            } @else {
+                <div class="story-bg-fallback">
+                    <div class="story-fallback-glow"></div>
+                </div>
+            }
+            <div class="story-overlay"></div>
+        </div>
+
+        <div class="brand-story-content">
+            <span class="story-eyebrow">LE SAVOIR-FAIRE</span>
+            <h2 class="story-title">
+                Pensé dans le détail.<br />
+                Créé pour accompagner chaque instant.
+            </h2>
+            <p class="story-description">
+                Chaque pièce Maison M est le fruit d'une exigence sans compromis, 
+                où noblesse des cuirs et justesse des proportions se rencontrent pour durer.
+            </p>
+            <div class="story-cta-box">
+                <a routerLink="/shop" class="story-cta-link">
+                    <span>DÉCOUVRIR MAISON M</span>
+                    <span class="story-cta-line"></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 5. UNIVERS MAISON M (Asymmetric Editorial Composition)                 -->
+    <!-- ====================================================================== -->
+    <section class="luxury-universe-section">
+        <div class="editorial-container">
+            <div class="universe-composition">
+                <!-- Large Vertical Image -->
+                <div class="universe-col-large">
+                    <div class="universe-media-portrait">
+                        @if (!isImageFailed('universe-01')) {
+                            <img 
+                                src="assets/brand/editorial/universe-01.webp" 
+                                alt="Univers Maison M"
+                                class="universe-img"
+                                loading="lazy"
+                                (error)="onEditorialImageError('universe-01')" />
+                        } @else {
+                            <div class="universe-fallback-portrait">
+                                <span class="universe-fallback-label">MAISON M</span>
+                                <span class="universe-fallback-sub">L'Atelier</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Editorial Text & Floating Small Image -->
+                <div class="universe-col-editorial">
+                    <div class="universe-text-block">
+                        <span class="section-eyebrow">L'ART DE VIVRE</span>
+                        <h2 class="section-title text-left">L'UNIVERS MAISON M</h2>
+                        <p class="universe-lead">
+                            Une vision du quotidien,<br />
+                            entre élégance et simplicité.
+                        </p>
+                        <p class="universe-body">
+                            Créer des objets intemporels qui traversent les saisons sans perdre leur éclat, 
+                            telle est la vocation de notre maison.
+                        </p>
+                        <a routerLink="/shop" class="universe-action-link">
+                            <span>EXPLORER</span>
+                            <i class="pi pi-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="universe-media-small">
+                        @if (!isImageFailed('universe-02')) {
+                            <img 
+                                src="assets/brand/editorial/universe-02.webp" 
+                                alt="Détail Maison M"
+                                class="universe-img"
+                                loading="lazy"
+                                (error)="onEditorialImageError('universe-02')" />
+                        } @else {
+                            <div class="universe-fallback-small">
+                                <span class="universe-fallback-sub">Matières Nobles</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>

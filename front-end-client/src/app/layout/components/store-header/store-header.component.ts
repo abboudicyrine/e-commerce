@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -20,23 +20,39 @@ export class StoreHeaderComponent {
     readonly cartService = inject(CartService);
     private readonly router = inject(Router);
 
-    isScrolled = signal<boolean>(false);
+    readonly isScrolled = signal<boolean>(false);
+    readonly isHomePage = signal<boolean>(this.checkIfHome(this.router.url));
+
+    readonly isOverlayMode = computed(() => this.isHomePage() && !this.isScrolled());
 
     constructor() {
-        // Automatically close mobile menu on route changes
+        // Automatically close mobile menu on route changes & update route state
         this.router.events
             .pipe(
-                filter((event) => event instanceof NavigationEnd),
+                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
                 takeUntilDestroyed()
             )
-            .subscribe(() => {
+            .subscribe((event) => {
+                this.isHomePage.set(this.checkIfHome(event.urlAfterRedirects || event.url));
                 this.closeMobileMenu();
             });
     }
 
+    private checkIfHome(url: string): boolean {
+        const cleanUrl = (url || '').split('?')[0].split('#')[0];
+        return cleanUrl === '/' || cleanUrl === '';
+    }
+
     @HostListener('window:scroll')
     onWindowScroll(): void {
-        this.isScrolled.set(window.scrollY > 20);
+        this.isScrolled.set(window.scrollY > 40);
+    }
+
+    @HostListener('window:keydown.escape')
+    onEscapeKey(): void {
+        if (this.layoutService.mobileMenuOpen()) {
+            this.closeMobileMenu();
+        }
     }
 
     toggleDarkMode(): void {
@@ -51,3 +67,4 @@ export class StoreHeaderComponent {
         this.layoutService.closeMobileMenu();
     }
 }
+

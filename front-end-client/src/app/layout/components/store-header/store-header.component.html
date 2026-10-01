@@ -1,130 +1,141 @@
-<header class="store-header" [class.header-scrolled]="isScrolled()">
-    <div class="store-header-container app-container">
-        <!-- Brand / Logo Area -->
-        <a routerLink="/" class="store-brand" aria-label="Maison M - Accueil">
-            <img 
-                src="images/logo.png" 
-                alt="Maison M - Portefeuilles d'Exception" 
-                class="store-logo" />
-        </a>
-
-        <!-- Desktop Navigation -->
-        <nav class="store-nav-desktop" aria-label="Navigation principale">
-            <a 
-                routerLink="/" 
-                routerLinkActive="active-nav-link" 
-                [routerLinkActiveOptions]="{ exact: true }" 
-                class="nav-link">
-                Accueil
-            </a>
-            <a 
-                routerLink="/shop" 
-                routerLinkActive="active-nav-link" 
-                class="nav-link">
-                Boutique
-            </a>
-            <a 
-                routerLink="/contact" 
-                routerLinkActive="active-nav-link" 
-                class="nav-link">
-                Contact
-            </a>
-        </nav>
-
-        <!-- Header Actions Area -->
-        <div class="store-header-actions">
-            <!-- Mobile Menu Toggle Button (Visible on mobile only) -->
+<header 
+    class="luxury-header" 
+    [class.header-scrolled]="isScrolled()" 
+    [class.header-overlay]="isOverlayMode()"
+    [class.header-solid]="!isOverlayMode()">
+    
+    <div class="luxury-header-grid">
+        <!-- 1. LEFT: Minimal Luxury Menu Trigger -->
+        <div class="header-col-left">
             <button 
                 type="button" 
-                class="header-action-btn mobile-menu-toggle" 
+                class="header-menu-trigger" 
                 (click)="toggleMobileMenu()" 
                 aria-label="Ouvrir le menu de navigation"
                 [attr.aria-expanded]="layoutService.mobileMenuOpen()">
-                <i class="pi pi-bars"></i>
+                <span class="menu-icon-bars" aria-hidden="true">
+                    <span class="bar bar-top"></span>
+                    <span class="bar bar-bottom"></span>
+                </span>
+                <span class="menu-text-label">MENU</span>
             </button>
+        </div>
 
+        <!-- 2. CENTER: Perfectly Centered Maison M Brand / Logo -->
+        <div class="header-col-center">
+            <a routerLink="/" class="luxury-brand-link" aria-label="Maison M — Accueil">
+                <img 
+                    src="images/logo.png" 
+                    alt="Maison M" 
+                    class="luxury-header-logo" />
+            </a>
+        </div>
+
+        <!-- 3. RIGHT: Actions (Dark/Light toggle + Cart with live badge) -->
+        <div class="header-col-right">
             <!-- Theme Toggle -->
             <button 
                 type="button" 
-                class="header-action-btn" 
+                class="header-action-button theme-btn" 
                 (click)="toggleDarkMode()" 
                 [attr.aria-label]="layoutService.isDarkTheme() ? 'Activer le mode clair' : 'Activer le mode sombre'"
                 [title]="layoutService.isDarkTheme() ? 'Mode clair' : 'Mode sombre'">
                 <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
             </button>
 
-            <!-- Cart Action (Visual preparation, no fake business logic) -->
+            <!-- Cart Button with Live Badge -->
             <a 
                 routerLink="/cart" 
-                class="header-action-btn cart-btn" 
+                class="header-action-button cart-btn" 
                 aria-label="Voir le panier">
                 <i class="pi pi-shopping-bag"></i>
                 @if (cartService.totalItems() > 0) {
-                    <span class="absolute -top-1.5 -right-1.5 bg-[#C6A15B] text-[#4C1D45] text-[0.65rem] font-bold min-w-[18px] h-[18px] rounded-full px-1 border-2 border-[#4C1D45] pointer-events-none inline-flex items-center justify-center leading-none">{{ cartService.totalItems() }}</span>
+                    <span class="luxury-cart-badge">{{ cartService.totalItems() }}</span>
                 }
             </a>
         </div>
     </div>
 </header>
 
-<!-- Mobile Navigation Drawer -->
+<!-- Luxury Navigation Drawer (Left Drawer for desktop & mobile) -->
 <p-drawer 
     [(visible)]="layoutService.mobileMenuOpen" 
     position="left" 
-    [style]="{ width: '300px', 'max-width': '85vw' }"
+    styleClass="luxury-drawer"
     [modal]="true">
     
     <ng-template #header>
-        <a routerLink="/" (click)="closeMobileMenu()" class="mobile-drawer-brand" aria-label="Maison M - Accueil">
-            <img 
-                src="images/logo.png" 
-                alt="Maison M - Portefeuilles d'Exception" 
-                class="mobile-drawer-logo" />
-        </a>
+        <div class="luxury-drawer-header">
+            <a routerLink="/" (click)="closeMobileMenu()" class="drawer-brand" aria-label="Maison M — Accueil">
+                <img 
+                    src="images/logo.png" 
+                    alt="Maison M" 
+                    class="drawer-brand-logo" />
+            </a>
+        </div>
     </ng-template>
 
-    <div class="mobile-drawer-content">
-        <nav class="mobile-nav-list" aria-label="Navigation mobile">
+    <div class="luxury-drawer-body">
+        <!-- Main Editorial Navigation -->
+        <nav class="drawer-primary-nav" aria-label="Navigation principale">
             <a 
                 routerLink="/" 
                 (click)="closeMobileMenu()" 
-                routerLinkActive="active-mobile-link" 
+                routerLinkActive="active-drawer-link" 
                 [routerLinkActiveOptions]="{ exact: true }" 
-                class="mobile-nav-link">
-                <i class="pi pi-home"></i>
-                <span>Accueil</span>
+                class="drawer-link">
+                ACCUEIL
             </a>
             <a 
                 routerLink="/shop" 
                 (click)="closeMobileMenu()" 
-                routerLinkActive="active-mobile-link" 
-                class="mobile-nav-link">
-                <i class="pi pi-th-large"></i>
-                <span>Boutique</span>
+                routerLinkActive="active-drawer-link" 
+                class="drawer-link">
+                LA COLLECTION
             </a>
             <a 
-                routerLink="/cart" 
+                routerLink="/shop" 
                 (click)="closeMobileMenu()" 
-                routerLinkActive="active-mobile-link" 
-                class="mobile-nav-link">
-                <i class="pi pi-shopping-bag"></i>
-                <span>Panier</span>
-                @if (cartService.totalItems() > 0) {
-                    <span class="mobile-drawer-badge">{{ cartService.totalItems() }}</span>
-                }
+                class="drawer-link">
+                PORTEFEUILLES
+            </a>
+        </nav>
+
+        <!-- Elegant Separator Line -->
+        <div class="drawer-divider" aria-hidden="true"></div>
+
+        <!-- Secondary Information Links -->
+        <nav class="drawer-secondary-nav" aria-label="Services et contact">
+            <a 
+                routerLink="/order-tracking" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-secondary-link" 
+                class="drawer-sublink">
+                Suivre ma commande
             </a>
             <a 
                 routerLink="/contact" 
                 (click)="closeMobileMenu()" 
-                routerLinkActive="active-mobile-link" 
-                class="mobile-nav-link">
-                <i class="pi pi-envelope"></i>
-                <span>Contact</span>
+                routerLinkActive="active-secondary-link" 
+                class="drawer-sublink">
+                Nous contacter
+            </a>
+            <a 
+                routerLink="/cart" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-secondary-link" 
+                class="drawer-sublink drawer-cart-sublink">
+                <span>Panier</span>
+                @if (cartService.totalItems() > 0) {
+                    <span class="drawer-cart-count">({{ cartService.totalItems() }})</span>
+                }
             </a>
         </nav>
 
-        <div class="mobile-drawer-footer">
-            <p class="mobile-drawer-note">Pièces raffinées & finitions d'exception</p>
+        <!-- Drawer Footer -->
+        <div class="drawer-footer">
+            <div class="drawer-locale-badge">FR</div>
+            <p class="drawer-tagline">Maison M · Maroquinerie d'Exception</p>
         </div>
     </div>
 </p-drawer>

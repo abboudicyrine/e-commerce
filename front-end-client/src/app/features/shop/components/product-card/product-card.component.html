@@ -1,58 +1,45 @@
-<article class="product-card">
-    <!-- Image Area -->
-    <a [routerLink]="productLink" class="product-image-container" [attr.aria-label]="product.name">
+<article class="luxury-product-card" [class.is-out-of-stock]="!isAvailable">
+    <!-- Image Area with Click to Detail -->
+    <a [routerLink]="productLink" class="luxury-card-media" [attr.aria-label]="product.name">
         @if (hasValidImage) {
             <img 
                 [src]="resolvedImageUrl" 
                 [alt]="product.name" 
                 (error)="onImageError()" 
                 loading="lazy" 
-                class="product-image" />
+                class="luxury-card-image" />
         } @else {
-            <div class="product-image-placeholder">
+            <div class="luxury-card-placeholder">
                 <i class="pi pi-shopping-bag"></i>
-                <span class="placeholder-text">Collection Exclusive</span>
+                <span class="placeholder-tag">MAISON M</span>
             </div>
         }
 
-        <!-- Stock Status (Discreet luxury indicator only when out of stock) -->
+        <!-- Discreet Out-of-Stock Overlay Badge -->
         @if (!isAvailable) {
-            <div class="product-badge-overlay">
-                <span class="stock-pill stock-pill-out">Rupture de stock</span>
+            <div class="luxury-stock-badge">
+                <span>Rupture de stock</span>
             </div>
         }
+
+        <!-- Subtle Hover Discovery Veil -->
+        <div class="luxury-card-hover-veil" aria-hidden="true">
+            <span class="hover-cta-label">DÉCOUVRIR</span>
+        </div>
     </a>
 
-    <!-- Card Body -->
-    <div class="product-card-body">
+    <!-- Card Information -->
+    <div class="luxury-card-info">
         @if (product.categoryName) {
-            <span class="product-category">{{ product.categoryName }}</span>
+            <span class="luxury-card-category">{{ product.categoryName }}</span>
         }
 
-        <h3 class="product-title" [pTooltip]="product.name" tooltipPosition="top">
-            <a [routerLink]="productLink">{{ product.name }}</a>
+        <h3 class="luxury-card-title">
+            <a [routerLink]="productLink" [title]="product.name">{{ product.name }}</a>
         </h3>
 
-        @if (product.description) {
-            <p class="product-desc">{{ product.description }}</p>
-        }
-
-        <div class="product-price-row">
-            <span class="product-price-value">{{ formattedPrice }}</span>
+        <div class="luxury-card-price">
+            {{ formattedPrice }}
         </div>
-    </div>
-
-    <!-- Card Action -->
-    <div class="product-card-footer">
-        <a [routerLink]="productLink" class="block w-full">
-            <p-button 
-                label="Découvrir la pièce" 
-                icon="pi pi-arrow-right" 
-                iconPos="right" 
-                [outlined]="true" 
-                size="small" 
-                styleClass="w-full product-view-btn">
-            </p-button>
-        </a>
     </div>
 </article>

@@ -85,129 +85,55 @@
     font-size: 0.8rem;
 }
 
-// Drawer / Mobile Sidebar
-.p-drawer {
-    background: var(--app-surface) !important;
-    color: var(--app-text) !important;
-    border-color: var(--app-border) !important;
+// Luxury Drawer / Navigation Menu
+.p-drawer.luxury-drawer {
+    width: 420px !important;
+    max-width: 92vw !important;
+    background-color: var(--storefront-background, #FAF9F7) !important;
+    color: var(--storefront-text, #181517) !important;
+    border-right: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.05)) !important;
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.12) !important;
+
+    @media (max-width: 480px) {
+        width: 100vw !important;
+        max-width: 100vw !important;
+    }
 
     .p-drawer-header {
-        background: var(--app-surface) !important;
-        border-bottom: 1px solid var(--app-border) !important;
-        color: var(--app-text) !important;
-        padding: 1.25rem 1.5rem !important;
-
-        .p-drawer-close-button {
-            color: var(--app-text-secondary) !important;
-            border-radius: var(--app-radius-full) !important;
-
-            &:hover {
-                color: var(--app-primary) !important;
-                background: var(--app-primary-soft) !important;
-            }
-        }
+        padding: 1.5rem 1.75rem !important;
+        border-bottom: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.05)) !important;
+        background: transparent !important;
     }
 
     .p-drawer-content {
-        background: var(--app-surface) !important;
-        color: var(--app-text) !important;
-        padding: 1.5rem 1rem !important;
-    }
-}
-
-// Mobile Drawer Interior Navigation
-.mobile-drawer-brand {
-    display: inline-flex;
-    align-items: center;
-    line-height: 0;
-    text-decoration: none;
-}
-
-.mobile-drawer-logo {
-    display: block;
-    height: 38px;
-    width: auto;
-    max-width: 140px;
-    object-fit: contain;
-}
-
-.mobile-drawer-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.mobile-nav-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-}
-
-.mobile-nav-link {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.75rem 1rem;
-    border-radius: var(--app-radius-md);
-    font-size: 0.925rem;
-    font-weight: 500;
-    color: var(--app-text);
-    text-decoration: none;
-    transition: background-color var(--app-transition), color var(--app-transition);
-
-    i {
-        font-size: 1.05rem;
-        color: var(--app-text-secondary);
-        transition: color var(--app-transition);
+        padding: 2.25rem 1.75rem !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: transparent !important;
     }
 
-    &:hover {
-        background-color: var(--app-primary-soft);
-        color: var(--app-primary);
+    .p-drawer-close-button {
+        color: var(--storefront-text, #181517) !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        transition: background-color 0.2s ease, color 0.2s ease !important;
 
-        i {
-            color: var(--app-primary);
+        &:hover {
+            background-color: var(--storefront-accent-soft, rgba(198, 161, 91, 0.15)) !important;
+            color: var(--storefront-accent, #C6A15B) !important;
         }
     }
+}
 
-    &.active-mobile-link {
-        background-color: var(--app-primary-soft);
-        color: var(--app-primary);
-        font-weight: 600;
-        border-left: 3px solid var(--app-accent);
+.app-dark .p-drawer.luxury-drawer {
+    background-color: var(--storefront-dark-bg, #110E11) !important;
+    color: var(--storefront-dark-text, #F6F4F5) !important;
+    border-right-color: var(--storefront-dark-border, rgba(255, 255, 255, 0.08)) !important;
 
-        i {
-            color: var(--app-primary);
-        }
-    }
-
-    .mobile-drawer-badge {
-        margin-left: auto;
-        background-color: var(--app-accent);
-        color: var(--app-primary);
-        font-size: 0.7rem;
-        font-weight: 700;
-        min-width: 20px;
-        height: 20px;
-        line-height: 20px;
-        border-radius: var(--app-radius-full);
-        text-align: center;
-        padding: 0 6px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+    .drawer-brand-logo {
+        filter: brightness(0) invert(1);
     }
 }
 
-.mobile-drawer-footer {
-    margin-top: auto;
-    padding-top: 2rem;
-    border-top: 1px solid var(--app-border);
-
-    .mobile-drawer-note {
-        font-size: 0.75rem;
-        color: var(--app-text-secondary);
-        margin: 0;
-        line-height: 1.4;
-    }
-}

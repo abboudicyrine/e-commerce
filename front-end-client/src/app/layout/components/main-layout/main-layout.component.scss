@@ -2,8 +2,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: var(--app-background);
-    color: var(--app-text);
+    background-color: var(--storefront-background, var(--app-background));
+    color: var(--storefront-text, var(--app-text));
     transition: background-color var(--app-transition), color var(--app-transition);
 }
 
@@ -11,6 +11,13 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding-top: var(--app-spacing-xl);
-    padding-bottom: var(--app-spacing-2xl);
+    padding-top: calc(var(--app-header-height, 4.25rem) + var(--app-spacing-md, 1rem));
+    padding-bottom: var(--app-spacing-2xl, 3rem);
+
+    &.is-home-layout {
+        padding-top: 0;
+        padding-bottom: 0;
+        width: 100%;
+        max-width: 100%;
+    }
 }

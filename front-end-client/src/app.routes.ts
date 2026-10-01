@@ -36,6 +36,11 @@ export const appRoutes: Routes = [
                     import('./app/features/checkout/checkout.component').then((m) => m.CheckoutComponent)
             },
             {
+                path: 'order-tracking',
+                loadComponent: () =>
+                    import('./app/features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent)
+            },
+            {
                 path: 'contact',
                 loadComponent: () =>
                     import('./app/features/contact/contact.component').then((m) => m.ContactComponent)

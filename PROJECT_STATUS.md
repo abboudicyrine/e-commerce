@@ -507,6 +507,61 @@ Both frontends have been initialized and aligned with the architectural referenc
   * Zéro modification apportée au backend Spring Boot (`ecommerce-api`).
   * Zéro modification apportée à l'administration (`front-end-admin`).
 
+### `Checkout Client / Création de Commande` (front-end-client) — DONE
+* **Architecture Feature** : `src/app/features/checkout/` (`models/checkout.model.ts`, `services/checkout.service.ts`, `checkout.component.ts`, `checkout.component.html`, `checkout.component.scss`, `checkout.routes.ts`).
+* **Règle Métier Principale (Commande PENDING)** :
+  * Le Checkout crée une commande avec le statut **`PENDING`** via `POST /api/public/orders`.
+  * **Le stock n'est PAS décrémenté** lors de la création de commande. Le stock en base PostgreSQL reste strictement intact (vérifié par tests E2E : stock initial 9 reste 9).
+  * La décrémentation du stock aura lieu ultérieurement lors de la confirmation par l'administrateur (`PUT /api/admin/orders/{id}/confirm`).
+* **Backend = Seule Autorité Métier** :
+  * Le frontend n'envoie que les informations nécessaires : coordonnées client (`customerName`, `customerPhone`, `customerEmail`, `deliveryAddress`, `notes`) et tableau des articles (`productId`, `quantity`).
+  * Le backend relit les produits dans PostgreSQL, vérifie leur existence, leur statut actif et leur disponibilité en stock.
+  * Le backend calcule de manière souveraine `unitPrice`, `lineTotal` et `totalAmount` en `BigDecimal`. Les montants frontend sont purement indicatifs.
+  * En cas de stock insuffisant, le backend rejette la commande avec `BusinessException` (HTTP 400), la transaction est annulée, le stock reste intact, le panier du client est préservé, et une notification Toast d'erreur explicite s'affiche.
+* **Flux de Commande & Gestion des États (3 États)** :
+  1. **Panier vide** : Si `cartService.isEmpty()`, affichage d'un état vide dédié avec CTA de redirection vers `/shop` et formulaire masqué.
+  2. **Formulaire actif & Récapitulatif** : Formulaire réactif avec validation en temps réel (Prénom, Nom, Téléphone, Gouvernorat parmi les 24 gouvernorats tunisiens, Adresse min 5 caractères, Email et Code postal optionnels avec validation de format, Instructions spécifiques). Récapitulatif de commande avec sous-total indicatif, mention livraison gratuite, rappel "Prix indicatif avant validation" et points de réassurance (règlement en espèces à la livraison, commande directe sans création de compte, livraison suivie).
+  3. **Succès & Reçu de confirmation** : Affichage d'un écran de confirmation premium avec référence normalisée (`CMD-2026-XXXX`), badge de statut `EN ATTENTE`, coordonnées saisies, liste détaillée des articles et montant total validé par le backend, complété par un bouton "Retour à la boutique".
+* **Sécurité & Protection Double-Clic** :
+  * Bouton de soumission protégé par le signal `isSubmitting` : désactivé dès le clic avec indicateur spinner PrimeNG (`pi-spin pi-spinner`) et label "Enregistrement...".
+  * Vidage du panier (`cartService.clearCart()`) exécuté **strictement après confirmation HTTP 201** du backend. En cas d'erreur réseau ou métier, le panier reste intégralement intact dans `localStorage`.
+* **Design System & Responsive** :
+  * Conforme à 100% à la charte Maison M (tokens `--app-primary`, `--app-accent`, `--app-surface`, `--app-border`, etc.), 0 couleur hardcodée, support natif du mode sombre.
+  * Responsive vérifié à 400px sans débordement horizontal (`scrollWidth <= clientWidth`).
+* **Vérifications & Tests** :
+  * 43 tests backend Order passants (`mvn test -Dtest=*Order*`).
+  * `npm run build` dans `front-end-client` : **BUILD SUCCESS**, 0 erreur, 0 warning (budgets SCSS respectés).
+  * Suite de 7 tests end-to-end automatisés réussis via CDP (état vide, affichage formulaire, validation erreurs, création de commande réussie, invariance du stock en DB, viewport mobile 400px, rejet pour stock insuffisant avec panier préservé).
+
+### `Order Tracking Client / Suivi de Commande Client par Téléphone` — DONE
+* **Architecture Backend (`ecommerce-api`)** :
+  * Endpoint public read-only : `GET /api/public/orders/tracking?phone={phone}` dans `PublicOrderController` (accessible sans JWT).
+  * Méthode repository : `findByCustomerPhoneNormalizedOrderByCreatedAtDesc(@Param("phone") String phone)` dans `OrderRepository`, tolérante aux espaces de saisie grâce à `REPLACE(o.customerPhone, ' ', '')`.
+  * DTO public dédié et confidentiel : `OrderTrackingDto` et `OrderItemTrackingDto`.
+    * Données exposées : `id`, `reference` (`CMD-{year}-{id}`), `status`, `totalAmount`, `createdAt`, `items: [{ id, productId, productName, unitPrice, quantity, lineTotal }]`.
+    * **Confidentialité garantie** : Exclusion stricte de toute donnée personnelle ou sensible (`customerEmail`, `deliveryAddress`, `notes`, données internes).
+  * **Prix historiques garantis** : Les montants proviennent strictement des snapshots `OrderItem.unitPrice`, `OrderItem.lineTotal` et `Order.totalAmount` (indépendants des éventuelles hausses futures de `Product.price`).
+  * **Stock 100% intact** : Opération strictement read-only, aucun impact sur `stockQuantity`.
+  * Tests automatisés backend : 49 tests passants (`mvn test -Dtest=*Order*`), dont `OrderTrackingIntegrationTest` validant 0 commande (`[]`), 1 commande, commandes multiples triées DESC, prix historiques et absence de données sensibles.
+* **Architecture Frontend (`front-end-client`)** :
+  * Feature dédiée : `src/app/features/order-tracking/` (`models/`, `services/`, `order-tracking.component.*`).
+  * Route : `/order-tracking` enregistrée dans `app.routes.ts` avec le layout principal Maison M.
+  * Accès discrets et secondaires :
+    * Dans la page Panier (`CartComponent`) : lien subtil sous le récapitulatif *"Déjà commandé ? Suivre ma commande →"*.
+    * Sur l'écran de confirmation Checkout (`CheckoutComponent`) : bouton d'action secondaire *"Suivre ma commande"*.
+  * Formulaire réactif de recherche : champ téléphone avec validation (`Validators.required`, pattern), nettoyage automatique des espaces (`trim`), indicateur spinner de chargement et protection contre le double-clic.
+  * Mapping centralisé des statuts réels du backend :
+    * `PENDING` $\rightarrow$ *"En attente de confirmation"* (badge aubergine doux, icône horloge).
+    * `CONFIRMED` $\rightarrow$ *"Commande confirmée"* (badge vert émeraude, icône validation).
+    * `CANCELLED` $\rightarrow$ *"Commande annulée"* (badge rouge, icône annulation).
+  * Affichage des résultats :
+    * 0 commande : message clair *"Aucune commande trouvée pour ce numéro"* avec possibilité de modifier le numéro ou visiter la boutique.
+    * 1 commande : carte unique avec accordéon de détails auto-déployé.
+    * Commandes multiples : liste ordonnée de la plus récente à la plus ancienne (`MES COMMANDES [X]`) avec accordéon dépliable pour chaque commande.
+  * Recherche successive fluide : mise à jour instantanée et remplacement propre des résultats précédents sans rechargement de page.
+  * Responsive & Design System : testé et validé à 400px sans débordement horizontal (`scrollWidth <= clientWidth`), 100% compatible mode sombre.
+  * Compilation : `npm run build` réussi avec 0 erreur et 0 warning (budgets SCSS respectés).
+
 ---
 
 ## 10. Current Roadmap
@@ -531,9 +586,11 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Client UI Shell / Premium Layout (front-end-client)
 - Product Detail Client (front-end-client)
 - Cart Client (front-end-client)
+- Checkout Client (front-end-client) — Commande invité PENDING, autorité backend des montants, stock inchangé
+- Order Tracking Client (front-end-client) — Suivi public par téléphone, DTO confidentiel, prix historiques, stock intact
 
 ### NEXT
-- Checkout (Commande invité avec formulaire, récapitulatif et appel POST /api/public/orders)
+- Admin Order Confirmation & Stock Decrement (validation backend/admin)
 
 ### THEN
 - Contact / Mail
@@ -558,3 +615,19 @@ Both frontends have been initialized and aligned with the architectural referenc
 > **IMPORTANT :**  
 > Ne jamais marquer une feature `DONE` avant la validation effective des tests/builds.  
 > `PROJECT_STATUS.md` doit refléter l'état réel et vérifié du repository.
+
+---
+
+## 12. Database Safety & Testing Policy
+
+* **Protection absolue de la base PostgreSQL réelle (`ecommerce_db`)** :
+  * **Interdiction formelle** de créer des données fictives ou des commandes de test via des scripts E2E ou des appels API directes sur la base de données réelle locale.
+  * **Interdiction formelle** de modifier le stock réel, d'altérer les statuts de commandes réelles ou de polluer les tables métier de l'application.
+* **Opérations automatisées autorisées** :
+  * `npm run build` (validation compilation TypeScript, templates et budgets SCSS).
+  * `./mvnw test` / tests unitaires et d'intégration Spring Boot avec gestion transactionnelle et rollback automatique (`@Transactional` / `@Rollback`).
+  * Mocks (`Mockito`, tests d'isolation).
+* **Validation fonctionnelle** :
+  * Les tests fonctionnels et les vérifications visuelles sur la base locale réelle sont réservés exclusivement à l'utilisateur en mode **MANUEL**.
+  * À la fin de chaque développement, l'agent s'arrête strictement et fournit les scénarios détaillés à tester manuellement par l'utilisateur.
+

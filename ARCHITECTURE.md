@@ -112,6 +112,7 @@ L'application storefront applique la même séparation rigoureuse en 4 couches, 
   * `catalog/` : Consultation de la grille de produits et fiche détaillée d'un produit.
   * `cart/` : Affichage, modification des quantités et récapitulatif du panier.
   * `checkout/` : Formulaire de commande invité (*Guest Checkout*) avec saisie des coordonnées et validation.
+  * `order-tracking/` : Suivi public de commande par numéro de téléphone sans création de compte.
 
 ---
 
@@ -125,6 +126,7 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
   * Consultation des images d'un produit (`GET /api/public/products/{productId}/images`).
   * Consultation des fichiers images de produits (`GET /api/public/images/products/{productId}/{fileName}`).
   * Création de commande en mode invité (`POST /api/public/orders`).
+  * Suivi de commande par numéro de téléphone (`GET /api/public/orders/tracking?phone=...`) avec DTO public confidentiel, prix historiques et stock invariant.
   * Soumission du formulaire de contact (`POST /api/public/contact`).
 * **`/api/auth/**`** : Endpoints d'authentification publique.
   * Connexion de l'administrateur (`POST /api/auth/login`).

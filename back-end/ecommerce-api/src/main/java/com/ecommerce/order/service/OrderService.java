@@ -5,6 +5,7 @@ import com.ecommerce.common.exception.ResourceNotFoundException;
 import com.ecommerce.order.dto.CreateOrderRequest;
 import com.ecommerce.order.dto.OrderDto;
 import com.ecommerce.order.dto.OrderItemRequest;
+import com.ecommerce.order.dto.OrderTrackingDto;
 import com.ecommerce.order.entity.Order;
 import com.ecommerce.order.entity.OrderItem;
 import com.ecommerce.order.entity.OrderStatus;
@@ -203,6 +204,16 @@ public class OrderService {
     public List<OrderDto> findAll() {
         return orderRepository.findAllByOrderByCreatedAtDesc().stream()
                 .map(orderMapper::toDto)
+                .toList();
+    }
+
+    public List<OrderTrackingDto> trackOrdersByPhone(String phone) {
+        if (phone == null || phone.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        String cleanPhone = phone.trim().replaceAll("\\s+", "");
+        return orderRepository.findByCustomerPhoneNormalizedOrderByCreatedAtDesc(cleanPhone).stream()
+                .map(orderMapper::toTrackingDto)
                 .toList();
     }
 }

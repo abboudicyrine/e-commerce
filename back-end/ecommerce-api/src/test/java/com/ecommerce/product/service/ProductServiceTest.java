@@ -40,6 +40,9 @@ class ProductServiceTest {
     @Mock
     private ProductImageRepository productImageRepository;
 
+    @Mock
+    private com.ecommerce.stock.service.StockService stockService;
+
     @Spy
     private ProductMapper productMapper = new ProductMapper();
 
@@ -409,6 +412,17 @@ class ProductServiceTest {
             assertThrows(ResourceNotFoundException.class, () -> productService.delete(99L));
             verify(productRepository, never()).delete(any());
         }
+
+        @Test
+        @DisplayName("21b. Deleting Product with stock movements throws BusinessException")
+        void shouldThrowWhenDeletingProductWithStockMovements() {
+            when(productRepository.findById(1L)).thenReturn(Optional.of(sampleProduct));
+            when(stockService.hasMovements(1L)).thenReturn(true);
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> productService.delete(1L));
+            assertTrue(ex.getMessage().contains("mouvements de stock"));
+            verify(productRepository, never()).delete(any());
+        }
     }
 
     @Nested
@@ -506,8 +520,9 @@ class ProductServiceTest {
         }
 
         @Test
-        @DisplayName("26. Update Product with new stockQuantity")
-        void shouldUpdateStockQuantity() {
+        @DisplayName("26. Update Product ignores stockQuantity in DTO and preserves existing stock")
+        void shouldPreserveStockQuantityOnUpdate() {
+            sampleProduct.setStockQuantity(10);
             when(productRepository.findById(1L)).thenReturn(Optional.of(sampleProduct));
             when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
             when(productRepository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -516,12 +531,12 @@ class ProductServiceTest {
                     .name("Portefeuille Homme Classique")
                     .price(new BigDecimal("89.900"))
                     .categoryId(1L)
-                    .stockQuantity(50)
+                    .stockQuantity(50) // DTO attempts to change stock, should be ignored
                     .build();
 
             ProductDto updated = productService.update(1L, updateDto);
 
-            assertEquals(50, updated.getStockQuantity());
+            assertEquals(10, updated.getStockQuantity());
         }
 
         @Test
@@ -543,24 +558,6 @@ class ProductServiceTest {
             ProductDto updated = productService.update(1L, updateDto);
 
             assertEquals(12, updated.getStockQuantity());
-        }
-
-        @Test
-        @DisplayName("28. Update Product with negative stockQuantity throws BusinessException")
-        void shouldThrowWhenUpdatingProductWithNegativeStockQuantity() {
-            when(productRepository.findById(1L)).thenReturn(Optional.of(sampleProduct));
-            when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
-
-            ProductDto updateDto = ProductDto.builder()
-                    .name("Portefeuille Homme Classique")
-                    .price(new BigDecimal("89.900"))
-                    .categoryId(1L)
-                    .stockQuantity(-10)
-                    .build();
-
-            BusinessException ex = assertThrows(BusinessException.class, () -> productService.update(1L, updateDto));
-            assertTrue(ex.getMessage().contains("Stock quantity must be greater than or equal to 0"));
-            verify(productRepository, never()).save(any(Product.class));
         }
     }
 }

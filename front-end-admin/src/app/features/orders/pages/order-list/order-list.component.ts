@@ -14,7 +14,7 @@ import { ConfirmationService } from 'primeng/api';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ToastService } from '@/app/core/ui/toast.service';
 import { OrderService } from '../../services/order.service';
-import { Order, OrderStatus } from '../../models/order.model';
+import { Order, OrderStatus, formatArticleCount, getTotalArticleCount } from '../../models/order.model';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 
 @Component({
@@ -194,5 +194,13 @@ export class OrderListComponent implements OnInit {
             default:
                 return 'pi pi-clock';
         }
+    }
+
+    formatOrderArticles(order: Order): string {
+        return formatArticleCount(order.items);
+    }
+
+    getTotalArticles(order: Order): number {
+        return getTotalArticleCount(order.items);
     }
 }

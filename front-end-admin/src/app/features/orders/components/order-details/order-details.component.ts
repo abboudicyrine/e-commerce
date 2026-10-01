@@ -8,7 +8,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService } from 'primeng/api';
 
 import { ToastService } from '@/app/core/ui/toast.service';
-import { Order, OrderStatus } from '../../models/order.model';
+import { Order, OrderStatus, getTotalArticleCount } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
 
 @Component({
@@ -37,6 +37,10 @@ export class OrderDetailsComponent {
     @Output() orderUpdated = new EventEmitter<Order>();
 
     loading = signal<boolean>(false);
+
+    getTotalArticles(order?: Order | null): number {
+        return getTotalArticleCount(order?.items);
+    }
 
     getStatusSeverity(status?: OrderStatus): 'warn' | 'success' | 'danger' {
         switch (status) {

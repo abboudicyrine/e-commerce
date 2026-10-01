@@ -229,7 +229,7 @@
 
             <div class="field flex flex-col gap-1">
                 <label for="stockQuantity" class="font-medium text-sm text-surface-900 dark:text-surface-0">
-                    Quantité en stock <span class="text-red-500">*</span>
+                    Quantité en stock @if (!isEditMode()) { <span class="text-red-500">*</span> }
                 </label>
                 <p-inputnumber
                     id="stockQuantity"
@@ -241,7 +241,14 @@
                     styleClass="w-full"
                     [class.ng-invalid]="isFieldInvalid('stockQuantity')"
                     [class.ng-dirty]="isFieldInvalid('stockQuantity')" />
-                @if (isFieldInvalid('stockQuantity')) {
+                @if (isEditMode()) {
+                    <small class="text-surface-500 dark:text-surface-400 flex items-center justify-between mt-1">
+                        <span>Le stock ne peut être modifié que via Gestion Stock.</span>
+                        <a [routerLink]="['/stock']" (click)="closeDialog()" class="text-primary hover:underline font-medium cursor-pointer">
+                            Gérer le stock &rarr;
+                        </a>
+                    </small>
+                } @else if (isFieldInvalid('stockQuantity')) {
                     <small class="text-red-500">Le stock doit être supérieur ou égal à 0.</small>
                 }
             </div>

@@ -562,6 +562,39 @@ Both frontends have been initialized and aligned with the architectural referenc
   * Responsive & Design System : testé et validé à 400px sans débordement horizontal (`scrollWidth <= clientWidth`), 100% compatible mode sombre.
   * Compilation : `npm run build` réussi avec 0 erreur et 0 warning (budgets SCSS respectés).
 
+### `Gestion Stock Admin + Historique Stock Movement (Backend & Front Admin)` — DONE
+* **Architecture Backend (`ecommerce-api`)** :
+  * `Product.stockQuantity` reste la seule et unique autorité souveraine du niveau de stock actuel.
+  * Entité immuable `StockMovement` (table `stock_movements`) servant de journal d'audit append-only : `id`, `product`, `type`, `quantityChange`, `stockBefore`, `stockAfter`, `order`, `orderReference`, `reason`, `createdAt`.
+  * Types de mouvements `StockMovementType` :
+    * `INITIAL` (+qty) : Créé automatiquement lors de la création d'un nouveau produit avec stock > 0 (`stockBefore = 0`, `stockAfter = stockQuantity`, `reason = "Stock initial"`). Non rétroactif sur les produits existants.
+    * `IN` (+qty) : Réapprovisionnement admin sous verrou pessimiste (`PESSIMISTIC_WRITE`), validation `quantity > 0`, motif optionnel ("Réception fournisseur" par défaut).
+    * `OUT` (-qty) : Décrémentation automatique lors de la confirmation d'une commande par l'admin (`PUT /api/admin/orders/{id}/confirm`), sous verrou pessimiste avec traçabilité d'un mouvement `OUT` par article (`reason = "Confirmation commande CMD-XXXX"`, référence commande liée).
+    * `ADJUSTMENT` (±qty) : Ajustement d'inventaire physique par l'admin (`newStock >= 0`, motif obligatoire, calcul souverain de la variation `quantityChange = newStock - stockBefore`).
+  * Concurrence & Atomicité : Verrouillage pessimiste strict (`productRepository.findByIdForUpdate`) et `@Transactional` garantissant rollback total en cas d'erreur.
+  * Isolation du stock produit :
+    * `ProductService.update()` préserve le stock existant sans le modifier directement depuis le DTO.
+    * `ProductService.delete()` refuse la suppression de tout produit disposant d'un historique de mouvements (`BusinessException`).
+  * Endpoints REST sécurisés (`hasRole('ADMIN')`) :
+    * `GET /api/admin/stock` : Liste complète des produits avec niveaux de stock et images principales.
+    * `GET /api/admin/stock/{id}` : Détails de stock d'un produit spécifique.
+    * `GET /api/admin/stock/{id}/movements` : Historique chronologique inversé (DESC) des mouvements d'un produit.
+    * `POST /api/admin/stock/{id}/restock` : Réapprovisionnement atomique.
+    * `POST /api/admin/stock/{id}/adjust` : Ajustement physique atomique.
+  * Tests automatisés backend : 22 tests unitaires `StockServiceTest` & `AdminStockControllerTest` + 55 tests `ProductServiceTest` & `OrderServiceTest` passants avec 0 échec et 0 pollution de la base de données réelle (`ecommerce_db`).
+* **Architecture Frontend Admin (`front-end-admin`)** :
+  * **Option A appliquée** dans `ProductListComponent` : le champ `stockQuantity` du formulaire produit est désactivé en mode édition avec le message *"Le stock ne peut être modifié que via Gestion Stock."* et lien direct `[routerLink]="['/stock']"`.
+  * Module Stock dédié : `src/app/features/stock/` (`models/`, `services/`, `pages/stock-list/`, `stock.routes.ts`).
+  * Menu latéral : Entrée "Stock" (icône `pi pi-fw pi-database`) sous la section "Catalogue".
+  * KPI Cards d'en-tête interactives : Total Références, En Stock (> 3), Stock Faible (≤ 3), En Rupture (0), filtrant dynamiquement la table au clic.
+  * Table des stocks : tri par colonne, filtre par statut, recherche globale, seuil centralisé `LOW_STOCK_THRESHOLD = 3`, badges de statut PrimeNG (`Rupture` en rouge, `Stock faible` en orange, `En stock` en vert).
+  * Modal de gestion "Gérer le Stock" :
+    * En-tête avec carte récapitulative du produit et affichage grand format du stock physique.
+    * Onglets d'action : **Réapprovisionner (+)** avec calcul prévisionnel et **Ajuster le stock (±)** avec calcul en temps réel de la variation (entrée/sortie) et motif obligatoire.
+    * Tableau d'historique des mouvements en direct : Date/Heure, Type (badges de sévérité), Variation (signée en vert/rouge), Stock Avant, Stock Après, Motif et Réf. Commande.
+  * Compilation : `npm run build` dans `front-end-admin` réussi à 100% avec 0 erreur (chunk `stock-list-component`).
+  * Non-régression : `npm run build` dans `front-end-client` validé avec 0 erreur.
+
 ---
 
 ## 10. Current Roadmap
@@ -571,7 +604,7 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Category backend
 - Product backend
 - ProductImage backend
-- Stock simple
+- Stock simple & Stock Movements Audit Log
 - Order / OrderItem
 - Archi architecture front-end-admin
 - Archi architecture front-end-client
@@ -588,13 +621,13 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Cart Client (front-end-client)
 - Checkout Client (front-end-client) — Commande invité PENDING, autorité backend des montants, stock inchangé
 - Order Tracking Client (front-end-client) — Suivi public par téléphone, DTO confidentiel, prix historiques, stock intact
+- Stock Admin UI & Stock Movement History (Backend & Front Admin)
 
 ### NEXT
 - Admin Order Confirmation & Stock Decrement (validation backend/admin)
 
 ### THEN
 - Contact / Mail
-- Stock Admin UI
 - Dashboard
 - Admin management
 

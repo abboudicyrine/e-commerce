@@ -182,8 +182,8 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
 
 * **Pas de `ProductVariant` dans le MVP** :
   Chaque produit correspond à une référence unique (SKU simple). Pas de gestion de déclinaisons taille/couleur dans cette phase pour préserver la simplicité du modèle.
-* **`stockQuantity` directement dans `Product`** :
-  Pas de table séparée de mouvements de stocks ou d'entrepôts multiples dans le MVP. Le stock disponible est stocké dans un champ numérique direct non négatif (`stockQuantity >= 0`).
+* **`stockQuantity` dans `Product` avec traçabilité immuable `StockMovement`** :
+  `Product.stockQuantity` reste la seule et unique source de vérité du niveau de stock actuel en base (`stockQuantity >= 0`). Une table immuable de traçabilité (`StockMovement`, append-only) enregistre chaque variation avec son type (`INITIAL`, `IN`, `OUT`, `ADJUSTMENT`), son horodatage, les stocks avant/après, le motif et la référence de commande associée le cas échéant. Toute modification de stock s'exécute de manière transactionnelle sous verrou pessimiste (`PESSIMISTIC_WRITE`). Les modifications directes de stock via la mise à jour standard d'un produit sont strictement interdites.
 * **Pas de compte client / Guest Checkout** :
   Le client final passe commande directement sans création de compte préalable ni authentification. Les informations de livraison (`customerName`, `customerPhone`, `customerEmail`, `deliveryAddress`, `notes`) sont figées directement dans l'entité `Order`.
 * **Pas de paiement en ligne dans le MVP** :

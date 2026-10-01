@@ -13,6 +13,7 @@ import com.ecommerce.order.mapper.OrderMapper;
 import com.ecommerce.order.repository.OrderRepository;
 import com.ecommerce.product.entity.Product;
 import com.ecommerce.product.repository.ProductRepository;
+import com.ecommerce.stock.service.StockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final OrderMapper orderMapper;
+    private final StockService stockService;
 
     @Transactional
     public OrderDto createOrder(CreateOrderRequest request) {
@@ -159,12 +161,16 @@ public class OrderService {
             productsToDeduct.put(product, item.getQuantity());
         }
 
-        // Phase 2: Deduct stock from products
+        // Phase 2: Deduct stock from products and record StockMovement OUT
         for (Map.Entry<Product, Integer> entry : productsToDeduct.entrySet()) {
             Product product = entry.getKey();
             int quantity = entry.getValue();
-            product.setStockQuantity(product.getStockQuantity() - quantity);
+            int stockBefore = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+            int stockAfter = stockBefore - quantity;
+            product.setStockQuantity(stockAfter);
             productRepository.save(product);
+
+            stockService.recordOrderOutMovement(product, order, quantity, stockBefore, stockAfter);
         }
 
         order.setStatus(OrderStatus.CONFIRMED);

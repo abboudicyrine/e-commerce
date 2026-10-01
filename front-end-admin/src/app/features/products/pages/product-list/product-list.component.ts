@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -28,6 +29,7 @@ import { ProductImagesComponent } from '../../components/product-images/product-
     standalone: true,
     imports: [
         CommonModule,
+        RouterModule,
         ReactiveFormsModule,
         TableModule,
         ButtonModule,
@@ -103,6 +105,7 @@ export class ProductListComponent implements OnInit {
     openCreateDialog(): void {
         this.selectedProduct.set(null);
         this.isEditMode.set(false);
+        this.productForm.get('stockQuantity')?.enable();
         this.productForm.reset({
             name: '',
             categoryId: null,
@@ -125,6 +128,7 @@ export class ProductListComponent implements OnInit {
             description: product.description || '',
             active: product.active ?? true
         });
+        this.productForm.get('stockQuantity')?.disable();
         this.dialogVisible.set(true);
     }
 
@@ -144,7 +148,7 @@ export class ProductListComponent implements OnInit {
             return;
         }
 
-        const formValue = this.productForm.value;
+        const formValue = this.productForm.getRawValue();
         const payload: Partial<Product> = {
             name: formValue.name.trim(),
             categoryId: Number(formValue.categoryId),

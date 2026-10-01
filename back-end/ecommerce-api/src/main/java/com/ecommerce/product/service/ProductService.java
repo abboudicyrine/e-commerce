@@ -12,6 +12,7 @@ import com.ecommerce.product.repository.ProductRepository;
 import com.ecommerce.productimage.dto.ProductImagePublicDto;
 import com.ecommerce.productimage.entity.ProductImage;
 import com.ecommerce.productimage.repository.ProductImageRepository;
+import com.ecommerce.stock.service.StockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
     private final ProductImageRepository productImageRepository;
+    private final StockService stockService;
 
     @Transactional
     public ProductDto create(ProductDto dto) {
@@ -76,6 +78,9 @@ public class ProductService {
         }
 
         Product saved = productRepository.save(product);
+        if (saved.getStockQuantity() != null && saved.getStockQuantity() > 0) {
+            stockService.createInitialMovement(saved, saved.getStockQuantity());
+        }
         return productMapper.toDto(saved);
     }
 
@@ -123,12 +128,8 @@ public class ProductService {
             product.setActive(dto.getActive());
         }
 
-        if (dto.getStockQuantity() != null) {
-            if (dto.getStockQuantity() < 0) {
-                throw new BusinessException("Stock quantity must be greater than or equal to 0");
-            }
-            product.setStockQuantity(dto.getStockQuantity());
-        }
+        // Stock quantity cannot be directly modified via product update.
+        // It is managed exclusively through StockService movements.
 
         Product updated = productRepository.save(product);
         return productMapper.toDto(updated);
@@ -228,6 +229,9 @@ public class ProductService {
     public void delete(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "id", id));
+        if (stockService.hasMovements(id)) {
+            throw new BusinessException("Impossible de supprimer ce produit car il possède un historique de mouvements de stock");
+        }
         productRepository.delete(product);
     }
 

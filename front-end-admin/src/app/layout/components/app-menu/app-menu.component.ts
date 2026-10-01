@@ -26,7 +26,8 @@ export class AppMenuComponent implements OnInit {
                 label: 'Catalogue',
                 items: [
                     { label: 'Catégories', icon: 'pi pi-fw pi-tags', routerLink: ['/categories'] },
-                    { label: 'Produits', icon: 'pi pi-fw pi-box', routerLink: ['/products'] }
+                    { label: 'Produits', icon: 'pi pi-fw pi-box', routerLink: ['/products'] },
+                    { label: 'Stock', icon: 'pi pi-fw pi-database', routerLink: ['/stock'] }
                 ]
             },
             {

@@ -1,76 +1,248 @@
-/* Auth Pages Background System */
-.auth-container {
-    position: relative;
+// ============================================================================
+// AUTH & LOGIN STYLES — MAISON M LUXURY ADMIN CONSOLE
+// front-end-admin
+// ============================================================================
+
+.login-page {
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    width: 100%;
-    padding: 1rem;
-    overflow: hidden;
-    background-color: var(--app-background);
+    background-color: var(--admin-bg);
+    padding: 1.5rem;
 }
 
-.auth-background-layer {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
+.login-container {
+    display: flex;
+    width: 100%;
+    max-width: 820px;
+    min-height: 480px;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-lg);
+    overflow: hidden;
+    box-shadow: 0 20px 40px -15px rgba(33, 24, 32, 0.08);
+}
 
-    &::before {
-        content: "";
-        position: absolute;
-        inset: -5%;
-        /* Image path from public/assets/images/ */
-        background-image: url('/assets/images/background_onas_blue_green_auth.png');
-        background-size: cover;
-        background-position: center;
-        filter: blur(1px) brightness(0.95);
-        animation: auth-bg-subtle-motion 60s ease-in-out infinite alternate;
-        
-        @media (prefers-reduced-motion: reduce) {
-            animation: none;
+/* Left Brand Panel (Desktop) */
+.brand-panel {
+    width: 42%;
+    background-color: var(--admin-sidebar);
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #ffffff;
+    border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+
+    .brand-panel-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .brand-emblem {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 50%;
+        border: 1px solid rgba(198, 161, 91, 0.5);
+        color: var(--admin-accent);
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.25rem;
+        background: rgba(198, 161, 91, 0.05);
+    }
+
+    .brand-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .brand-tagline {
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        color: var(--admin-accent);
+        margin-top: 0.35rem;
+        font-weight: 500;
+    }
+
+    .brand-divider {
+        width: 2rem;
+        height: 1px;
+        background-color: rgba(255, 255, 255, 0.15);
+        margin: 1.5rem 0;
+    }
+
+    .brand-description {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.5;
+        max-width: 14rem;
+        margin: 0;
+    }
+}
+
+/* Right Form Panel */
+.form-panel {
+    flex: 1;
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .form-panel-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .mobile-brand {
+        display: none;
+        margin-bottom: 1.25rem;
+        text-align: center;
+
+        .mobile-emblem {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 50%;
+            border: 1px solid rgba(198, 161, 91, 0.5);
+            color: var(--admin-accent);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            background: var(--admin-sidebar);
+        }
+
+        .mobile-brand-name {
+            display: block;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: var(--admin-text);
         }
     }
 
-    &::after {
-        content: "";
+    .form-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        margin: 0 0 0.25rem 0;
+        letter-spacing: -0.01em;
+    }
+
+    .form-subtitle {
+        font-size: 0.825rem;
+        color: var(--admin-text-muted);
+        margin: 0;
+    }
+}
+
+.login-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--admin-danger-soft);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger);
+    padding: 0.75rem 1rem;
+    border-radius: var(--app-radius-sm);
+    margin-bottom: 1.25rem;
+    font-size: 0.825rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .password-input {
+        padding-inline-end: 2.5rem;
+    }
+
+    .toggle-password-btn {
         position: absolute;
-        inset: 0;
-        /* Professional Gradient Overlay: Blue to Green (ONAS Brand) */
-        background: linear-gradient(
-            135deg, 
-            rgba(30, 64, 175, 0.25) 0%,   /* Blue-800 */
-            rgba(255, 255, 255, 0.1) 50%, 
-            rgba(5, 150, 105, 0.2) 100%   /* Emerald-600 */
-        );
-        backdrop-filter: blur(4px);
-    }
+        inset-inline-end: 0.75rem;
+        background: transparent;
+        border: none;
+        color: var(--admin-text-muted);
+        cursor: pointer;
+        padding: 0.25rem;
+        display: flex;
+        font-size: 0.9rem;
 
-    .app-dark &::after {
-        background: linear-gradient(
-            135deg, 
-            rgba(15, 23, 42, 0.7) 0%,   /* Slate-900 */
-            rgba(9, 9, 11, 0.5) 50%, 
-            rgba(2, 44, 34, 0.6) 100%    /* Emerald-950 */
-        );
-        backdrop-filter: blur(4px);
+        &:hover {
+            color: var(--admin-text);
+        }
     }
 }
 
-@keyframes auth-bg-subtle-motion {
-    0% { transform: scale(1) translate(0, 0); }
-    100% { transform: scale(1.1) translate(-1%, -1%); }
-}
+.login-submit-btn {
+    background-color: var(--admin-brand) !important;
+    border-color: var(--admin-brand) !important;
+    color: #ffffff !important;
+    font-weight: 500 !important;
+    padding: 0.65rem 1.25rem !important;
+    margin-top: 0.5rem;
+    border-radius: var(--app-radius-sm) !important;
 
-/* RTL Support for background motion if needed */
-[dir="rtl"] {
-    .auth-background-layer::before {
-        animation-name: auth-bg-subtle-motion-rtl;
+    &:hover {
+        background-color: var(--admin-brand-hover) !important;
+        border-color: var(--admin-brand-hover) !important;
     }
 }
 
-@keyframes auth-bg-subtle-motion-rtl {
-    0% { transform: scale(1) translate(0, 0); }
-    100% { transform: scale(1.1) translate(1%, -1%); }
+.form-footer {
+    margin-top: 1.75rem;
+    text-align: center;
+    border-top: 1px solid var(--admin-border);
+    padding-top: 1rem;
+
+    .footer-security-note {
+        font-size: 0.72rem;
+        color: var(--admin-text-muted);
+        letter-spacing: 0.02em;
+    }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .brand-panel {
+        display: none;
+    }
+
+    .login-container {
+        max-width: 420px;
+        min-height: auto;
+    }
+
+    .form-panel {
+        padding: 2rem 1.5rem;
+
+        .mobile-brand {
+            display: block;
+        }
+
+        .form-title,
+        .form-subtitle {
+            text-align: center;
+        }
+    }
 }

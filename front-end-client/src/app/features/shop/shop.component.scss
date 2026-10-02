@@ -35,21 +35,19 @@
 }
 
 .shop-title {
-    font-size: 2.2rem;
-    font-weight: 300;
-    letter-spacing: 0.22em;
+    font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(2.1rem, 4vw, 3rem);
+    font-weight: 400;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--storefront-text, var(--app-text));
     line-height: 1.15;
     margin: 0 0 1rem 0;
-
-    @media (min-width: 768px) {
-        font-size: 3rem;
-    }
 }
 
 .shop-subtitle {
     font-size: 0.95rem;
+    font-weight: 300;
     line-height: 1.65;
     color: var(--storefront-text-secondary, var(--app-text-secondary));
     margin: 0 auto;
@@ -120,7 +118,7 @@
     background: none;
     border: none;
     padding: 0.4rem 0;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 400;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -165,42 +163,43 @@
     width: 100%;
 
     @media (min-width: 860px) {
-        width: 280px;
+        width: 260px;
     }
 
     .search-icon {
         position: absolute;
-        left: 0.75rem;
-        font-size: 0.85rem;
+        right: 0.5rem;
+        font-size: 0.8rem;
         color: var(--storefront-text-muted, #8E858C);
         pointer-events: none;
     }
 
     .luxury-search-input {
         width: 100%;
-        padding: 0.65rem 2rem 0.65rem 2.25rem;
-        font-size: 0.85rem;
+        padding: 0.5rem 2rem 0.5rem 0.25rem;
+        font-size: 0.825rem;
         color: var(--storefront-text, var(--app-text));
         background: transparent;
-        border: 1px solid var(--storefront-border, rgba(0, 0, 0, 0.1));
-        border-radius: 2px;
+        border: none;
+        border-bottom: 1px solid var(--storefront-border-strong, rgba(0, 0, 0, 0.15));
+        border-radius: 0;
         outline: none;
         transition: border-color 0.2s ease;
 
         &::placeholder {
             color: var(--storefront-text-muted, #8E858C);
             font-size: 0.8rem;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
         }
 
         &:focus {
-            border-color: var(--storefront-accent, #C6A15B);
+            border-bottom-color: var(--storefront-accent, #C6A15B);
         }
     }
 
     .clear-search-btn {
         position: absolute;
-        right: 0.75rem;
+        right: 0.5rem;
         background: none;
         border: none;
         padding: 0.25rem;
@@ -252,7 +251,12 @@
 .shop-products-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 2rem 1.5rem;
+    gap: 2rem 1.25rem;
+
+    @media (max-width: 360px) {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
 
     @media (min-width: 768px) {
         grid-template-columns: repeat(3, 1fr);

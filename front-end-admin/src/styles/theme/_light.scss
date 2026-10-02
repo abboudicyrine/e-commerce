@@ -1,33 +1,68 @@
 // ============================================================================
-// LIGHT THEME CONFIGURATION
+// LIGHT THEME CONFIGURATION — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 @use 'tokens' as *;
 
 :root {
-    // Brand Tokens
-    --app-primary: #{$primary};
-    --app-primary-hover: #{$primary-hover};
-    --app-primary-soft: #{$primary-soft};
+    // Admin Design System Tokens
+    --admin-bg: #{$admin-bg};
+    --admin-surface: #{$admin-surface};
+    --admin-surface-muted: #{$admin-surface-muted};
 
-    --app-accent: #{$accent};
-    --app-accent-soft: #{$accent-soft};
+    --admin-sidebar: #{$admin-sidebar};
+    --admin-sidebar-secondary: #{$admin-sidebar-secondary};
+    --admin-sidebar-hover: #{$admin-sidebar-hover};
+    --admin-sidebar-active: #{$admin-sidebar-active};
 
-    // Neutrals
-    --app-background: #{$background};
-    --app-surface: #{$surface};
-    --app-surface-elevated: #{$surface-elevated};
+    --admin-text: #{$admin-text};
+    --admin-text-muted: #{$admin-text-muted};
+    --admin-border: #{$admin-border};
 
-    --app-text: #{$text-primary};
-    --app-text-secondary: #{$text-secondary};
+    --admin-brand: #{$admin-brand};
+    --admin-brand-hover: #{$admin-brand-hover};
+    --admin-brand-soft: #{$admin-brand-soft};
 
-    --app-border: #{$border};
+    --admin-accent: #{$admin-accent};
+    --admin-accent-soft: #{$admin-accent-soft};
 
-    // Semantic Colors
-    --app-success: #{$success};
-    --app-warning: #{$warning};
-    --app-danger: #{$danger};
-    --app-info: #{$info};
+    --admin-success: #{$admin-success};
+    --admin-success-soft: #{$admin-success-soft};
+    --admin-success-border: #{$admin-success-border};
+
+    --admin-warning: #{$admin-warning};
+    --admin-warning-soft: #{$admin-warning-soft};
+    --admin-warning-border: #{$admin-warning-border};
+
+    --admin-danger: #{$admin-danger};
+    --admin-danger-soft: #{$admin-danger-soft};
+    --admin-danger-border: #{$admin-danger-border};
+
+    --admin-info: #{$admin-info};
+    --admin-info-soft: #{$admin-info-soft};
+    --admin-info-border: #{$admin-info-border};
+
+    // Backward-compatible App Tokens
+    --app-primary: var(--admin-brand);
+    --app-primary-hover: var(--admin-brand-hover);
+    --app-primary-soft: var(--admin-brand-soft);
+
+    --app-accent: var(--admin-accent);
+    --app-accent-soft: var(--admin-accent-soft);
+
+    --app-background: var(--admin-bg);
+    --app-surface: var(--admin-surface);
+    --app-surface-elevated: var(--admin-surface);
+
+    --app-text: var(--admin-text);
+    --app-text-secondary: var(--admin-text-muted);
+
+    --app-border: var(--admin-border);
+
+    --app-success: var(--admin-success);
+    --app-warning: var(--admin-warning);
+    --app-danger: var(--admin-danger);
+    --app-info: var(--admin-info);
 
     // Structural Tokens
     --app-radius-xs: #{$radius-xs};
@@ -44,26 +79,28 @@
     --app-spacing-xl: #{$spacing-xl};
     --app-spacing-2xl: #{$spacing-2xl};
 
+    --app-shadow-sm: #{$shadow-sm};
     --app-shadow-card: #{$shadow-card};
+    --app-shadow-md: #{$shadow-md};
     --app-shadow-lg: #{$shadow-lg};
 
     --app-transition: #{$transition-base};
     --app-transition-smooth: #{$transition-smooth};
 
-    // PrimeNG Global Mappings
-    --p-primary-color: var(--app-primary);
-    --p-primary-hover-color: var(--app-primary-hover);
-    --p-primary-active-color: var(--app-primary-hover);
+    // PrimeNG Global Component Overrides
+    --p-primary-color: var(--admin-brand);
+    --p-primary-hover-color: var(--admin-brand-hover);
+    --p-primary-active-color: var(--admin-brand-hover);
     --p-primary-contrast-color: #ffffff;
-    --p-highlight-background: var(--app-primary-soft);
-    --p-highlight-color: var(--app-primary);
-    --p-highlight-focus-background: var(--app-primary-soft);
-    --p-highlight-focus-color: var(--app-primary);
+    --p-highlight-background: var(--admin-brand-soft);
+    --p-highlight-color: var(--admin-brand);
+    --p-highlight-focus-background: var(--admin-brand-soft);
+    --p-highlight-focus-color: var(--admin-brand);
 
-    --p-content-background: var(--app-surface);
-    --p-content-border-color: var(--app-border);
-    --p-content-color: var(--app-text);
-    --p-text-color: var(--app-text);
-    --p-text-muted-color: var(--app-text-secondary);
-    --p-surface-ground: var(--app-background);
+    --p-content-background: var(--admin-surface);
+    --p-content-border-color: var(--admin-border);
+    --p-content-color: var(--admin-text);
+    --p-text-color: var(--admin-text);
+    --p-text-muted-color: var(--admin-text-muted);
+    --p-surface-ground: var(--admin-bg);
 }

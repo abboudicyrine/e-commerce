@@ -1,0 +1,133 @@
+<app-page-header
+    title="Notifications"
+    subtitle="Retrouvez l'ensemble des notifications Maison M."
+    [items]="[{ label: 'Communication' }, { label: 'Notifications' }]">
+</app-page-header>
+
+<div class="card p-0 overflow-hidden">
+    <!-- Toolbar & Filtres -->
+    <div class="flex items-center justify-between flex-wrap gap-4 p-4 border-b border-[var(--admin-border)] bg-[var(--admin-surface)]">
+        <div class="inline-flex items-center gap-2 bg-[var(--admin-bg)] p-1 rounded-[var(--app-radius-sm)] border border-[var(--admin-border)]">
+            <button
+                type="button"
+                class="filter-tab"
+                [class.active]="selectedFilter() === 'ALL'"
+                (click)="setFilter('ALL')">
+                <span>Toutes</span>
+                <span class="count-pill">{{ totalCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-tab"
+                [class.active]="selectedFilter() === 'UNREAD'"
+                (click)="setFilter('UNREAD')">
+                <span>Non lues</span>
+                @if (unreadCount() > 0) {
+                    <span class="count-pill unread">{{ unreadCount() }}</span>
+                }
+            </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+            @if (unreadCount() > 0) {
+                <button
+                    pButton
+                    type="button"
+                    icon="pi pi-check"
+                    label="Tout marquer comme lu"
+                    class="p-button-outlined p-button-secondary whitespace-nowrap mark-all-btn"
+                    (click)="markAllAsRead()">
+                </button>
+            }
+
+            <button
+                pButton
+                type="button"
+                icon="pi pi-refresh"
+                label="Actualiser"
+                class="p-button-outlined p-button-secondary whitespace-nowrap"
+                [loading]="loading()"
+                (click)="loadNotifications()">
+            </button>
+        </div>
+    </div>
+
+    <!-- Liste des notifications -->
+    <div class="bg-[var(--admin-surface)]">
+        @if (displayedNotifications().length === 0) {
+            <div class="flex flex-col items-center justify-center py-16 px-6 text-center text-[var(--admin-text-muted)]">
+                <i class="pi pi-bell-slash text-3xl mb-3 opacity-40"></i>
+                <span class="text-base font-semibold text-[var(--admin-text)] mb-1">
+                    {{ selectedFilter() === 'UNREAD' ? 'Toutes les notifications sont lues' : 'Aucune notification' }}
+                </span>
+                <span class="text-xs max-w-sm leading-relaxed">
+                    {{ selectedFilter() === 'UNREAD' ? 'Vous êtes à jour dans vos notifications.' : "L'historique des notifications Maison M apparaîtra ici." }}
+                </span>
+            </div>
+        } @else {
+            @for (notif of displayedNotifications(); track notif.id) {
+                <div
+                    class="notification-row"
+                    [class.unread]="!notif.read"
+                    (click)="onNotificationClick(notif)">
+                    <!-- Dot status indicator -->
+                    <div class="w-3 flex items-center justify-center">
+                        @if (!notif.read) {
+                            <span class="unread-dot" title="Non lue"></span>
+                        }
+                    </div>
+
+                    <!-- Icon -->
+                    <div class="w-10 h-10 rounded-[var(--app-radius-md)] bg-[var(--admin-brand-soft)] text-[var(--admin-brand)] flex items-center justify-center shrink-0">
+                        <i class="pi pi-shopping-cart text-base"></i>
+                    </div>
+
+                    <!-- Main details -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-3 flex-wrap mb-1">
+                            <span class="text-sm font-semibold text-[var(--admin-text)]" [class.font-bold]="!notif.read">{{ notif.title }}</span>
+                            @if (notif.orderReference) {
+                                <span class="notif-ref">{{ notif.orderReference }}</span>
+                            }
+                            <span class="notif-status-badge" [class.read]="notif.read">
+                                {{ notif.read ? 'Lue' : 'Nouvelle' }}
+                            </span>
+                        </div>
+                        <p class="m-0 mb-1.5 text-xs text-[var(--admin-text-muted)] leading-relaxed" [class.text-[var(--admin-text)]]="!notif.read" [class.font-medium]="!notif.read">
+                            {{ notif.message }}
+                        </p>
+                        <div class="flex items-center gap-1.5 text-xs text-[var(--admin-text-muted)]">
+                            <i class="pi pi-clock text-[11px]"></i>
+                            <span>{{ notif.createdAt | date:'dd/MM/yyyy · HH:mm' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center gap-2 shrink-0" (click)="$event.stopPropagation()">
+                        @if (!notif.read) {
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-check"
+                                class="p-button-text p-button-rounded"
+                                pTooltip="Marquer comme lue"
+                                tooltipPosition="top"
+                                (click)="markAsRead(notif, $event)">
+                            </button>
+                        }
+                        @if (notif.orderId) {
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-arrow-right"
+                                label="Voir la commande"
+                                class="p-button-text p-button-sm text-[var(--admin-brand)] font-medium hover:bg-[var(--admin-brand-soft)]"
+                                (click)="onNotificationClick(notif)">
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,95 +1,111 @@
-<div class="login-wrapper">
-    <div class="login-card">
-        <div class="login-header">
-            <div class="login-logo-icon">
-                <i class="pi pi-lock"></i>
+<div class="login-page">
+    <div class="login-container">
+        <!-- Desktop Brand Panel (Left) -->
+        <div class="brand-panel">
+            <div class="brand-panel-content">
+                <div class="brand-emblem">M</div>
+                <h1 class="brand-name">MAISON M</h1>
+                <span class="brand-tagline">HAUTE MAROQUINERIE</span>
+                <div class="brand-divider"></div>
+                <p class="brand-description">Console de gestion et d'administration centrale</p>
             </div>
-            <h1 class="login-title">Administration E-Commerce</h1>
-            <p class="login-subtitle">Connectez-vous pour accéder au panneau de gestion</p>
         </div>
 
-        @if (errorMessage()) {
-            <div class="login-alert">
-                <i class="pi pi-exclamation-circle"></i>
-                <span>{{ errorMessage() }}</span>
-            </div>
-        }
-
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
-            <!-- Email -->
-            <div class="form-group">
-                <label for="email" class="form-label">
-                    Adresse email <span class="required-indicator">*</span>
-                </label>
-                <p-iconfield styleClass="w-full">
-                    <p-inputicon styleClass="pi pi-envelope" />
-                    <input
-                        pInputText
-                        id="email"
-                        type="email"
-                        formControlName="email"
-                        placeholder="admin@ecommerce.local"
-                        autocomplete="email"
-                        class="w-full"
-                        [class.ng-invalid]="isFieldInvalid('email')"
-                        [class.ng-dirty]="isFieldInvalid('email')" />
-                </p-iconfield>
-                @if (isFieldInvalid('email')) {
-                    <small class="field-error">
-                        @if (loginForm.get('email')?.hasError('required')) {
-                            L'adresse email est obligatoire.
-                        } @else if (loginForm.get('email')?.hasError('email')) {
-                            Format d'adresse email invalide.
-                        }
-                    </small>
-                }
+        <!-- Form Panel (Right on Desktop, Centered on Mobile) -->
+        <div class="form-panel">
+            <div class="form-panel-header">
+                <div class="mobile-brand">
+                    <div class="mobile-emblem">M</div>
+                    <span class="mobile-brand-name">MAISON M</span>
+                </div>
+                <h2 class="form-title">Espace Administration</h2>
+                <p class="form-subtitle">Connectez-vous pour accéder au tableau de bord</p>
             </div>
 
-            <!-- Mot de passe -->
-            <div class="form-group">
-                <label for="password" class="form-label">
-                    Mot de passe <span class="required-indicator">*</span>
-                </label>
-                <div class="password-wrapper">
+            @if (errorMessage()) {
+                <div class="login-alert">
+                    <i class="pi pi-exclamation-circle"></i>
+                    <span>{{ errorMessage() }}</span>
+                </div>
+            }
+
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        Adresse e-mail <span class="required-indicator">*</span>
+                    </label>
                     <p-iconfield styleClass="w-full">
-                        <p-inputicon styleClass="pi pi-lock" />
+                        <p-inputicon styleClass="pi pi-envelope" />
                         <input
                             pInputText
-                            id="password"
-                            [type]="showPassword() ? 'text' : 'password'"
-                            formControlName="password"
-                            placeholder="••••••••"
-                            autocomplete="current-password"
-                            class="w-full password-input"
-                            [class.ng-invalid]="isFieldInvalid('password')"
-                            [class.ng-dirty]="isFieldInvalid('password')" />
+                            id="email"
+                            type="email"
+                            formControlName="email"
+                            placeholder="admin@maisonm.tn"
+                            autocomplete="email"
+                            class="w-full"
+                            [class.ng-invalid]="isFieldInvalid('email')"
+                            [class.ng-dirty]="isFieldInvalid('email')" />
                     </p-iconfield>
-                    <button
-                        type="button"
-                        class="toggle-password-btn"
-                        (click)="togglePasswordVisibility()"
-                        [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
-                        <i [ngClass]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
-                    </button>
+                    @if (isFieldInvalid('email')) {
+                        <small class="field-error">
+                            @if (loginForm.get('email')?.hasError('required')) {
+                                L'adresse e-mail est obligatoire.
+                            } @else if (loginForm.get('email')?.hasError('email')) {
+                                Format d'adresse e-mail invalide.
+                            }
+                        </small>
+                    }
                 </div>
-                @if (isFieldInvalid('password')) {
-                    <small class="field-error">Le mot de passe est obligatoire.</small>
-                }
-            </div>
 
-            <!-- Bouton de connexion -->
-            <div class="form-actions">
-                <p-button
-                    type="submit"
-                    label="Se connecter"
-                    icon="pi pi-sign-in"
-                    [loading]="loading()"
-                    styleClass="w-full login-submit-btn" />
-            </div>
-        </form>
+                <!-- Mot de passe -->
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        Mot de passe <span class="required-indicator">*</span>
+                    </label>
+                    <div class="password-wrapper">
+                        <p-iconfield styleClass="w-full">
+                            <p-inputicon styleClass="pi pi-lock" />
+                            <input
+                                pInputText
+                                id="password"
+                                [type]="showPassword() ? 'text' : 'password'"
+                                formControlName="password"
+                                placeholder="••••••••"
+                                autocomplete="current-password"
+                                class="w-full password-input"
+                                [class.ng-invalid]="isFieldInvalid('password')"
+                                [class.ng-dirty]="isFieldInvalid('password')" />
+                        </p-iconfield>
+                        <button
+                            type="button"
+                            class="toggle-password-btn"
+                            (click)="togglePasswordVisibility()"
+                            [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+                            <i [ngClass]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                        </button>
+                    </div>
+                    @if (isFieldInvalid('password')) {
+                        <small class="field-error">Le mot de passe est obligatoire.</small>
+                    }
+                </div>
 
-        <div class="login-footer">
-            <span class="login-footer-text">Plateforme E-Commerce • Accès Sécurisé</span>
+                <!-- Bouton de connexion -->
+                <div class="form-actions">
+                    <p-button
+                        type="submit"
+                        label="Se connecter"
+                        icon="pi pi-arrow-right"
+                        iconPos="right"
+                        [loading]="loading()"
+                        styleClass="w-full login-submit-btn" />
+                </div>
+            </form>
+
+            <div class="form-footer">
+                <span class="footer-security-note">Accès strictement réservé aux administrateurs autorisés</span>
+            </div>
         </div>
     </div>
 </div>

@@ -1,5 +1,5 @@
 // ============================================================================
-// FORM CONVENTIONS
+// FORM CONVENTIONS — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 @use '../theme/tokens' as *;
@@ -12,18 +12,22 @@
 }
 
 .form-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--app-text);
+    font-size: 0.825rem;
+    font-weight: 500;
+    color: var(--admin-text);
 }
 
 .form-hint {
     font-size: 0.75rem;
-    color: var(--app-text-secondary);
+    color: var(--admin-text-muted);
 }
 
 .form-error {
     font-size: 0.75rem;
-    color: var(--app-danger);
+    color: var(--admin-danger);
     margin-top: 0.25rem;
+}
+
+.required-indicator {
+    color: var(--admin-danger);
 }

@@ -1,6 +1,6 @@
 <app-page-header
     title="Gestion du Stock"
-    subtitle="Suivi des niveaux de stock et traçabilité des mouvements d'inventaire"
+    subtitle="Suivi des niveaux d'inventaire et traçabilité des mouvements de maroquinerie"
     [items]="[{ label: 'Catalogue' }, { label: 'Stock' }]">
 </app-page-header>
 
@@ -8,80 +8,70 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <!-- Total Produits -->
     <div
-        class="card p-4 flex items-center justify-between cursor-pointer transition-all hover:shadow-md border-l-4 border-l-primary"
+        class="stock-kpi-card"
+        [class.active-kpi]="selectedStatus() === 'ALL'"
         (click)="selectedStatus.set('ALL')">
-        <div>
-            <span class="text-surface-500 dark:text-surface-400 text-sm font-medium">Total Références</span>
-            <div class="text-2xl font-bold text-surface-900 dark:text-surface-0 mt-1">
-                {{ totalProductsCount() }}
-            </div>
-            <span class="text-xs text-surface-400">Catalogue complet</span>
+        <div class="kpi-info">
+            <span class="kpi-label">Total Références</span>
+            <div class="kpi-value">{{ totalProductsCount() }}</div>
+            <span class="kpi-sub">Catalogue complet</span>
         </div>
-        <div class="w-12 h-12 rounded-full bg-primary-50 dark:bg-primary-950/40 flex items-center justify-center text-primary text-xl">
+        <div class="kpi-icon-box">
             <i class="pi pi-box"></i>
         </div>
     </div>
 
     <!-- En Stock -->
     <div
-        class="card p-4 flex items-center justify-between cursor-pointer transition-all hover:shadow-md border-l-4 border-l-emerald-500"
+        class="stock-kpi-card"
+        [class.active-kpi]="selectedStatus() === 'IN_STOCK'"
         (click)="selectedStatus.set('IN_STOCK')">
-        <div>
-            <span class="text-surface-500 dark:text-surface-400 text-sm font-medium">En Stock (&gt; 3)</span>
-            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                {{ inStockCount() }}
-            </div>
-            <span class="text-xs text-surface-400">Niveaux normaux</span>
+        <div class="kpi-info">
+            <span class="kpi-label">En Stock (> 3)</span>
+            <div class="kpi-value text-emerald-700 dark:text-emerald-400">{{ inStockCount() }}</div>
+            <span class="kpi-sub">Niveaux normaux</span>
         </div>
-        <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl">
+        <div class="kpi-icon-box kpi-success">
             <i class="pi pi-check-circle"></i>
         </div>
     </div>
 
     <!-- Stock Faible -->
     <div
-        class="card p-4 flex items-center justify-between cursor-pointer transition-all hover:shadow-md border-l-4 border-l-amber-500"
+        class="stock-kpi-card"
+        [class.active-kpi]="selectedStatus() === 'LOW_STOCK'"
         (click)="selectedStatus.set('LOW_STOCK')">
-        <div>
-            <span class="text-surface-500 dark:text-surface-400 text-sm font-medium">Stock Faible (&le; 3)</span>
-            <div class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">
-                {{ lowStockCount() }}
-            </div>
-            <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">À réapprovisionner</span>
+        <div class="kpi-info">
+            <span class="kpi-label">Stock Faible (≤ 3)</span>
+            <div class="kpi-value text-amber-700 dark:text-amber-400">{{ lowStockCount() }}</div>
+            <span class="kpi-sub text-amber-700 dark:text-amber-400">À réapprovisionner</span>
         </div>
-        <div class="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center text-amber-600 dark:text-amber-400 text-xl">
+        <div class="kpi-icon-box kpi-warning">
             <i class="pi pi-exclamation-triangle"></i>
         </div>
     </div>
 
     <!-- Rupture -->
     <div
-        class="card p-4 flex items-center justify-between cursor-pointer transition-all hover:shadow-md border-l-4 border-l-rose-500"
+        class="stock-kpi-card"
+        [class.active-kpi]="selectedStatus() === 'OUT_OF_STOCK'"
         (click)="selectedStatus.set('OUT_OF_STOCK')">
-        <div>
-            <span class="text-surface-500 dark:text-surface-400 text-sm font-medium">En Rupture (0)</span>
-            <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">
-                {{ outOfStockCount() }}
-            </div>
-            <span class="text-xs text-rose-600 dark:text-rose-400 font-medium">Urgent</span>
+        <div class="kpi-info">
+            <span class="kpi-label">En Rupture (0)</span>
+            <div class="kpi-value text-rose-700 dark:text-rose-400">{{ outOfStockCount() }}</div>
+            <span class="kpi-sub text-rose-700 dark:text-rose-400">Rupture immédiate</span>
         </div>
-        <div class="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400 text-xl">
+        <div class="kpi-icon-box kpi-danger">
             <i class="pi pi-times-circle"></i>
         </div>
     </div>
 </div>
 
 <!-- Main Table Card -->
-<div class="card">
+<div class="card p-0 overflow-hidden">
     <!-- Toolbar -->
-    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
-        <div>
-            <h2 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">Niveaux de Stock des Produits</h2>
-            <p class="text-surface-500 dark:text-surface-400 text-sm mt-1 mb-0">Consultez et ajustez le stock physique de vos articles</p>
-        </div>
-
+    <div class="table-toolbar">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-            <!-- Filtre statut -->
             <p-select
                 [options]="statusOptions"
                 [ngModel]="selectedStatus()"
@@ -89,11 +79,10 @@
                 optionLabel="label"
                 optionValue="value"
                 placeholder="Filtrer par statut"
-                class="w-full sm:w-56"
+                class="w-full sm:w-52"
                 styleClass="w-full">
             </p-select>
 
-            <!-- Recherche globale -->
             <p-iconfield class="w-full sm:w-auto">
                 <p-inputicon class="pi pi-search" />
                 <input
@@ -101,19 +90,17 @@
                     type="text"
                     (input)="dt.filterGlobal($any($event.target).value, 'contains')"
                     placeholder="Rechercher un produit..."
-                    class="w-full sm:w-60" />
+                    class="w-full sm:w-64" />
             </p-iconfield>
-
-            <!-- Rafraîchir -->
-            <button
-                pButton
-                icon="pi pi-refresh"
-                class="p-button-outlined p-button-secondary whitespace-nowrap"
-                pTooltip="Actualiser les stocks"
-                tooltipPosition="top"
-                (click)="loadProducts()">
-            </button>
         </div>
+
+        <button
+            pButton
+            icon="pi pi-refresh"
+            label="Actualiser"
+            class="p-button-outlined p-button-secondary whitespace-nowrap"
+            (click)="loadProducts()">
+        </button>
     </div>
 
     <!-- Table -->
@@ -132,7 +119,7 @@
 
         <ng-template pTemplate="header">
             <tr>
-                <th style="width: 70px">Image</th>
+                <th style="width: 60px">Image</th>
                 <th pSortableColumn="name">
                     Produit <p-sortIcon field="name" />
                 </th>
@@ -142,16 +129,16 @@
                 <th pSortableColumn="price" style="width: 14%">
                     Prix unitaire <p-sortIcon field="price" />
                 </th>
-                <th pSortableColumn="stockQuantity" style="width: 15%" class="text-center">
+                <th pSortableColumn="stockQuantity" style="width: 14%" class="text-center">
                     Stock actuel <p-sortIcon field="stockQuantity" />
                 </th>
-                <th style="width: 15%" class="text-center">Statut</th>
-                <th style="width: 110px" class="text-center">Actions</th>
+                <th style="width: 14%" class="text-center">Statut</th>
+                <th style="width: 100px" class="text-center">Actions</th>
             </tr>
         </ng-template>
 
         <ng-template pTemplate="body" let-product>
-            <tr [class.bg-rose-50]="product.stockQuantity === 0" [class.dark:bg-rose-950/20]="product.stockQuantity === 0">
+            <tr>
                 <td>
                     <div class="product-thumb-container">
                         @if (hasValidImage(product)) {
@@ -173,7 +160,7 @@
                     <span class="text-xs text-surface-500 font-mono">{{ product.slug }}</span>
                 </td>
                 <td>
-                    <span class="text-surface-700 dark:text-surface-300">
+                    <span class="text-surface-600 dark:text-surface-400 text-sm">
                         {{ product.categoryName || 'Non catégorisé' }}
                     </span>
                 </td>
@@ -184,13 +171,10 @@
                 </td>
                 <td class="text-center">
                     <span
-                        class="text-lg font-bold"
+                        class="text-base font-semibold"
                         [class.text-rose-600]="product.stockQuantity === 0"
-                        [class.dark:text-rose-400]="product.stockQuantity === 0"
                         [class.text-amber-600]="product.stockQuantity > 0 && product.stockQuantity <= LOW_STOCK_THRESHOLD"
-                        [class.dark:text-amber-400]="product.stockQuantity > 0 && product.stockQuantity <= LOW_STOCK_THRESHOLD"
-                        [class.text-surface-900]="product.stockQuantity > LOW_STOCK_THRESHOLD"
-                        [class.dark:text-surface-0]="product.stockQuantity > LOW_STOCK_THRESHOLD">
+                        [class.text-surface-900]="product.stockQuantity > LOW_STOCK_THRESHOLD">
                         {{ product.stockQuantity }}
                     </span>
                 </td>
@@ -204,7 +188,7 @@
                         pButton
                         label="Gérer"
                         icon="pi pi-sliders-h"
-                        class="p-button-outlined p-button-sm whitespace-nowrap"
+                        class="p-button-outlined p-button-secondary p-button-sm whitespace-nowrap"
                         (click)="openManageDialog(product)">
                     </button>
                 </td>
@@ -213,16 +197,17 @@
 
         <ng-template pTemplate="emptymessage">
             <tr>
-                <td colspan="7" class="text-center py-8 text-surface-500 dark:text-surface-400">
-                    <i class="pi pi-box text-3xl mb-2 block"></i>
-                    Aucun produit trouvé selon les critères sélectionnés.
+                <td colspan="7" class="text-center py-8 text-surface-500">
+                    <i class="pi pi-box text-2xl mb-2 block"></i>
+                    <span class="font-medium block">Aucun produit trouvé</span>
+                    <span class="text-xs">Modifiez les filtres pour afficher des références.</span>
                 </td>
             </tr>
         </ng-template>
     </p-table>
 </div>
 
-<!-- Modal / Drawer "Gérer le Stock" -->
+<!-- Modal "Gérer le Stock" -->
 <p-dialog
     [visible]="manageDialogVisible()"
     (visibleChange)="manageDialogVisible.set($event)"
@@ -236,9 +221,9 @@
     [dismissableMask]="true">
 
     @if (selectedProduct(); as prod) {
-        <div class="flex flex-col gap-6 py-2">
+        <div class="flex flex-col gap-5 py-2">
             <!-- Product Banner Card -->
-            <div class="p-4 rounded-lg bg-surface-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="p-3.5 rounded-lg bg-surface-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex items-center gap-3">
                     <div class="product-modal-thumb-container">
                         @if (hasValidImage(prod)) {
@@ -255,16 +240,16 @@
                         }
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0 m-0">{{ prod.name }}</h3>
+                        <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0 m-0">{{ prod.name }}</h3>
                         <div class="flex items-center gap-2 text-xs text-surface-500 mt-1">
                             <span>{{ prod.categoryName || 'Catalogue' }}</span>
-                            <span>&bull;</span>
+                            <span>•</span>
                             <span class="font-medium text-surface-700 dark:text-surface-300">{{ prod.price | number:'1.3-3' }} DT</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 bg-white dark:bg-surface-900 px-4 py-2 rounded-lg border border-surface-200 dark:border-surface-700 self-stretch sm:self-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-3 bg-white dark:bg-surface-900 px-3.5 py-1.5 rounded-lg border border-surface-200 dark:border-surface-700 self-stretch sm:self-auto justify-between sm:justify-start">
                     <div class="text-left sm:text-right">
                         <span class="text-xs text-surface-500 block uppercase tracking-wide font-medium">Stock physique</span>
                         <p-tag
@@ -272,7 +257,7 @@
                             [severity]="getStockStatusSeverity(prod.stockQuantity)"
                             class="mt-1" />
                     </div>
-                    <div class="text-3xl font-extrabold text-primary pl-2 border-l border-surface-200 dark:border-surface-700">
+                    <div class="text-2xl font-bold text-primary pl-2 border-l border-surface-200 dark:border-surface-700">
                         {{ prod.stockQuantity }}
                     </div>
                 </div>
@@ -303,9 +288,9 @@
                 @if (activeAction() === 'RESTOCK') {
                     <form [formGroup]="restockForm" (ngSubmit)="submitRestock()" class="flex flex-col gap-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="field flex flex-col gap-1">
-                                <label for="quantity" class="font-medium text-sm text-surface-900 dark:text-surface-0">
-                                    Quantité à ajouter <span class="text-red-500">*</span>
+                            <div class="form-group mb-0">
+                                <label for="quantity" class="form-label">
+                                    Quantité à ajouter <span class="required-indicator">*</span>
                                 </label>
                                 <p-inputnumber
                                     id="quantity"
@@ -319,22 +304,22 @@
                                     decrementButtonIcon="pi pi-minus"
                                     class="w-full"
                                     styleClass="w-full" />
-                                <small class="text-surface-500 text-xs">
+                                <small class="text-surface-500 text-xs mt-1">
                                     Nouveau stock estimé : <strong>{{ prod.stockQuantity + (restockForm.get('quantity')?.value || 0) }}</strong>
                                 </small>
                             </div>
 
-                            <div class="field flex flex-col gap-1">
-                                <label for="restockReason" class="font-medium text-sm text-surface-900 dark:text-surface-0">
+                            <div class="form-group mb-0">
+                                <label for="restockReason" class="form-label">
                                     Motif du réapprovisionnement (optionnel)
                                 </label>
                                 <input
                                     pInputText
                                     id="restockReason"
                                     formControlName="reason"
-                                    placeholder="ex: Réception arrivage fournisseur"
+                                    placeholder="ex: Réception arrivage atelier"
                                     class="w-full" />
-                                <small class="text-surface-500 text-xs">Par défaut : « Réception fournisseur »</small>
+                                <small class="text-surface-500 text-xs mt-1">Par défaut : « Réception atelier »</small>
                             </div>
                         </div>
 
@@ -344,7 +329,7 @@
                                 type="submit"
                                 label="Enregistrer l'entrée en stock"
                                 icon="pi pi-check"
-                                class="p-button-success"
+                                class="p-button-primary"
                                 [loading]="submittingAction()"
                                 [disabled]="restockForm.invalid || submittingAction()">
                             </button>
@@ -356,9 +341,9 @@
                 @if (activeAction() === 'ADJUST') {
                     <form [formGroup]="adjustForm" (ngSubmit)="submitAdjust()" class="flex flex-col gap-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="field flex flex-col gap-1">
-                                <label for="newStock" class="font-medium text-sm text-surface-900 dark:text-surface-0">
-                                    Nouveau stock physique réel <span class="text-red-500">*</span>
+                            <div class="form-group mb-0">
+                                <label for="newStock" class="form-label">
+                                    Nouveau stock physique réel <span class="required-indicator">*</span>
                                 </label>
                                 <p-inputnumber
                                     id="newStock"
@@ -372,7 +357,7 @@
                                     decrementButtonIcon="pi pi-minus"
                                     class="w-full"
                                     styleClass="w-full" />
-                                <small class="text-xs font-medium" [class.text-emerald-600]="calculatedDiff() > 0" [class.text-rose-600]="calculatedDiff() < 0" [class.text-surface-500]="calculatedDiff() === 0">
+                                <small class="text-xs font-medium mt-1" [class.text-emerald-700]="calculatedDiff() > 0" [class.text-rose-700]="calculatedDiff() < 0" [class.text-surface-500]="calculatedDiff() === 0">
                                     Variation calculée :
                                     <strong>
                                         @if (calculatedDiff() > 0) { +{{ calculatedDiff() }} (entrée) }
@@ -382,21 +367,21 @@
                                 </small>
                             </div>
 
-                            <div class="field flex flex-col gap-1">
-                                <label for="adjustReason" class="font-medium text-sm text-surface-900 dark:text-surface-0">
-                                    Motif d'ajustement obligatoire <span class="text-red-500">*</span>
+                            <div class="form-group mb-0">
+                                <label for="adjustReason" class="form-label">
+                                    Motif d'ajustement obligatoire <span class="required-indicator">*</span>
                                 </label>
                                 <input
                                     pInputText
                                     id="adjustReason"
                                     formControlName="reason"
-                                    placeholder="ex: Inventaire physique, article détérioré..."
+                                    placeholder="ex: Inventaire semestriel, pièce défectueuse..."
                                     class="w-full"
                                     [class.ng-invalid]="adjustForm.get('reason')?.invalid && adjustForm.get('reason')?.touched" />
                                 @if (adjustForm.get('reason')?.invalid && adjustForm.get('reason')?.touched) {
-                                    <small class="text-red-500 text-xs">Le motif est obligatoire pour tout ajustement.</small>
+                                    <small class="form-error">Le motif est obligatoire pour tout ajustement.</small>
                                 } @else {
-                                    <small class="text-surface-500 text-xs">Justification requise pour la traçabilité</small>
+                                    <small class="form-hint">Justification requise pour la traçabilité</small>
                                 }
                             </div>
                         </div>
@@ -407,7 +392,7 @@
                                 type="submit"
                                 label="Valider l'ajustement"
                                 icon="pi pi-check"
-                                class="p-button-warn"
+                                class="p-button-primary"
                                 [loading]="submittingAction()"
                                 [disabled]="adjustForm.invalid || submittingAction()">
                             </button>
@@ -419,7 +404,7 @@
             <!-- Movements History Section -->
             <div>
                 <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-base font-bold text-surface-900 dark:text-surface-0 m-0 flex items-center gap-2">
+                    <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-0 m-0 flex items-center gap-2">
                         <i class="pi pi-history text-primary"></i>
                         <span>Historique des mouvements de stock</span>
                     </h4>
@@ -436,7 +421,7 @@
 
                 @if (loadingMovements()) {
                     <div class="py-4">
-                        <p-progressbar mode="indeterminate" [style]="{ height: '4px' }" />
+                        <p-progressbar mode="indeterminate" [style]="{ height: '3px' }" />
                     </div>
                 }
 
@@ -469,11 +454,11 @@
                                     [value]="getMovementTypeLabel(m.type)"
                                     [severity]="getMovementTypeSeverity(m.type)" />
                             </td>
-                            <td class="text-center font-bold">
+                            <td class="text-center font-semibold">
                                 @if (m.quantityChange > 0) {
-                                    <span class="text-emerald-600 dark:text-emerald-400">+{{ m.quantityChange }}</span>
+                                    <span class="text-emerald-700 dark:text-emerald-400">+{{ m.quantityChange }}</span>
                                 } @else if (m.quantityChange < 0) {
-                                    <span class="text-rose-600 dark:text-rose-400">{{ m.quantityChange }}</span>
+                                    <span class="text-rose-700 dark:text-rose-400">{{ m.quantityChange }}</span>
                                 } @else {
                                     <span class="text-surface-500">0</span>
                                 }
@@ -481,7 +466,7 @@
                             <td class="text-center text-surface-600 dark:text-surface-400 text-sm">
                                 {{ m.stockBefore }}
                             </td>
-                            <td class="text-center font-semibold text-surface-900 dark:text-surface-0 text-sm">
+                            <td class="text-center font-medium text-surface-900 dark:text-surface-0 text-sm">
                                 {{ m.stockAfter }}
                             </td>
                             <td class="text-sm text-surface-700 dark:text-surface-300">
@@ -489,7 +474,7 @@
                             </td>
                             <td class="text-xs font-mono text-surface-600 dark:text-surface-400">
                                 @if (m.orderReference) {
-                                    <span class="bg-surface-100 dark:bg-surface-800 px-2 py-1 rounded border border-surface-200 dark:border-surface-700">
+                                    <span class="bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">
                                         {{ m.orderReference }}
                                     </span>
                                 } @else {

@@ -1,41 +1,134 @@
 <div class="layout-topbar">
-    <div class="layout-topbar-logo-container">
-        <button type="button" class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()" aria-label="Menu principal">
+    <div class="layout-topbar-left">
+        <button
+            type="button"
+            class="topbar-toggle-button"
+            (click)="layoutService.onMenuToggle()"
+            aria-label="Basculer le menu navigation">
             <i class="pi pi-bars"></i>
         </button>
-        <a class="layout-topbar-logo" routerLink="/dashboard">
-            <div class="admin-brand-icon">
-                <i class="pi pi-shopping-bag"></i>
-            </div>
-            <div class="admin-brand-text">
-                <span class="admin-brand-title">E-COMMERCE</span>
-                <span class="admin-brand-sub">ADMINISTRATION</span>
-            </div>
-        </a>
+
+        <div class="topbar-context">
+            <span class="context-tag">Back-Office</span>
+            <span class="context-separator">/</span>
+            <span class="context-brand">Maison M</span>
+        </div>
     </div>
 
-    <div class="layout-topbar-actions">
-        <div class="layout-config-menu">
-            <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()" aria-label="Basculer le thème">
-                <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
+    <div class="layout-topbar-right">
+        <!-- Theme toggle -->
+        <button
+            type="button"
+            class="topbar-action-button"
+            (click)="toggleDarkMode()"
+            [attr.aria-label]="layoutService.isDarkTheme() ? 'Activer le mode clair' : 'Activer le mode sombre'"
+            [title]="layoutService.isDarkTheme() ? 'Mode clair' : 'Mode sombre'">
+            <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
+        </button>
+
+        <!-- Notifications Bell & Dropdown Panel -->
+        <div class="topbar-notification-container">
+            <button
+                type="button"
+                class="topbar-action-button notification-bell-button"
+                [class.active]="panelOpen()"
+                (click)="toggleNotificationsPanel($event)"
+                aria-label="Notifications"
+                title="Notifications">
+                <i class="pi pi-bell"></i>
+                @if (unreadCount() > 0) {
+                    <span class="notification-badge">{{ unreadCount() > 99 ? '99+' : unreadCount() }}</span>
+                }
             </button>
+
+            @if (panelOpen()) {
+                <div class="notification-dropdown" (click)="$event.stopPropagation()">
+                    <!-- Header -->
+                    <div class="dropdown-header">
+                        <div class="dropdown-title-group">
+                            <span class="dropdown-title">NOTIFICATIONS</span>
+                            @if (unreadCount() > 0) {
+                                <span class="dropdown-count-pill">{{ unreadCount() }}</span>
+                            }
+                        </div>
+                        @if (unreadCount() > 0) {
+                            <button
+                                type="button"
+                                class="dropdown-mark-all"
+                                (click)="markAllAsRead($event)">
+                                Tout marquer comme lu
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Items List -->
+                    <div class="dropdown-body">
+                        @if (recentNotifications().length === 0) {
+                            <div class="dropdown-empty">
+                                <i class="pi pi-bell-slash"></i>
+                                <span>Aucune notification</span>
+                            </div>
+                        } @else {
+                            @for (notif of recentNotifications(); track notif.id) {
+                                <div
+                                    class="dropdown-item"
+                                    [class.unread]="!notif.read"
+                                    (click)="onNotificationClick(notif, $event)">
+                                    <div class="item-dot-col">
+                                        @if (!notif.read) {
+                                            <span class="dropdown-dot"></span>
+                                        }
+                                    </div>
+                                    <div class="item-text-col">
+                                        <div class="item-headline">
+                                            <span class="item-title">{{ notif.title }}</span>
+                                            @if (notif.orderReference) {
+                                                <span class="item-ref">{{ notif.orderReference }}</span>
+                                            }
+                                        </div>
+                                        <p class="item-desc">{{ notif.message }}</p>
+                                        <span class="item-time">{{ notif.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="dropdown-footer">
+                        <button
+                            type="button"
+                            class="dropdown-view-all"
+                            (click)="goToAllNotifications($event)">
+                            <span>VOIR TOUTES LES NOTIFICATIONS</span>
+                            <i class="pi pi-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            }
         </div>
 
-        <div class="layout-topbar-menu">
-            <div class="layout-topbar-menu-content">
-                <button type="button" class="layout-topbar-action" aria-label="Notifications">
-                    <i class="pi pi-bell"></i>
-                    <span>Notifications</span>
-                </button>
-                <button type="button" class="layout-topbar-action" aria-label="Profil administrateur">
-                    <i class="pi pi-user"></i>
-                    <span>Profil</span>
-                </button>
-                <button type="button" class="layout-topbar-action logout-action-btn" (click)="logout()" aria-label="Déconnexion" title="Déconnexion">
-                    <i class="pi pi-sign-out"></i>
-                    <span>Déconnexion</span>
-                </button>
+        <div class="topbar-divider"></div>
+
+        <!-- Admin Profile -->
+        <div class="admin-profile-pill">
+            <div class="admin-avatar">
+                {{ adminInitial() }}
+            </div>
+            <div class="admin-meta">
+                <span class="admin-name">{{ adminDisplayName() }}</span>
+                <span class="admin-role">Administrateur</span>
             </div>
         </div>
+
+        <!-- Logout button -->
+        <button
+            type="button"
+            class="topbar-action-button logout-button"
+            (click)="logout()"
+            aria-label="Déconnexion"
+            title="Se déconnecter">
+            <i class="pi pi-sign-out"></i>
+        </button>
     </div>
 </div>

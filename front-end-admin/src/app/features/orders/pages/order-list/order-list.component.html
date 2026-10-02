@@ -1,19 +1,13 @@
 <app-page-header
     title="Commandes"
-    subtitle="Gestion et suivi des commandes du catalogue"
+    subtitle="Gestion, suivi et confirmation des commandes Maison M"
     [items]="[{ label: 'Ventes' }, { label: 'Commandes' }]">
 </app-page-header>
 
-<div class="card">
+<div class="card p-0 overflow-hidden">
     <!-- Toolbar & Filtres -->
-    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
-        <div>
-            <h2 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">Liste des Commandes</h2>
-            <p class="text-surface-500 dark:text-surface-400 text-sm mt-1 mb-0">Consultez, confirmez ou annulez les commandes reçues</p>
-        </div>
-
+    <div class="table-toolbar">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-            <!-- Filtre Statut -->
             <p-select
                 [options]="statusOptions"
                 [ngModel]="selectedStatus()"
@@ -25,27 +19,24 @@
                 styleClass="w-full">
             </p-select>
 
-            <!-- Recherche globale -->
             <p-iconfield class="w-full sm:w-auto">
                 <p-inputicon class="pi pi-search" />
                 <input
                     pInputText
                     type="text"
                     (input)="dt.filterGlobal($any($event.target).value, 'contains')"
-                    placeholder="Rechercher..."
-                    class="w-full sm:w-60" />
+                    placeholder="Rechercher une commande..."
+                    class="w-full sm:w-64" />
             </p-iconfield>
-
-            <!-- Rafraîchir -->
-            <button
-                pButton
-                icon="pi pi-refresh"
-                class="p-button-outlined p-button-secondary whitespace-nowrap"
-                pTooltip="Actualiser la liste"
-                tooltipPosition="top"
-                (click)="loadOrders()">
-            </button>
         </div>
+
+        <button
+            pButton
+            icon="pi pi-refresh"
+            label="Actualiser"
+            class="p-button-outlined p-button-secondary whitespace-nowrap"
+            (click)="loadOrders()">
+        </button>
     </div>
 
     <!-- Tableau des commandes -->
@@ -63,13 +54,13 @@
         responsiveLayout="scroll">
         <ng-template #header>
             <tr>
-                <th pSortableColumn="id" style="width: 12%">
+                <th pSortableColumn="id" style="width: 14%">
                     N° Commande <p-sortIcon field="id" />
                 </th>
                 <th pSortableColumn="customerName" style="width: 24%">
                     Client <p-sortIcon field="customerName" />
                 </th>
-                <th pSortableColumn="createdAt" style="width: 18%">
+                <th pSortableColumn="createdAt" style="width: 16%">
                     Date <p-sortIcon field="createdAt" />
                 </th>
                 <th style="width: 10%; text-align: center">
@@ -88,11 +79,11 @@
         <ng-template #body let-order>
             <tr class="cursor-pointer" (click)="openDetails(order)">
                 <td>
-                    <span class="font-mono font-bold text-primary">#{{ order.id }}</span>
+                    <span class="font-mono font-medium text-primary">#{{ order.id }}</span>
                 </td>
                 <td>
                     <div class="flex flex-col">
-                        <span class="font-semibold text-surface-900 dark:text-surface-0">{{ order.customerName }}</span>
+                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ order.customerName }}</span>
                         <span class="text-xs text-surface-500 font-mono flex items-center gap-1 mt-0.5">
                             <i class="pi pi-phone text-[10px]"></i>
                             {{ order.customerPhone }}
@@ -110,12 +101,12 @@
                     </div>
                 </td>
                 <td class="text-center">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
+                    <span class="inline-block px-2.5 py-0.5 rounded text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
                         {{ formatOrderArticles(order) }}
                     </span>
                 </td>
                 <td class="text-right">
-                    <span class="font-bold text-surface-900 dark:text-surface-0">
+                    <span class="font-semibold text-surface-900 dark:text-surface-0">
                         {{ order.totalAmount | number:'1.3-3' }} DT
                     </span>
                 </td>
@@ -130,7 +121,7 @@
                         <button
                             pButton
                             icon="pi pi-eye"
-                            class="p-button-text p-button-rounded p-button-info"
+                            class="p-button-text p-button-rounded"
                             pTooltip="Voir les détails"
                             tooltipPosition="top"
                             (click)="openDetails(order)">
@@ -161,9 +152,9 @@
 
         <ng-template #emptymessage>
             <tr>
-                <td colspan="7" class="text-center py-8 text-surface-500 dark:text-surface-400">
-                    <i class="pi pi-shopping-cart text-3xl mb-2 block"></i>
-                    <span class="font-semibold block">Aucune commande trouvée</span>
+                <td colspan="7" class="text-center py-8 text-surface-500">
+                    <i class="pi pi-shopping-cart text-2xl mb-2 block"></i>
+                    <span class="font-medium block">Aucune commande trouvée</span>
                     <span class="text-xs">Les commandes passées par les clients apparaîtront ici.</span>
                 </td>
             </tr>

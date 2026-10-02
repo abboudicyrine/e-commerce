@@ -94,18 +94,37 @@ $transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 // ----------------------------------------------------------------------------
 $storefront-bg: #FAF9F7;
 $storefront-surface: #FFFFFF;
+$storefront-surface-muted: #F5F2EC;
 $storefront-text: #181517;
 $storefront-text-secondary: #6B6369;
 $storefront-text-muted: #8E858C;
 $storefront-border: rgba(33, 24, 32, 0.08);
+$storefront-border-strong: rgba(33, 24, 32, 0.16);
 $storefront-border-subtle: rgba(33, 24, 32, 0.04);
 $storefront-accent: #C6A15B;
+$storefront-accent-hover: #B59048;
 $storefront-accent-soft: rgba(198, 161, 91, 0.15);
 $storefront-aubergine-signature: #4C1D45;
+$storefront-aubergine-hover: #632A59;
+$storefront-cta-dark: #181517;
+$storefront-cta-dark-hover: #2E282D;
 
 $storefront-dark-bg: #110E11;
 $storefront-dark-surface: #181518;
+$storefront-dark-surface-muted: #221D22;
 $storefront-dark-text: #F6F4F5;
 $storefront-dark-text-secondary: #ACA4AA;
+$storefront-dark-text-muted: #8E858C;
 $storefront-dark-border: rgba(255, 255, 255, 0.08);
+$storefront-dark-border-strong: rgba(255, 255, 255, 0.16);
 $storefront-dark-border-subtle: rgba(255, 255, 255, 0.04);
+$storefront-dark-accent: #D4B473;
+$storefront-dark-accent-hover: #E2C78E;
+$storefront-dark-accent-soft: rgba(212, 180, 115, 0.18);
+$storefront-dark-aubergine: #9D5390;
+$storefront-dark-aubergine-hover: #B365A4;
+
+$store-radius-none: 0px;
+$store-radius-xs: 2px;
+$store-radius-sm: 4px;
+

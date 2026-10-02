@@ -1,42 +1,61 @@
 // ============================================================================
-// DARK THEME CONFIGURATION
+// DARK THEME CONFIGURATION — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 @use 'tokens' as *;
 
 :root[class*='app-dark'],
 .app-dark {
-    // Brand Tokens (tuned for dark mode contrast and accessibility)
-    --app-primary: #{$dark-primary};
-    --app-primary-hover: #{$dark-primary-hover};
-    --app-primary-soft: #{$dark-primary-soft};
+    // Admin Design System Tokens (Dark Mode)
+    --admin-bg: #{$dark-background};
+    --admin-surface: #{$dark-surface};
+    --admin-surface-muted: #{$dark-surface-elevated};
 
-    --app-accent: #{$dark-accent};
-    --app-accent-soft: #{$dark-accent-soft};
+    --admin-sidebar: #170C14;
+    --admin-sidebar-secondary: #22121E;
+    --admin-sidebar-hover: rgba(255, 255, 255, 0.06);
+    --admin-sidebar-active: rgba(255, 255, 255, 0.1);
 
-    // Neutrals
-    --app-background: #{$dark-background};
-    --app-surface: #{$dark-surface};
-    --app-surface-elevated: #{$dark-surface-elevated};
+    --admin-text: #{$dark-text-primary};
+    --admin-text-muted: #{$dark-text-secondary};
+    --admin-border: #{$dark-border};
 
-    --app-text: #{$dark-text-primary};
-    --app-text-secondary: #{$dark-text-secondary};
+    --admin-brand: #{$dark-primary};
+    --admin-brand-hover: #{$dark-primary-hover};
+    --admin-brand-soft: #{$dark-primary-soft};
 
-    --app-border: #{$dark-border};
+    --admin-accent: #{$dark-accent};
+    --admin-accent-soft: #{$dark-accent-soft};
 
-    --app-shadow-card: #{$dark-shadow-card};
+    // App Tokens Mapped to Dark
+    --app-primary: var(--admin-brand);
+    --app-primary-hover: var(--admin-brand-hover);
+    --app-primary-soft: var(--admin-brand-soft);
 
-    // PrimeNG Dark Overrides
-    --p-primary-color: var(--app-primary);
-    --p-primary-hover-color: var(--app-primary-hover);
-    --p-primary-active-color: var(--app-primary-hover);
+    --app-accent: var(--admin-accent);
+    --app-accent-soft: var(--admin-accent-soft);
+
+    --app-background: var(--admin-bg);
+    --app-surface: var(--admin-surface);
+    --app-surface-elevated: var(--admin-surface-muted);
+
+    --app-text: var(--admin-text);
+    --app-text-secondary: var(--admin-text-muted);
+
+    --app-border: var(--admin-border);
+
+    // PrimeNG Global Mappings
+    --p-primary-color: var(--admin-brand);
+    --p-primary-hover-color: var(--admin-brand-hover);
+    --p-primary-active-color: var(--admin-brand-hover);
     --p-primary-contrast-color: #ffffff;
-    --p-highlight-background: var(--app-primary-soft);
-    --p-highlight-color: var(--app-accent);
-    --p-content-background: var(--app-surface);
-    --p-content-border-color: var(--app-border);
-    --p-content-color: var(--app-text);
-    --p-text-color: var(--app-text);
-    --p-text-muted-color: var(--app-text-secondary);
-    --p-surface-ground: var(--app-background);
+    --p-highlight-background: var(--admin-brand-soft);
+    --p-highlight-color: var(--admin-brand);
+
+    --p-content-background: var(--admin-surface);
+    --p-content-border-color: var(--admin-border);
+    --p-content-color: var(--admin-text);
+    --p-text-color: var(--admin-text);
+    --p-text-muted-color: var(--admin-text-muted);
+    --p-surface-ground: var(--admin-bg);
 }

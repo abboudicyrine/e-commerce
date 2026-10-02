@@ -2,6 +2,7 @@ package com.ecommerce.order.service;
 
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ResourceNotFoundException;
+import com.ecommerce.notification.service.NotificationService;
 import com.ecommerce.order.dto.CreateOrderRequest;
 import com.ecommerce.order.dto.OrderDto;
 import com.ecommerce.order.dto.OrderItemRequest;
@@ -30,6 +31,7 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final OrderMapper orderMapper;
     private final StockService stockService;
+    private final NotificationService notificationService;
 
     @Transactional
     public OrderDto createOrder(CreateOrderRequest request) {
@@ -119,6 +121,7 @@ public class OrderService {
 
         // Note: stock is NOT decremented at creation time
         Order savedOrder = orderRepository.save(order);
+        notificationService.createNewOrderNotification(savedOrder);
         return orderMapper.toDto(savedOrder);
     }
 

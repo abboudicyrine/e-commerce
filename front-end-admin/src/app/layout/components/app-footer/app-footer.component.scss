@@ -1,9 +1,21 @@
-.footer-brand {
-    font-weight: 700;
-    color: var(--app-primary);
-}
+.layout-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.25rem 2rem;
+    border-top: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    font-size: 0.78rem;
+    color: var(--admin-text-muted);
 
-.footer-copyright {
-    color: var(--app-text-secondary);
-    font-size: 0.85rem;
+    .footer-brand {
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--admin-text);
+    }
+
+    .footer-separator {
+        color: var(--admin-border);
+    }
 }

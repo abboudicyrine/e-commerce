@@ -2,11 +2,8 @@
     display: block;
 }
 
-.section-card {
-    background-color: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: var(--app-radius-md, 10px);
-    padding: var(--spacing-md, 1rem);
+.order-details-body {
+    color: var(--admin-text);
 }
 
 .info-group {
@@ -16,17 +13,17 @@
 }
 
 .info-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--app-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--admin-text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.04em;
 }
 
 .info-value {
-    color: var(--app-text);
+    color: var(--admin-text);
 }
 
 .text-primary {
-    color: var(--app-primary);
+    color: var(--admin-brand);
 }

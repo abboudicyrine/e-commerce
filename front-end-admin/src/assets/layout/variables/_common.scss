@@ -1,47 +1,48 @@
 :root {
-    --primary-color: var(--app-primary);
+    --primary-color: var(--admin-brand);
     --primary-contrast-color: #ffffff;
-    --text-color: var(--app-text);
-    --text-color-secondary: var(--app-text-secondary);
-    --surface-border: var(--app-border);
-    --surface-card: var(--app-surface);
-    --surface-hover: var(--app-primary-soft);
-    --surface-overlay: var(--app-surface);
+    --text-color: var(--admin-text);
+    --text-color-secondary: var(--admin-text-muted);
+    --surface-border: var(--admin-border);
+    --surface-card: var(--admin-surface);
+    --surface-ground: var(--admin-bg);
+    --surface-hover: var(--admin-surface-muted);
+    --surface-overlay: var(--admin-surface);
     --transition-duration: 0.2s;
-    --maskbg: rgba(0, 0, 0, 0.4);
+    --maskbg: rgba(33, 24, 32, 0.45);
     --content-border-radius: var(--app-radius-md);
     --layout-section-transition-duration: 0.2s;
     --element-transition-duration: 0.2s;
     --focus-ring-width: 2px;
     --focus-ring-style: solid;
-    --focus-ring-color: var(--app-primary);
+    --focus-ring-color: var(--admin-brand);
     --focus-ring-offset: 2px;
     --focus-ring-shadow: none;
 
-    /* Sakai Layout Variables Mapped Directly to App Design Tokens */
-    --onas-primary: var(--app-primary);
-    --onas-accent: var(--app-accent);
-    --onas-secondary: var(--app-accent-soft);
-    --onas-third: var(--app-primary-hover);
-    --onas-bg-card: var(--app-surface);
-    --onas-bg-soft: var(--app-background);
-    --onas-border-card: var(--app-border);
-    --onas-border-subtle: var(--app-border);
-    --onas-text-title: var(--app-text);
-    --onas-text-body: var(--app-text);
-    --onas-text-muted: var(--app-text-secondary);
-    --onas-text-muted-alt: var(--app-text-secondary);
+    /* Sakai Layout Variables Mapped to Maison M Admin Tokens */
+    --onas-primary: var(--admin-brand);
+    --onas-accent: var(--admin-accent);
+    --onas-secondary: var(--admin-accent-soft);
+    --onas-third: var(--admin-brand-hover);
+    --onas-bg-card: var(--admin-surface);
+    --onas-bg-soft: var(--admin-bg);
+    --onas-border-card: var(--admin-border);
+    --onas-border-subtle: var(--admin-border);
+    --onas-text-title: var(--admin-text);
+    --onas-text-body: var(--admin-text);
+    --onas-text-muted: var(--admin-text-muted);
+    --onas-text-muted-alt: var(--admin-text-muted);
 
     /* Adaptive UI Elements */
-    --onas-ui-hover: var(--app-primary-soft);
-    --onas-ui-border-hover: var(--app-border);
-    --onas-ui-bg-pill: var(--app-primary-soft);
-    --onas-ui-text-accent: var(--app-primary);
-    --onas-ui-text-title: var(--app-text);
-    --onas-ui-gradient-pill: linear-gradient(135deg, var(--app-primary-soft), var(--app-background));
+    --onas-ui-hover: var(--admin-surface-muted);
+    --onas-ui-border-hover: var(--admin-border);
+    --onas-ui-bg-pill: var(--admin-surface-muted);
+    --onas-ui-text-accent: var(--admin-brand);
+    --onas-ui-text-title: var(--admin-text);
+    --onas-ui-gradient-pill: var(--admin-surface-muted);
 
-    /* Table Theme Variables */
-    --onas-table-header-bg: var(--app-primary);
-    --onas-table-header-bg-alt: var(--app-primary-hover);
-    --onas-table-header-text: #ffffff;
+    /* Table Theme Variables (Subtle Muted Header) */
+    --onas-table-header-bg: var(--admin-bg);
+    --onas-table-header-bg-alt: var(--admin-surface-muted);
+    --onas-table-header-text: var(--admin-text-muted);
 }

@@ -37,6 +37,12 @@ export class AppMenuComponent implements OnInit {
                 ]
             },
             {
+                label: 'Communication',
+                items: [
+                    { label: 'Notifications', icon: 'pi pi-fw pi-bell', routerLink: ['/notifications'] }
+                ]
+            },
+            {
                 label: 'Administration',
                 items: [
                     { label: 'Administrateurs', icon: 'pi pi-fw pi-users', routerLink: ['/admins'] },

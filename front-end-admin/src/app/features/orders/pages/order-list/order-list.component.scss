@@ -3,11 +3,5 @@
 }
 
 .text-primary {
-    color: var(--app-primary);
-}
-
-:host ::ng-deep {
-    .p-datatable .p-datatable-tbody > tr:hover {
-        background-color: var(--app-primary-soft);
-    }
+    color: var(--admin-brand);
 }

@@ -4,8 +4,8 @@
 }
 
 .order-tracking-page {
-    background-color: var(--store-bg, #faf8f5);
-    min-height: calc(100vh - 200px);
+    background-color: transparent;
+    min-height: auto;
 }
 
 .tracking-header {
@@ -21,9 +21,9 @@
 
     .tracking-title {
         font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
-        font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+        font-size: clamp(1.8rem, 3.8vw, 2.6rem);
         font-weight: 400;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         color: var(--store-text, #171513);
         margin: 0;
@@ -95,8 +95,8 @@
     }
 
     &:focus {
-        border-color: var(--store-text, #171513);
-        box-shadow: 0 0 0 1px var(--store-text, #171513);
+        border-color: var(--store-accent, #c5a059);
+        box-shadow: 0 0 0 1px var(--store-accent, #c5a059);
     }
 
     &.input-error {

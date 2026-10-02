@@ -1,12 +1,83 @@
 // ============================================================================
-// TABLE CONVENTIONS
+// TABLE CONVENTIONS — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 @use '../theme/tokens' as *;
 
 .app-table-wrapper {
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: var(--app-radius-lg);
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-md);
     overflow: hidden;
+}
+
+.table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--admin-surface);
+    border-bottom: 1px solid var(--admin-border);
+    flex-wrap: wrap;
+}
+
+.table-search-input {
+    min-width: 240px;
+    font-size: 0.85rem;
+}
+
+// Product thumbnail components for tables & dialogs
+.product-thumb-container {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: var(--app-radius-xs, 4px);
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface-muted);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.product-thumb-img {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    display: block;
+}
+
+.product-modal-thumb-container {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    min-height: 52px;
+    border-radius: var(--app-radius-sm);
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.product-modal-thumb-img {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    display: block;
+}
+
+.product-thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--admin-text-muted);
+    font-size: 1rem;
 }

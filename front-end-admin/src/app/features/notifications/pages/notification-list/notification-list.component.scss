@@ -1,0 +1,98 @@
+:host {
+    display: block;
+}
+
+.filter-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border: none;
+    background: transparent;
+    border-radius: var(--app-radius-xs);
+    font-size: 0.825rem;
+    font-weight: 500;
+    color: var(--admin-text-muted);
+    cursor: pointer;
+    transition: all var(--app-transition);
+
+    &.active {
+        background-color: var(--admin-surface);
+        color: var(--admin-brand);
+        font-weight: 600;
+    }
+
+    .count-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding: 0 0.35rem;
+        border-radius: var(--app-radius-full);
+        background-color: var(--admin-border);
+        color: var(--admin-text);
+        font-size: 0.7rem;
+        font-weight: 600;
+
+        &.unread {
+            background-color: var(--admin-brand-soft);
+            color: var(--admin-brand);
+        }
+    }
+}
+
+.notification-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--admin-border);
+    cursor: pointer;
+    transition: background-color var(--app-transition);
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &:hover {
+        background-color: var(--admin-surface-muted);
+    }
+
+    &.unread {
+        background-color: rgba(76, 29, 69, 0.025);
+    }
+}
+
+.unread-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--app-radius-full);
+    background-color: var(--admin-accent);
+}
+
+.notif-ref {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--app-radius-xs);
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-brand);
+}
+
+.notif-status-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--app-radius-xs);
+    background-color: var(--admin-accent-soft);
+    color: var(--admin-accent);
+    text-transform: uppercase;
+
+    &.read {
+        background-color: var(--admin-bg);
+        color: var(--admin-text-muted);
+    }
+}

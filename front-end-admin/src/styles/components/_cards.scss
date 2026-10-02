@@ -1,17 +1,17 @@
 // ============================================================================
-// CARD CONVENTIONS
+// CARD CONVENTIONS — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 @use '../theme/tokens' as *;
 
 .card,
 .app-card {
-    background-color: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: var(--app-radius-lg);
-    padding: var(--app-spacing-lg);
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-md);
+    padding: 1.25rem 1.5rem;
     box-shadow: var(--app-shadow-card);
-    transition: background-color var(--app-transition), border-color var(--app-transition), box-shadow var(--app-transition);
+    transition: background-color var(--app-transition), border-color var(--app-transition);
 }
 
 .card-header {
@@ -20,5 +20,93 @@
     justify-content: space-between;
     margin-bottom: var(--app-spacing-md);
     padding-bottom: var(--app-spacing-sm);
-    border-bottom: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--admin-border);
+
+    h2, h3, .card-title {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: var(--admin-text);
+        margin: 0;
+    }
+}
+
+// KPI Stat Cards for Stock and Analytics
+.stock-kpi-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-md);
+    padding: 1.15rem 1.35rem;
+    box-shadow: var(--app-shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all var(--app-transition);
+
+    &:hover {
+        border-color: var(--admin-text-muted);
+        background-color: var(--admin-surface-muted);
+    }
+
+    &.active-kpi {
+        border-color: var(--admin-brand);
+        box-shadow: 0 0 0 1px var(--admin-brand);
+    }
+
+    .kpi-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpi-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--admin-text-muted);
+    }
+
+    .kpi-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        line-height: 1.2;
+        margin: 0.2rem 0;
+    }
+
+    .kpi-sub {
+        font-size: 0.72rem;
+        color: var(--admin-text-muted);
+    }
+
+    .kpi-icon-box {
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: var(--app-radius-sm);
+        background-color: var(--admin-surface-muted);
+        border: 1px solid var(--admin-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        color: var(--admin-brand);
+
+        &.kpi-success {
+            color: var(--admin-success);
+            background-color: var(--admin-success-soft);
+            border-color: var(--admin-success-border);
+        }
+
+        &.kpi-warning {
+            color: var(--admin-warning);
+            background-color: var(--admin-warning-soft);
+            border-color: var(--admin-warning-border);
+        }
+
+        &.kpi-danger {
+            color: var(--admin-danger);
+            background-color: var(--admin-danger-soft);
+            border-color: var(--admin-danger-border);
+        }
+    }
 }

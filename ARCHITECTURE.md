@@ -57,14 +57,16 @@ com.ecommerce/
 ├── product/        # [FONCTIONNEL] CRUD produits, gestion directe du stockQuantity
 ├── productimage/   # [FONCTIONNEL] Gestion des images de produits et distribution publique
 ├── order/          # [FONCTIONNEL] Création commande invité, confirmation transactionnelle, annulation
-├── security/       # [PRÉVU] Filtres d'authentification, token provider, configuration de sécurité
-├── auth/           # [PRÉVU] Authentification administrateur (login, refresh token)
+├── stock/          # [FONCTIONNEL] Gestion des mouvements de stock et traçabilité
+├── security/       # [FONCTIONNEL] Filtres JWT, provider, configuration de sécurité
+├── auth/           # [FONCTIONNEL] Authentification administrateur
+├── notification/   # [FONCTIONNEL] Notifications persistantes Admin, type NEW_ORDER, compteur non lu
 ├── mail/           # [PRÉVU] Service d'envoi d'e-mails asynchrones
 ├── dashboard/      # [PRÉVU] Statistiques et métriques pour le back-office
 └── contact/        # [PRÉVU] Formulaire de contact public et notifications
 ```
 
-> **Note de statut :** Seuls les modules `common`, `category`, `product`, `productimage` et `order` sont actuellement implémentés et validés par des tests automatisés (149 tests). Les modules `security`, `auth`, `mail`, `dashboard` et `contact` représentent les domaines cibles de la feuille de route.
+> **Note de statut :** Les modules `common`, `category`, `product`, `productimage`, `order`, `stock`, `security`, `auth` et `notification` sont implémentés et opérationnels. Les modules `mail`, `dashboard` et `contact` représentent les prochaines étapes de la feuille de route.
 
 ---
 
@@ -90,6 +92,7 @@ L'application d'administration adopte une architecture modulaire inspirée du te
   * `categories/` : Gestion du catalogue de catégories.
   * `products/` : Gestion des fiches produits et des images associées.
   * `orders/` : Consultation des commandes et validation du cycle de vie (confirmation, annulation).
+  * `notifications/` : Historique persistant des notifications Admin (création automatique `NEW_ORDER`), compteur non lu, dropdown Topbar, filtrage toutes/non lues, navigation vers commande.
 
 ---
 
@@ -134,6 +137,7 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
 * **`/api/admin/**`** : Endpoints réservés aux administrateurs authentifiés.
   * Gestion des catégories, produits, stocks et images.
   * Consultation et transition d'état des commandes (`confirm`, `cancel`).
+  * Notifications persistantes Admin : consultation (`GET /api/admin/notifications`), compteur non lu (`GET /api/admin/notifications/unread-count`), marquage lu (`PUT /api/admin/notifications/{id}/read`), marquer tout lu (`PUT /api/admin/notifications/read-all`).
   * Métriques du tableau de bord et gestion des administrateurs.
 
 ---
@@ -198,3 +202,10 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
   * Lors de la création d'une commande (Checkout), le backend Spring Boot relit obligatoirement les produits depuis PostgreSQL et recalcule l'intégralité des montants de manière souveraine.
 * **Absence de réservation ou décrémentation de stock par le panier** :
   L'ajout d'un article au panier, la modification de quantité ou le maintien d'articles dans le panier ne réserve **JAMAIS** et ne décrémente **JAMAIS** l'inventaire en base de données (*Cart operations never reserve or decrement inventory*). Le stock physique reste intégralement disponible pour tout autre acheteur jusqu'à la commande et confirmation.
+* **Module Notifications Admin persistant (Maison M — Étape 1)** :
+  * Création automatique d'une notification `NEW_ORDER` exclusivement lors de la persistance réussie d'une nouvelle commande client (`POST /api/public/orders`).
+  * La notification stocke le type `NEW_ORDER`, le titre ("Nouvelle commande"), le message ("Une nouvelle commande CMD-YYYY-XXXX a été reçue."), la référence backend réelle de commande, le statut `read: false`, ainsi qu'une relation JPA (`@ManyToOne`) vers l'entité `Order`.
+  * **Persistance stricte de l'historique** : La lecture d'une notification (`read: true`) ne la supprime **JAMAIS**. Les notifications restent conservées en base de données et consultables à tout moment dans l'espace Notifications. Aucune suppression automatique ni cron de nettoyage n'est appliqué.
+  * **Compteur et cloche Topbar** : Affichage d'un badge dynamique sur la cloche d'en-tête uniquement si `unreadCount > 0` (aucun badge "0" affiché). Un dropdown de prévisualisation présente les dernières notifications et permet de naviguer directement vers le détail de la commande concernée.
+  * **Absence de temps réel pour cette version** : Pas de WebSocket, SSE, SMS ni Web Push dans le périmètre du MVP ; le rafraîchissement s'effectue au chargement initial du layout et lors des actions de lecture/actualisation.
+

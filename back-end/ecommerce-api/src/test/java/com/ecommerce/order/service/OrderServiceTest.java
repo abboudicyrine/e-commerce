@@ -44,6 +44,9 @@ class OrderServiceTest {
     @Mock
     private com.ecommerce.stock.service.StockService stockService;
 
+    @Mock
+    private com.ecommerce.notification.service.NotificationService notificationService;
+
     @Spy
     private OrderMapper orderMapper = new OrderMapper();
 

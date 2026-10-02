@@ -1,10 +1,11 @@
 <app-page-header
     title="Messages & Contact"
-    subtitle="Demandes de renseignements et messages clients">
+    subtitle="Demandes de renseignements et messages clients Maison M"
+    [items]="[{ label: 'Administration' }, { label: 'Messages & Contact' }]">
 </app-page-header>
 
 <app-empty-state
     title="Aucun message reçu"
-    description="Le module de gestion des messages de contact sera développé lors de la phase dédiée."
+    description="Les demandes et messages envoyés via le formulaire de contact apparaîtront ici."
     icon="pi pi-envelope">
 </app-empty-state>

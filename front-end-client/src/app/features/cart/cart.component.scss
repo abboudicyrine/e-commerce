@@ -33,21 +33,19 @@
 }
 
 .cart-title {
-    font-size: 2.2rem;
-    font-weight: 300;
-    letter-spacing: 0.22em;
+    font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(2rem, 3.8vw, 2.8rem);
+    font-weight: 400;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--storefront-text, var(--app-text));
     line-height: 1.15;
     margin: 0 0 1rem 0;
-
-    @media (min-width: 768px) {
-        font-size: 2.8rem;
-    }
 }
 
 .cart-subtitle {
     font-size: 0.92rem;
+    font-weight: 300;
     color: var(--storefront-text-secondary, var(--app-text-secondary));
     margin: 0;
 }
@@ -91,6 +89,7 @@
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+    border-radius: var(--store-radius-xs, 2px);
     transition: background-color 0.25s ease;
 
     &:hover {
@@ -258,6 +257,7 @@
     height: 36px;
     width: 100px;
     border: 1px solid var(--storefront-border, rgba(0, 0, 0, 0.12));
+    border-radius: var(--store-radius-xs, 2px);
     background: var(--storefront-surface, #FFFFFF);
     padding: 0 0.4rem;
 
@@ -451,6 +451,7 @@
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+    border-radius: var(--store-radius-xs, 2px);
     display: flex;
     align-items: center;
     justify-content: center;

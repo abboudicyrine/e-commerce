@@ -1,69 +1,101 @@
 // ============================================================================
-// DESIGN SYSTEM TOKENS - SINGLE SOURCE OF TRUTH
+// MAISON M — LUXURY ADMIN CONSOLE DESIGN SYSTEM TOKENS
 // front-end-admin
 // ============================================================================
 
 // ----------------------------------------------------------------------------
-// 1. BRAND PALETTE
+// 1. BRAND & SIDEBAR PALETTE
 // ----------------------------------------------------------------------------
-// Primary Aubergine: Main brand color for key actions, navigation, structure
-$primary: #4C1D45;
-$primary-hover: #632A59;
-$primary-soft: #EADDE7;
+// Admin Sidebar: Deep dark aubergine signature
+$admin-sidebar: #24121F;
+$admin-sidebar-secondary: #32182C;
+$admin-sidebar-hover: rgba(255, 255, 255, 0.05);
+$admin-sidebar-active: rgba(255, 255, 255, 0.08);
 
-// Accent Gold: Reserved for premium accents, details, brand touches (moderation)
-$accent: #C6A15B;
-$accent-soft: #E8D7AE;
+// Brand Aubergine: Main brand color for primary actions and accents
+$admin-brand: #4C1D45;
+$admin-brand-hover: #632A59;
+$admin-brand-soft: #F2EBF0;
+
+// Champagne / Gold Accent: Used sparingly for subtle premium indicators
+$admin-accent: #C6A15B;
+$admin-accent-soft: rgba(198, 161, 91, 0.15);
 
 // ----------------------------------------------------------------------------
 // 2. NEUTRAL PALETTE (Light Theme)
 // ----------------------------------------------------------------------------
-$background: #FAF9F7;
-$surface: #FFFFFF;
-$surface-elevated: #FFFFFF;
+$admin-bg: #F7F5F3;
+$admin-surface: #FFFFFF;
+$admin-surface-muted: #F1EEEC;
 
-$text-primary: #211820;
-$text-secondary: #746B72;
-$border: #E8E1E6;
+$admin-text: #211820;
+$admin-text-muted: #746B72;
+$admin-border: #E5DFE2;
 
 // ----------------------------------------------------------------------------
-// 3. SEMANTIC PALETTE
+// 3. SEMANTIC PALETTE (Accessible, soft and professional)
 // ----------------------------------------------------------------------------
-$success: #22C55E;
-$warning: #F59E0B;
-$danger: #EF4444;
-$info: #3B82F6;
+$admin-success: #15803D;
+$admin-success-soft: #ECFDF5;
+$admin-success-border: #A7F3D0;
+
+$admin-warning: #B45309;
+$admin-warning-soft: #FFFBEB;
+$admin-warning-border: #FDE68A;
+
+$admin-danger: #B91C1C;
+$admin-danger-soft: #FEF2F2;
+$admin-danger-border: #FECACA;
+
+$admin-info: #1D4ED8;
+$admin-info-soft: #EFF6FF;
+$admin-info-border: #BFDBFE;
+
+// Backward-compatible variable aliases
+$primary: $admin-brand;
+$primary-hover: $admin-brand-hover;
+$primary-soft: $admin-brand-soft;
+$accent: $admin-accent;
+$accent-soft: $admin-accent-soft;
+$background: $admin-bg;
+$surface: $admin-surface;
+$surface-elevated: $admin-surface;
+$text-primary: $admin-text;
+$text-secondary: $admin-text-muted;
+$border: $admin-border;
+$success: $admin-success;
+$warning: $admin-warning;
+$danger: $admin-danger;
+$info: $admin-info;
 
 // ----------------------------------------------------------------------------
 // 4. DARK THEME PALETTE
-// Preserves Aubergine & Gold brand identity on warm dark surfaces
 // ----------------------------------------------------------------------------
-$dark-primary: #9D5390;
-$dark-primary-hover: #B365A4;
-$dark-primary-soft: rgba(157, 83, 144, 0.22);
+$dark-primary: #B365A4;
+$dark-primary-hover: #C57BB7;
+$dark-primary-soft: rgba(179, 101, 164, 0.18);
 
 $dark-accent: #D4B473;
-$dark-accent-soft: rgba(212, 180, 115, 0.22);
+$dark-accent-soft: rgba(212, 180, 115, 0.18);
 
 $dark-background: #141113;
 $dark-surface: #1E191D;
 $dark-surface-elevated: #282226;
 
-$dark-text-primary: #F5F3F5;
+$dark-text-primary: #F7F5F3;
 $dark-text-secondary: #A89FA6;
 $dark-border: #352B33;
 
 $dark-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
 
 // ----------------------------------------------------------------------------
-// 5. STRUCTURAL TOKENS
+// 5. STRUCTURAL TOKENS (Precise, clean luxury console)
 // ----------------------------------------------------------------------------
-// Border Radius
 $radius-xs: 4px;
 $radius-sm: 6px;
-$radius-md: 10px;
-$radius-lg: 14px;
-$radius-xl: 20px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-xl: 16px;
 $radius-full: 9999px;
 
 // Spacing
@@ -74,13 +106,13 @@ $spacing-lg: 1.5rem;   // 24px
 $spacing-xl: 2rem;     // 32px
 $spacing-2xl: 3rem;    // 48px
 
-// Shadows
-$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-$shadow-card: 0 4px 6px -1px rgba(76, 29, 69, 0.05), 0 2px 4px -2px rgba(76, 29, 69, 0.05);
-$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-$shadow-lg: 0 10px 15px -3px rgba(76, 29, 69, 0.08), 0 4px 6px -4px rgba(76, 29, 69, 0.04);
+// Shadows: subtle, restrained, no excessive SaaS elevation
+$shadow-sm: 0 1px 2px 0 rgba(33, 24, 32, 0.04);
+$shadow-card: 0 1px 3px 0 rgba(33, 24, 32, 0.04), 0 1px 2px -1px rgba(33, 24, 32, 0.02);
+$shadow-md: 0 4px 6px -1px rgba(33, 24, 32, 0.05), 0 2px 4px -2px rgba(33, 24, 32, 0.03);
+$shadow-lg: 0 10px 15px -3px rgba(33, 24, 32, 0.06), 0 4px 6px -4px rgba(33, 24, 32, 0.03);
 
 // Transitions
 $transition-fast: 0.15s ease;
-$transition-base: 0.2s ease;
-$transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-base: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+$transition-smooth: 0.3s cubic-bezier(0.16, 1, 0.3, 1);

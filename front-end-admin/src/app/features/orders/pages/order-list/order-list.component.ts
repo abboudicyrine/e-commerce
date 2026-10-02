@@ -10,6 +10,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmationService } from 'primeng/api';
+import { ActivatedRoute } from '@angular/router';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ToastService } from '@/app/core/ui/toast.service';
@@ -41,6 +42,7 @@ export class OrderListComponent implements OnInit {
     private readonly orderService = inject(OrderService);
     private readonly confirmationService = inject(ConfirmationService);
     private readonly toastService = inject(ToastService);
+    private readonly route = inject(ActivatedRoute);
 
     orders = signal<Order[]>([]);
     selectedStatus = signal<string>('ALL');
@@ -67,14 +69,38 @@ export class OrderListComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadOrders();
+        this.listenToQueryParams();
+    }
+
+    private listenToQueryParams(): void {
+        this.route.queryParams.subscribe((params) => {
+            const orderIdStr = params['orderId'];
+            if (orderIdStr) {
+                const targetId = Number(orderIdStr);
+                const found = this.orders().find((o) => o.id === targetId);
+                if (found) {
+                    this.openDetails(found);
+                }
+            }
+        });
     }
 
     loadOrders(): void {
         this.loading.set(true);
         this.orderService.getAll().subscribe({
             next: (response) => {
-                this.orders.set(response.data || []);
+                const list = response.data || [];
+                this.orders.set(list);
                 this.loading.set(false);
+
+                const orderIdStr = this.route.snapshot.queryParamMap.get('orderId');
+                if (orderIdStr) {
+                    const targetId = Number(orderIdStr);
+                    const found = list.find((o) => o.id === targetId);
+                    if (found) {
+                        this.openDetails(found);
+                    }
+                }
             },
             error: (err) => {
                 this.loading.set(false);

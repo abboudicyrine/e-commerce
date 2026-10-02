@@ -46,17 +46,47 @@
     // Storefront Luxury Semantic Tokens (Dark Mode)
     --storefront-background: #{$storefront-dark-bg};
     --storefront-surface: #{$storefront-dark-surface};
+    --storefront-surface-muted: #{$storefront-dark-surface-muted};
     --storefront-text: #{$storefront-dark-text};
     --storefront-text-secondary: #{$storefront-dark-text-secondary};
-    --storefront-text-muted: #8E858C;
+    --storefront-text-muted: #{$storefront-dark-text-muted};
     --storefront-border: #{$storefront-dark-border};
+    --storefront-border-strong: #{$storefront-dark-border-strong};
     --storefront-border-subtle: #{$storefront-dark-border-subtle};
-    --storefront-accent: #{$dark-accent};
-    --storefront-accent-soft: #{$dark-accent-soft};
-    --storefront-aubergine: #{$dark-primary};
+    --storefront-accent: #{$storefront-dark-accent};
+    --storefront-accent-hover: #{$storefront-dark-accent-hover};
+    --storefront-accent-soft: #{$storefront-dark-accent-soft};
+    --storefront-aubergine: #{$storefront-dark-aubergine};
+    --storefront-aubergine-hover: #{$storefront-dark-aubergine-hover};
+    --storefront-cta-dark: #{$storefront-dark-accent};
+    --storefront-cta-dark-hover: #{$storefront-dark-accent-hover};
+
     --storefront-header-overlay-text: #FFFFFF;
     --storefront-header-overlay-border: rgba(255, 255, 255, 0.18);
     --storefront-header-scrolled-bg: rgba(17, 14, 17, 0.94);
     --storefront-header-scrolled-text: #{$storefront-dark-text};
     --storefront-header-scrolled-border: rgba(255, 255, 255, 0.08);
+
+    // Storefront Unified Aliases (--store-*) in Dark Mode
+    --store-bg: var(--storefront-background);
+    --store-surface: var(--storefront-surface);
+    --store-surface-muted: var(--storefront-surface-muted);
+    --store-text: var(--storefront-text);
+    --store-text-muted: var(--storefront-text-muted);
+    --store-text-secondary: var(--storefront-text-secondary);
+    --store-border: var(--storefront-border);
+    --store-border-strong: var(--storefront-border-strong);
+    --store-border-subtle: var(--storefront-border-subtle);
+    --store-accent: var(--storefront-accent);
+    --store-accent-hover: var(--storefront-accent-hover);
+    --store-accent-soft: var(--storefront-accent-soft);
+    --store-primary: var(--storefront-cta-dark);
+    --store-primary-hover: var(--storefront-cta-dark-hover);
+    --store-aubergine: var(--storefront-aubergine);
+    --store-radius-xs: #{$store-radius-xs};
+    --store-radius-sm: #{$store-radius-sm};
+    --store-font-display: 'Playfair Display', Georgia, serif;
+    --store-font-body: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --store-transition: #{$transition-smooth};
 }
+

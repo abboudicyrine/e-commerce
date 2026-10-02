@@ -4,7 +4,7 @@
         <span class="shop-eyebrow">MAISON M</span>
         <h1 class="shop-title">LA COLLECTION</h1>
         <p class="shop-subtitle">
-            Découvrez les créations Maison M, façonnées avec rigueur et raffinement pour accompagner le quotidien.
+            Découvrez les pièces Maison M, pensées pour accompagner le quotidien.
         </p>
         <div class="shop-ornament" aria-hidden="true">
             <span class="line"></span>
@@ -41,12 +41,11 @@
 
             <!-- Minimalist Luxury Search Field -->
             <div class="shop-search-wrapper">
-                <i class="pi pi-search search-icon" aria-hidden="true"></i>
                 <input 
                     type="text" 
                     [value]="searchQuery()"
                     (input)="onSearchChange($event)"
-                    placeholder="Rechercher une pièce..."
+                    placeholder="Rechercher..."
                     aria-label="Rechercher dans la collection"
                     class="luxury-search-input" />
 
@@ -58,6 +57,8 @@
                         aria-label="Effacer la recherche">
                         <i class="pi pi-times"></i>
                     </button>
+                } @else {
+                    <i class="pi pi-search search-icon" aria-hidden="true"></i>
                 }
             </div>
         </section>

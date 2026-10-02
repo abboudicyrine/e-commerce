@@ -1,8 +1,8 @@
 .page-header-container {
-    margin-bottom: var(--app-spacing-lg);
+    margin-bottom: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: var(--app-spacing-xs);
+    gap: 0.25rem;
 }
 
 .page-header-top {
@@ -10,7 +10,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--app-spacing-md);
+    gap: 1rem;
 }
 
 .page-header-titles {
@@ -18,17 +18,18 @@
 }
 
 .page-header-title {
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: var(--app-text);
-    letter-spacing: -0.025em;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--admin-text);
+    letter-spacing: -0.015em;
     margin: 0;
+    line-height: 1.25;
 }
 
 .page-header-subtitle {
-    font-size: 0.875rem;
-    color: var(--app-text-secondary);
-    font-weight: 500;
+    font-size: 0.825rem;
+    color: var(--admin-text-muted);
+    font-weight: 400;
     margin: 0.25rem 0 0 0;
 }
 
@@ -42,5 +43,23 @@
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
-    font-size: 0.75rem;
+    margin-top: 0.25rem;
+
+    .p-breadcrumb-list {
+        padding: 0;
+        margin: 0;
+        font-size: 0.75rem;
+
+        .p-breadcrumb-item-label,
+        .p-breadcrumb-item-link {
+            color: var(--admin-text-muted) !important;
+            font-weight: 400;
+        }
+
+        .p-breadcrumb-separator {
+            color: var(--admin-border) !important;
+            font-size: 0.65rem;
+            margin: 0 0.35rem;
+        }
+    }
 }

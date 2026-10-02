@@ -1,26 +1,30 @@
 :root[class*='app-dark'],
 .app-dark {
-    --surface-ground: var(--app-background);
-    --code-background: var(--app-surface-elevated);
-    --code-color: var(--app-text);
+    --surface-ground: var(--admin-bg);
+    --code-background: var(--admin-surface-muted);
+    --code-color: var(--admin-text);
 
-    --onas-bg-card: var(--app-surface);
+    --onas-bg-card: var(--admin-surface);
     --onas-bg-card-rgb: 30, 25, 29;
-    --onas-bg-soft: var(--app-surface-elevated);
-    --onas-border-card: var(--app-border);
-    --onas-border-subtle: var(--app-border);
-    --onas-text-title: var(--app-text);
-    --onas-text-body: var(--app-text);
-    --onas-text-muted: var(--app-text-secondary);
-    --onas-text-muted-alt: var(--app-text-secondary);
+    --onas-bg-soft: var(--admin-surface-muted);
+    --onas-border-card: var(--admin-border);
+    --onas-border-subtle: var(--admin-border);
+    --onas-text-title: var(--admin-text);
+    --onas-text-body: var(--admin-text);
+    --onas-text-muted: var(--admin-text-muted);
+    --onas-text-muted-alt: var(--admin-text-muted);
 
-    --onas-ui-hover: var(--app-primary-soft);
-    --onas-ui-border-hover: var(--app-border);
-    --onas-ui-bg-pill: var(--app-surface-elevated);
-    --onas-ui-text-accent: var(--app-accent);
-    --onas-ui-text-title: var(--app-text);
-    --onas-ui-gradient-pill: linear-gradient(135deg, var(--app-surface-elevated), var(--app-surface));
+    --onas-ui-hover: var(--admin-sidebar-hover);
+    --onas-ui-border-hover: var(--admin-border);
+    --onas-ui-bg-pill: var(--admin-surface-muted);
+    --onas-ui-text-accent: var(--admin-accent);
+    --onas-ui-text-title: var(--admin-text);
+    --onas-ui-gradient-pill: var(--admin-surface-muted);
 
-    --p-content-background: var(--app-surface);
-    --p-content-border-color: var(--app-border);
+    --onas-table-header-bg: var(--admin-surface-muted);
+    --onas-table-header-bg-alt: rgba(255, 255, 255, 0.05);
+    --onas-table-header-text: var(--admin-text-muted);
+
+    --p-content-background: var(--admin-surface);
+    --p-content-border-color: var(--admin-border);
 }

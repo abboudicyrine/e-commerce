@@ -1,86 +1,241 @@
 // ============================================================================
-// PRIMENG HARMONIZATION
+// PRIMENG HARMONIZATION — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 
-// Primary Buttons
+// ----------------------------------------------------------------------------
+// 1. BUTTONS
+// ----------------------------------------------------------------------------
 .p-button-primary,
 .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-text):not(.p-button-outlined) {
-    background-color: var(--app-primary) !important;
-    border-color: var(--app-primary) !important;
+    background-color: var(--admin-brand) !important;
+    border-color: var(--admin-brand) !important;
     color: #ffffff !important;
+    font-weight: 500 !important;
+    border-radius: var(--app-radius-sm) !important;
+    box-shadow: none !important;
+    transition: background-color var(--app-transition), border-color var(--app-transition);
 
     &:enabled:hover {
-        background-color: var(--app-primary-hover) !important;
-        border-color: var(--app-primary-hover) !important;
+        background-color: var(--admin-brand-hover) !important;
+        border-color: var(--admin-brand-hover) !important;
     }
 
     &:enabled:active {
-        background-color: var(--app-primary-hover) !important;
-        border-color: var(--app-primary-hover) !important;
+        background-color: var(--admin-brand-hover) !important;
+        border-color: var(--admin-brand-hover) !important;
     }
 }
 
 // Outlined & Text Primary Buttons
 .p-button.p-button-outlined.p-button-primary {
     background: transparent !important;
-    color: var(--app-primary) !important;
-    border-color: var(--app-primary) !important;
+    color: var(--admin-brand) !important;
+    border-color: var(--admin-border) !important;
 
     &:enabled:hover {
-        background-color: var(--app-primary-soft) !important;
+        background-color: var(--admin-brand-soft) !important;
+        border-color: var(--admin-brand) !important;
     }
 }
 
 .p-button.p-button-text.p-button-primary {
     background: transparent !important;
-    color: var(--app-primary) !important;
+    color: var(--admin-brand) !important;
 
     &:enabled:hover {
-        background-color: var(--app-primary-soft) !important;
+        background-color: var(--admin-brand-soft) !important;
     }
 }
 
-// Form Controls: InputText, Textarea, Select
-.p-inputtext:enabled:focus,
-.p-textarea:enabled:focus,
-.p-select:not(.p-disabled).p-focus {
-    border-color: var(--app-primary) !important;
-    box-shadow: 0 0 0 0.2rem rgba(76, 29, 69, 0.15) !important;
+// Neutral Outlined / Secondary Buttons
+.p-button.p-button-outlined.p-button-secondary,
+.p-button.p-button-secondary {
+    background-color: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+    border-color: var(--admin-border) !important;
+    font-weight: 500 !important;
+    border-radius: var(--app-radius-sm) !important;
+
+    &:enabled:hover {
+        background-color: var(--admin-surface-muted) !important;
+        border-color: var(--admin-text-muted) !important;
+        color: var(--admin-text) !important;
+    }
+}
+
+// Table / Inline Action Buttons (clean icon buttons)
+.p-button.p-button-text.p-button-rounded {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    padding: 0 !important;
+    color: var(--admin-text-muted) !important;
+
+    &:enabled:hover {
+        background-color: var(--admin-surface-muted) !important;
+        color: var(--admin-text) !important;
+    }
+
+    &.p-button-danger {
+        color: var(--admin-text-muted) !important;
+        &:enabled:hover {
+            background-color: var(--admin-danger-soft) !important;
+            color: var(--admin-danger) !important;
+        }
+    }
+
+    &.p-button-success {
+        color: var(--admin-text-muted) !important;
+        &:enabled:hover {
+            background-color: var(--admin-success-soft) !important;
+            color: var(--admin-success) !important;
+        }
+    }
+
+    &.p-button-info {
+        color: var(--admin-text-muted) !important;
+        &:enabled:hover {
+            background-color: var(--admin-brand-soft) !important;
+            color: var(--admin-brand) !important;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 2. FORMS & INPUTS
+// ----------------------------------------------------------------------------
+.p-inputtext,
+.p-textarea,
+.p-select {
+    border-color: var(--admin-border) !important;
+    background-color: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+    border-radius: var(--app-radius-sm) !important;
+    font-size: 0.875rem !important;
+    transition: border-color var(--app-transition), box-shadow var(--app-transition);
+
+    &:enabled:focus,
+    &:not(.p-disabled).p-focus {
+        border-color: var(--admin-brand) !important;
+        box-shadow: 0 0 0 2px rgba(76, 29, 69, 0.12) !important;
+    }
 }
 
 // ToggleSwitch
 .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
-    background: var(--app-primary) !important;
+    background: var(--admin-brand) !important;
 }
 
 // Checkbox
 .p-checkbox.p-checkbox-checked .p-checkbox-box {
-    background: var(--app-primary) !important;
-    border-color: var(--app-primary) !important;
+    background: var(--admin-brand) !important;
+    border-color: var(--admin-brand) !important;
 }
 
-// Paginator
+// ----------------------------------------------------------------------------
+// 3. PAGINATOR
+// ----------------------------------------------------------------------------
 .p-paginator {
-    background: var(--app-surface) !important;
-    border-color: var(--app-border) !important;
+    background: transparent !important;
+    border-color: var(--admin-border) !important;
+    padding: 0.75rem 1rem !important;
+    font-size: 0.825rem !important;
 
-    .p-paginator-page.p-paginator-page-selected {
-        background: var(--app-primary) !important;
-        color: #ffffff !important;
+    .p-paginator-current {
+        color: var(--admin-text-muted) !important;
+    }
+
+    .p-paginator-page {
+        min-width: 2rem !important;
+        height: 2rem !important;
+        border-radius: var(--app-radius-sm) !important;
+        font-weight: 500 !important;
+        color: var(--admin-text) !important;
+
+        &.p-paginator-page-selected {
+            background: var(--admin-brand) !important;
+            color: #ffffff !important;
+        }
+
+        &:not(.p-paginator-page-selected):hover {
+            background: var(--admin-surface-muted) !important;
+        }
+    }
+
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+        min-width: 2rem !important;
+        height: 2rem !important;
+        border-radius: var(--app-radius-sm) !important;
+        color: var(--admin-text-muted) !important;
+
+        &:not(.p-disabled):hover {
+            background: var(--admin-surface-muted) !important;
+            color: var(--admin-text) !important;
+        }
     }
 }
 
-// Tags
-.p-tag.p-tag-primary {
-    background: var(--app-primary-soft) !important;
-    color: var(--app-primary) !important;
+// ----------------------------------------------------------------------------
+// 4. STATUS TAGS & BADGES
+// ----------------------------------------------------------------------------
+.p-tag {
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.03em !important;
+    padding: 0.2rem 0.65rem !important;
+    border-radius: var(--app-radius-sm) !important;
+    border: 1px solid transparent !important;
+
+    &.p-tag-success {
+        background-color: var(--admin-success-soft) !important;
+        color: var(--admin-success) !important;
+        border-color: var(--admin-success-border) !important;
+    }
+
+    &.p-tag-warn,
+    &.p-tag-warning {
+        background-color: var(--admin-warning-soft) !important;
+        color: var(--admin-warning) !important;
+        border-color: var(--admin-warning-border) !important;
+    }
+
+    &.p-tag-danger {
+        background-color: var(--admin-danger-soft) !important;
+        color: var(--admin-danger) !important;
+        border-color: var(--admin-danger-border) !important;
+    }
+
+    &.p-tag-info {
+        background-color: var(--admin-info-soft) !important;
+        color: var(--admin-info) !important;
+        border-color: var(--admin-info-border) !important;
+    }
+
+    &.p-tag-primary {
+        background-color: var(--admin-brand-soft) !important;
+        color: var(--admin-brand) !important;
+        border-color: rgba(76, 29, 69, 0.15) !important;
+    }
 }
 
-// Tooltips
+// ----------------------------------------------------------------------------
+// 5. TOOLTIPS & TOASTS
+// ----------------------------------------------------------------------------
 .p-tooltip .p-tooltip-text {
-    background: var(--app-text) !important;
-    color: var(--app-surface) !important;
-    border-radius: var(--app-radius-sm);
-    font-size: 0.8rem;
+    background: var(--admin-text) !important;
+    color: #ffffff !important;
+    border-radius: var(--app-radius-sm) !important;
+    font-size: 0.75rem !important;
+    padding: 0.35rem 0.65rem !important;
+    box-shadow: var(--app-shadow-md) !important;
+}
+
+.p-toast .p-toast-message {
+    border-radius: var(--app-radius-md) !important;
+    box-shadow: var(--app-shadow-lg) !important;
+    border-width: 1px !important;
+    font-size: 0.875rem !important;
 }

@@ -3,44 +3,45 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 3rem 1.5rem;
+    padding: 3.5rem 1.5rem;
     text-align: center;
-    background-color: var(--app-surface);
-    border-radius: var(--app-radius-lg);
-    border: 2px dashed var(--app-border);
+    background-color: var(--admin-surface);
+    border-radius: var(--app-radius-md);
+    border: 1px dashed var(--admin-border);
 }
 
 .empty-state-icon-wrapper {
-    width: 5rem;
-    height: 5rem;
+    width: 3.75rem;
+    height: 3.75rem;
     border-radius: var(--app-radius-full);
-    background-color: var(--app-primary-soft);
+    background-color: var(--admin-surface-muted);
+    border: 1px solid var(--admin-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .empty-state-icon {
-    font-size: 2.25rem;
-    color: var(--app-primary);
+    font-size: 1.5rem;
+    color: var(--admin-text-muted);
 }
 
 .empty-state-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--app-text);
-    margin: 0 0 0.5rem 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--admin-text);
+    margin: 0 0 0.35rem 0;
 }
 
 .empty-state-description {
-    font-size: 0.875rem;
-    color: var(--app-text-secondary);
-    max-width: 28rem;
+    font-size: 0.825rem;
+    color: var(--admin-text-muted);
+    max-width: 26rem;
     line-height: 1.5;
     margin: 0;
 }
 
 .empty-state-actions {
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
 }

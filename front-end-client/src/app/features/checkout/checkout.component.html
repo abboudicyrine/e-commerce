@@ -4,9 +4,12 @@
         <!-- SUCCESS STATE: ORDER CONFIRMED BY BACKEND (PENDING)            -->
         <!-- ============================================================== -->
         <header class="checkout-header text-center mb-10 sm:mb-14">
+            <div class="w-12 h-12 rounded-full border border-[var(--store-border,var(--app-border))] text-[var(--store-accent,#C6A15B)] flex items-center justify-center mx-auto mb-4">
+                <i class="pi pi-check text-base"></i>
+            </div>
             <span class="checkout-kicker">MAISON M</span>
-            <h1 class="checkout-title">COMMANDE ENREGISTRÉE</h1>
-            <p class="checkout-subtitle">Merci pour votre confiance. Notre atelier prépare votre commande avec le plus grand soin.</p>
+            <h1 class="checkout-title">MERCI POUR VOTRE COMMANDE</h1>
+            <p class="checkout-subtitle">Votre commande a bien été enregistrée. Notre équipe vous contactera pour la confirmer.</p>
             <div class="checkout-separator" aria-hidden="true">
                 <span class="sep-line"></span>
                 <span class="sep-diamond">◆</span>
@@ -16,18 +19,7 @@
 
         <div class="max-w-2xl mx-auto px-4">
             <div class="checkout-box checkout-success-box p-6 sm:p-10">
-                <!-- Status Banner -->
-                <div class="flex flex-col items-center text-center pb-8 border-b border-[var(--store-border,var(--app-border))]">
-                    <div class="w-12 h-12 rounded-full border border-[var(--store-text,var(--app-text))] flex items-center justify-center mb-4 text-[var(--store-text,var(--app-text))]">
-                        <i class="pi pi-check text-lg"></i>
-                    </div>
-                    <h2 class="text-lg sm:text-xl font-normal tracking-[0.08em] text-[var(--store-text,var(--app-text))] m-0 uppercase">
-                        Votre commande est confirmée
-                    </h2>
-                    <p class="text-sm text-[var(--store-text-muted,var(--app-text-secondary))] mt-2 mb-0 max-w-md font-light leading-relaxed">
-                        Un conseiller Maison M prendra contact avec vous par téléphone pour valider l'expédition.
-                    </p>
-                </div>
+                <!-- Status Details -->
 
                 <!-- Order Reference & Status Details -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-6 py-8 border-b border-[var(--store-border,var(--app-border))] text-sm">

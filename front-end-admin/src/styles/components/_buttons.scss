@@ -1,5 +1,5 @@
 // ============================================================================
-// BUTTON CONVENTIONS
+// BUTTON CONVENTIONS — MAISON M LUXURY ADMIN CONSOLE
 // front-end-admin
 // ============================================================================
 @use '../theme/tokens' as *;
@@ -9,23 +9,44 @@
     align-items: center;
     justify-content: center;
     gap: var(--app-spacing-sm);
-    padding: 0.625rem 1.25rem;
-    border-radius: var(--app-radius-md);
-    background-color: var(--app-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--app-radius-sm);
+    background-color: var(--admin-brand);
     color: #ffffff;
-    font-weight: 600;
-    font-size: 0.875rem;
-    border: 1px solid var(--app-primary);
+    font-weight: 500;
+    font-size: 0.85rem;
+    border: 1px solid var(--admin-brand);
     cursor: pointer;
-    transition: background-color var(--app-transition), border-color var(--app-transition), transform 0.1s ease;
+    transition: background-color var(--app-transition), border-color var(--app-transition);
 
     &:hover {
-        background-color: var(--app-primary-hover);
-        border-color: var(--app-primary-hover);
+        background-color: var(--admin-brand-hover);
+        border-color: var(--admin-brand-hover);
     }
 
     &:active {
-        transform: scale(0.98);
+        background-color: var(--admin-brand-hover);
+    }
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-spacing-sm);
+    padding: 0.5rem 1rem;
+    border-radius: var(--app-radius-sm);
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
+    font-weight: 500;
+    font-size: 0.85rem;
+    border: 1px solid var(--admin-border);
+    cursor: pointer;
+    transition: background-color var(--app-transition), border-color var(--app-transition);
+
+    &:hover {
+        background-color: var(--admin-surface-muted);
+        border-color: var(--admin-text-muted);
     }
 }
 
@@ -34,15 +55,15 @@
     align-items: center;
     justify-content: center;
     gap: var(--app-spacing-sm);
-    padding: 0.625rem 1.25rem;
-    border-radius: var(--app-radius-md);
-    background-color: var(--app-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--app-radius-sm);
+    background-color: var(--admin-accent);
     color: #ffffff;
-    font-weight: 600;
-    font-size: 0.875rem;
-    border: 1px solid var(--app-accent);
+    font-weight: 500;
+    font-size: 0.85rem;
+    border: 1px solid var(--admin-accent);
     cursor: pointer;
-    transition: background-color var(--app-transition), opacity var(--app-transition);
+    transition: opacity var(--app-transition);
 
     &:hover {
         opacity: 0.9;
@@ -54,17 +75,18 @@
     align-items: center;
     justify-content: center;
     gap: var(--app-spacing-sm);
-    padding: 0.625rem 1.25rem;
-    border-radius: var(--app-radius-md);
+    padding: 0.5rem 1rem;
+    border-radius: var(--app-radius-sm);
     background-color: transparent;
-    color: var(--app-primary);
-    font-weight: 600;
-    font-size: 0.875rem;
-    border: 1px solid var(--app-primary);
+    color: var(--admin-brand);
+    font-weight: 500;
+    font-size: 0.85rem;
+    border: 1px solid var(--admin-border);
     cursor: pointer;
-    transition: background-color var(--app-transition), color var(--app-transition);
+    transition: background-color var(--app-transition), border-color var(--app-transition);
 
     &:hover {
-        background-color: var(--app-primary-soft);
+        background-color: var(--admin-brand-soft);
+        border-color: var(--admin-brand);
     }
 }

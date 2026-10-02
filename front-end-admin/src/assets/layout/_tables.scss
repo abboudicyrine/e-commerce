@@ -1,102 +1,120 @@
-/* ============================================================
-   ONAS Global Table Theme Polish
-   To change table colors, modify variables in:
-   sakai-angular21/src/assets/layout/variables/_common.scss
-   ============================================================ */
+// ============================================================================
+// MAISON M — LUXURY ADMIN DATA TABLE THEME
+// front-end-admin
+// ============================================================================
 
 .p-datatable {
+    background: var(--admin-surface);
+    border-radius: var(--app-radius-md);
+    overflow: hidden;
+
     &.p-datatable-sm {
         .p-datatable-thead > tr > th {
-            padding: 1.25rem 1.5rem; /* Professional thicker header */
+            padding: 0.75rem 1rem;
+        }
+        .p-datatable-tbody > tr > td {
+            padding: 0.75rem 1rem !important;
         }
     }
 
     .p-datatable-thead > tr > th {
-        background: linear-gradient(135deg, var(--onas-table-header-bg), var(--onas-table-header-bg-alt));
-        color: var(--onas-table-header-text) !important;
-        font-weight: 900 !important;
+        background: var(--admin-bg) !important;
+        color: var(--admin-text-muted) !important;
+        font-weight: 500 !important;
         font-size: 0.75rem !important;
         text-transform: uppercase !important;
-        letter-spacing: 0.15em !important;
+        letter-spacing: 0.06em !important;
         border: 0 !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-bottom: 1px solid var(--admin-border) !important;
         white-space: nowrap;
-        transition: all 0.3s ease;
+        padding: 0.875rem 1.25rem;
         text-align: start;
+        transition: background-color var(--app-transition), color var(--app-transition);
 
-        /* Specific styling for the first and last headers to support container rounding */
         &:first-child {
-            border-start-start-radius: 10px;
+            border-start-start-radius: 0;
         }
         &:last-child {
-            border-start-end-radius: 10px;
+            border-start-end-radius: 0;
         }
 
         /* Hover effect for sortable headers */
         &.p-sortable-column:hover {
-            background: var(--onas-table-header-bg-alt) !important;
-            color: var(--onas-table-header-text) !important;
-            filter: brightness(1.1);
+            background: var(--admin-surface-muted) !important;
+            color: var(--admin-text) !important;
         }
 
         &.p-sortable-column.p-highlight {
-            background: var(--onas-table-header-bg-alt) !important;
-            color: var(--onas-table-header-text) !important;
+            background: var(--admin-surface-muted) !important;
+            color: var(--admin-brand) !important;
         }
 
         .p-sortable-column-icon {
-            color: rgba(255, 255, 255, 0.6) !important;
-            margin-inline-start: 0.75rem;
+            color: var(--admin-text-muted) !important;
+            margin-inline-start: 0.5rem;
             font-size: 0.7rem;
         }
     }
 
     .p-datatable-tbody > tr {
-        background-color: transparent;
-        transition: all 0.2s ease;
+        background-color: var(--admin-surface);
+        transition: background-color var(--app-transition);
 
         &:hover {
-            background-color: var(--onas-ui-hover) !important;
-            transform: scale(1.001);
-            box-shadow: inset 1px 0 0 var(--onas-ui-border-hover);
+            background-color: var(--admin-surface-muted) !important;
         }
 
         > td {
-            padding: 1rem 1.5rem !important;
-            border-color: var(--surface-border) !important;
-            font-size: 0.9rem;
+            padding: 0.875rem 1.25rem !important;
+            border-color: var(--admin-border) !important;
+            border-bottom: 1px solid var(--admin-border) !important;
+            font-size: 0.85rem;
+            color: var(--admin-text);
             text-align: start;
+            vertical-align: middle;
+        }
+
+        &:last-child > td {
+            border-bottom: 0 !important;
         }
     }
 }
 
-/* Dark Mode Overrides for Table Body */
+/* Dark Mode Support for Tables */
 .app-dark {
     .p-datatable {
-        .p-datatable-tbody > tr {
-            &:hover {
-                background-color: var(--app-primary-soft) !important;
-                box-shadow: inset 4px 0 0 var(--app-accent);
+        background: var(--admin-surface);
+
+        .p-datatable-thead > tr > th {
+            background: var(--admin-surface-muted) !important;
+            color: var(--admin-text-muted) !important;
+            border-bottom-color: var(--admin-border) !important;
+
+            &.p-sortable-column:hover {
+                background: rgba(255, 255, 255, 0.05) !important;
+                color: var(--admin-text) !important;
             }
-            
+
+            .p-sortable-column-icon {
+                color: var(--admin-text-muted) !important;
+            }
+        }
+
+        .p-datatable-tbody > tr {
+            background-color: var(--admin-surface);
+
+            &:hover {
+                background-color: rgba(255, 255, 255, 0.04) !important;
+            }
+
             > td {
-                border-color: var(--surface-border) !important;
+                border-color: var(--admin-border) !important;
             }
         }
     }
 }
 
-[dir="rtl"] {
-    .p-datatable .p-datatable-tbody > tr:hover {
-        box-shadow: inset -1px 0 0 var(--onas-ui-border-hover);
-    }
-    
-    .app-dark .p-datatable .p-datatable-tbody > tr:hover {
-        box-shadow: inset -4px 0 0 var(--onas-table-header-bg-alt);
-    }
-}
-
-/* Responsive Micro-Polish for Tables */
+/* Responsive Table Support */
 @media (max-width: 991px) {
     .p-datatable {
         &.p-datatable-stack {
@@ -105,14 +123,13 @@
             }
             .p-datatable-tbody > tr > td {
                 .p-column-title {
-                    font-weight: 800;
-                    color: var(--onas-table-header-bg);
-                    margin-bottom: 0.5rem;
+                    font-weight: 600;
+                    color: var(--admin-text-muted);
+                    margin-bottom: 0.25rem;
                     display: block;
                     text-transform: uppercase;
                     font-size: 0.65rem;
-                    letter-spacing: 0.1em;
-                    text-align: start;
+                    letter-spacing: 0.05em;
                 }
             }
         }

@@ -595,6 +595,52 @@ Both frontends have been initialized and aligned with the architectural referenc
   * Compilation : `npm run build` dans `front-end-admin` réussi à 100% avec 0 erreur (chunk `stock-list-component`).
   * Non-régression : `npm run build` dans `front-end-client` validé avec 0 erreur.
 
+### `Module Notifications Admin (Maison M — Étape 1)` (Backend & Front Admin) — DONE
+* **Architecture Backend (`ecommerce-api`)** :
+  * **Entité persistante `Notification`** (table `notifications`) : `id`, `type`, `title`, `message`, `read` (colonne `is_read`, défaut `false`), relation `@ManyToOne(fetch = FetchType.LAZY) Order order`, `orderReference` (VARCHAR 50), et `createdAt` (`@CreationTimestamp`).
+  * **Enum `NotificationType`** : `NEW_ORDER` uniquement pour cette première étape.
+  * **DTO unique `NotificationDto`** : `id`, `type`, `title`, `message`, `read` (avec `@JsonProperty("read")`), `orderId`, `orderReference`, `createdAt`.
+  * **Repository `NotificationRepository`** :
+    * `findAllByOrderByCreatedAtDesc()` (historique complet du plus récent au plus ancien).
+    * `countByReadFalse()` (compteur souverain de notifications non lues).
+    * `@Modifying @Query("UPDATE Notification n SET n.read = true WHERE n.read = false") int markAllAsRead()`.
+  * **Service `NotificationService`** :
+    * `createNewOrderNotification(Order order)` : déclenché automatiquement lors de la création d'une nouvelle commande client. Stocke la référence réelle générée par le backend (`CMD-YYYY-XXXX`).
+    * `findAll()`, `countUnread()`, `markAsRead(Long id)`, `markAllAsRead()`.
+  * **Intégration transactionnelle Order** :
+    * Appel inséré dans `OrderService.createOrder` immédiatement après `orderRepository.save(order)` sous la même transaction. Rollback atomique garanti en cas d'erreur de commande.
+    * Zéro altération du workflow métier de Order : statut `PENDING` préservé, stock inchangé, Cart/Checkout inchangés.
+  * **Endpoints REST Admin (`AdminNotificationController`)** sécurisés par `ROLE_ADMIN` :
+    * `GET /api/admin/notifications` : historique chronologique descendant.
+    * `GET /api/admin/notifications/unread-count` : compteur non lues.
+    * `PUT /api/admin/notifications/{id}/read` : passage à `read = true` (la notification reste en base).
+    * `PUT /api/admin/notifications/read-all` : passage de toutes les notifications à `read = true`.
+  * **Exclusions strictes respectées** : Aucun service d'email, aucune configuration SMTP, pas de WebSocket, pas de SSE, pas de suppression automatique / cron de purge.
+* **Architecture Frontend Admin (`front-end-admin`)** :
+  * **Feature dédiée** : `src/app/features/notifications/` (`models/notification.model.ts`, `services/notification.service.ts`, `pages/notification-list/`, `notifications.routes.ts`).
+  * **Service réactif `NotificationService`** :
+    * Gestion de l'état avec Angular Signals (`notifications`, `unreadCount`, `loading`).
+    * Méthodes `getNotifications()`, `getUnreadCount()`, `markAsRead(id)`, `markAllAsRead()`, `loadNotifications()`, `loadUnreadCount()`.
+    * Mise à jour réactive automatique du signal `unreadCount` lors des marquages comme lu.
+  * **Cloche & Dropdown Topbar (`AppTopbarComponent`)** :
+    * Bouton cloche `pi pi-bell` avec badge dynamique `unreadCount` (masqué automatiquement si `unreadCount === 0`, aucun "0" affiché).
+    * Panel dropdown réactif avec en-tête ("NOTIFICATIONS" + action "Tout marquer comme lu"), liste des 5 dernières notifications (dot indicateur, titre, référence, message, date), et footer "VOIR TOUTES LES NOTIFICATIONS".
+    * Fermeture automatique au clic à l'extérieur (`@HostListener('document:click')`).
+    * Clic sur une notification : marquage comme lu + mise à jour compteur + navigation directe vers la commande concernée (`/orders?orderId=...`).
+  * **Page Notifications Complète (`/notifications`)** :
+    * En-tête de page standardisé Maison M (`app-page-header`) avec breadcrumb `Communication / Notifications`.
+    * Onglets de filtre interactifs : `[ Toutes (total) ]` et `[ Non lues (count) ]`.
+    * Action globale : bouton "Tout marquer comme lu".
+    * Rendu soigné conforme au Design System Maison M Admin (surface blanche, bordure 1px, typographie soignée, pastille dorée pour les non lues, badges discrets).
+    * **Persistance totale de l'historique** : aucune notification n'est supprimée après lecture, conservation intégrale des données.
+  * **Navigation Notification $\rightarrow$ Commande** :
+    * `OrderListComponent` écoute le paramètre de requête `orderId` (`queryParams: { orderId: ... }`) et ouvre automatiquement la modale de détails (`OrderDetailsComponent`) de la commande ciblée sans rechargement.
+  * **Intégration Menu Sidebar** :
+    * Nouvelle section "Communication" avec entrée "Notifications" (`pi pi-fw pi-bell`, routerLink `['/notifications']`).
+  * **Compilations & Vérifications** :
+    * Backend : `./mvnw compile` et `./mvnw -DskipTests package` BUILD SUCCESS.
+    * Frontend : `npm run build` réussi avec 0 erreur et 0 warning (budgets SCSS respectés).
+
 ---
 
 ## 10. Current Roadmap
@@ -622,6 +668,7 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Checkout Client (front-end-client) — Commande invité PENDING, autorité backend des montants, stock inchangé
 - Order Tracking Client (front-end-client) — Suivi public par téléphone, DTO confidentiel, prix historiques, stock intact
 - Stock Admin UI & Stock Movement History (Backend & Front Admin)
+- Module Notifications Admin persistant — Étape 1 (Backend & Front Admin)
 
 ### NEXT
 - Admin Order Confirmation & Stock Decrement (validation backend/admin)

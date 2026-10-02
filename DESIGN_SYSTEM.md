@@ -305,6 +305,55 @@ La Phase 2 achève la transformation du storefront client en étendant l'identit
 
 ---
 
+### 7.5 INTERNAL STOREFRONT PAGES (Règles Directrices Phase 2)
+
+L'harmonisation de toutes les pages intérieures du storefront (Boutique, Fiche Produit, Panier, Checkout, Confirmation, Suivi de Commande, Contact) respecte scrupuleusement la charte d'élégance éditoriale Maison M :
+
+1. **Editorial Layout & Spacing** :
+   - Conteneur global centré avec une largeur éditoriale maximale (`max-width: 1360px`, padding responsive fluide `1.25rem` mobile, `2rem` tablette, `3rem` desktop).
+   - En-tête fixe `header-solid` direct (fond ivoire/surface avec flou dynamique `backdrop-filter: blur(16px)` dès l'arrivée sur toute page intérieure).
+   - Espace supérieur calibré (`padding-top: calc(var(--app-header-height) + 1rem)`) garantissant qu'aucun titre ou contenu n'est masqué sous l'en-tête fixe.
+   - Respiration verticale généreuse (`margin-bottom: 3.5rem` à `5rem` sur les en-têtes, espacement de sections net sans marges arbitraires).
+
+2. **Minimal Cards & Quiet Surfaces** :
+   - Abandon complet des cards volumineuses de template SaaS (cartes blanches à fond opaque et grosses ombres portées).
+   - Cartes presque invisibles : fond transparent ou contrasté délicatement avec la surface (`--storefront-surface`), zéro ombre portée artificielle (`box-shadow: none`).
+   - Pour les listes (Panier, Suivi de commande), utilisation de lignes séparatrices ultra-fines au lieu d'une boîte autour de chaque item.
+
+3. **Restrained Borders & Low Radius** :
+   - Séparateurs et contours ultra-fins (1px) aux teintes minérales chaudes (`--storefront-border: rgba(33, 24, 32, 0.08)`, `--storefront-border-subtle: rgba(33, 24, 32, 0.04)`).
+   - Rayons de courbure réduits au strict minimum luxe : `0px` à `2px` (`--store-radius-xs: 2px`).
+   - Élimination des boutons pills arrondis, des inputs massifs arrondis et des badges de dashboard.
+
+4. **Typography Hierarchy** :
+   - **Display / Titres éditoriaux** : Police sérif de haute facture `Playfair Display` (`font-weight: 400`, `letter-spacing: 0.14em` à `0.18em`, micro-capitales espacées).
+   - **Kickers / Eyebrows** : Or sobre (`--storefront-accent: #C6A15B`), `letter-spacing: 0.22em`, `font-weight: 500`.
+   - **Prix** : Typographie élégante, fine (`font-weight: 500`), format monétaire tunisien strict à 3 décimales (`0,000 DT`).
+   - **Body & Labels** : Sans-sérif raffinée (`Lato`), très lisible, graisses contenues (300 / 400 / 500), évitant le style gras bold logiciel.
+
+5. **Product Imagery First** :
+   - La photographie de la maroquinerie est au centre de l'expérience d'achat.
+   - Format éditorial valorisant au ratio noble 4:5 (`aspect-ratio: 4 / 5`), `object-fit: cover`.
+   - Micro-zoom fluide au survol (`scale(1.035)`), voile de découverte délicat ("DÉCOUVRIR").
+   - Fiche produit : grande image dominante avec miniatures verticales élégantes, bascule instantanée sans requête réseau superflue.
+
+6. **Luxury Forms & Interactions** :
+   - Champs de saisie légers (bordure 1px sobre ou trait souligné minimaliste pour la recherche).
+   - Anneau de focus discret en accent Maison M (`--storefront-accent`) sans halo violet/bleu SaaS invasif.
+   - Boutons d'action principaux rectangulaires, fond noir obsidienne / aubergine profond (`--storefront-cta-dark`), typographie majuscule épurée.
+   - Sélecteur de quantité minimal `− 1 +` respectant scrupuleusement le stock disponible sans jamais dépasser `stockQuantity`.
+
+7. **Bruit Visuel Réduit & Gestion Sémantique du Stock** :
+   - Suppression du badge "EN STOCK" superflu (disponibilité implicite propre au luxe).
+   - Pastille discrète uniquement en cas de "Rupture de stock temporaire".
+   - Badges de suivi de commande restreints scrupuleusement aux 3 statuts réels du backend : `PENDING` ("En attente"), `CONFIRMED` ("Confirmée"), `CANCELLED` ("Annulée").
+
+8. **Architecture de Tokens Storefront Unifiée** :
+   - Fichier central `src/styles/theme/_tokens.scss` décliné en mappings complets dans `_light.scss` et `_dark.scss`.
+   - Support natif et harmonieux du Dark Mode (surfaces sombres chaudes teintées aubergine, zéro couleur hex hardcodée dans les composants).
+
+---
+
 ## 8. Règle Absolue de Développement des Features
 
 Pour toute future feature (Product, Order, Dashboard, Cart, Checkout, etc.) :
@@ -324,3 +373,86 @@ Pour toute future feature (Product, Order, Dashboard, Cart, Checkout, etc.) :
     border: 1px solid var(--app-border);
 }
 ```
+
+---
+
+## 9. MAISON M ADMIN DESIGN SYSTEM
+
+Le back-office Maison M adopte l'identité visuelle **Luxury Admin Console**. Tout en appartenant à l'univers Maison M, l'Admin se distingue du Storefront client : il privilégie l'efficacité opérationnelle, la densité d'information, la lisibilité et la sobriété professionnelle, évitant le sensationnalisme éditorial et les templates SaaS génériques.
+
+### 9.1 Séparation des Espaces
+- **Storefront Client** : Editorial, Fashion Luxury, Media First, haute respiration (6rem-10rem), typographie narrative, background ivoire.
+- **Admin Console** : Back-office retail de luxe, épuré, structuré, sidebar aubergine sombre fixe, surfaces de travail blanches denses et lumineuses, typographie fonctionnelle précise (500/600).
+
+### 9.2 Palette & Tokens Sémantiques Admin
+
+| Token CSS | Valeur Hex / RGBA | Rôle & Usage |
+| :--- | :--- | :--- |
+| `--admin-sidebar` | `#24121F` | Fond de la navigation latérale fixe (aubergine très sombre) |
+| `--admin-sidebar-secondary` | `#32182C` | Surface secondaire de la sidebar |
+| `--admin-sidebar-hover` | `rgba(255, 255, 255, 0.05)` | État survolé des liens de navigation |
+| `--admin-sidebar-active` | `rgba(255, 255, 255, 0.08)` | Fond de l'élément de menu actif |
+| `--admin-brand` | `#4C1D45` | Aubergine signature Maison M (boutons principaux, focus) |
+| `--admin-brand-hover` | `#632A59` | État hover des actions primaires |
+| `--admin-brand-soft` | `#F2EBF0` | Fond d'accentuation aubergine très doux |
+| `--admin-accent` | `#C6A15B` | Or / Champagne (utilisé avec parcimonie : indicateurs, badges) |
+| `--admin-accent-soft` | `rgba(198, 161, 91, 0.15)`| Fond léger de l'or |
+| `--admin-bg` | `#F7F5F3` | Fond d'écran général de la console admin |
+| `--admin-surface` | `#FFFFFF` | Surfaces de contenu (cartes, tableaux, modales) |
+| `--admin-surface-muted` | `#F1EEEC` | Fonds de survol des tableaux et contrôles secondaires |
+| `--admin-text` | `#211820` | Texte principal lisible (noir chaud) |
+| `--admin-text-muted` | `#746B72` | Texte secondaire, sous-titres, libellés |
+| `--admin-border` | `#E5DFE2` | Bordures fines ultra-discrètes (1px) |
+| `--admin-success` | `#15803D` | Succès accessible (texte vert sobre) |
+| `--admin-warning` | `#B45309` | Avertissement accessible (texte ambre sobre) |
+| `--admin-danger` | `#B91C1C` | Danger / Rupture / Erreur (texte rouge sobre) |
+| `--admin-info` | `#1D4ED8` | Information accessible (texte bleu sobre) |
+
+### 9.3 Sidebar (Navigation Latérale)
+- **Largeur fixe desktop** : `260px` de haut en bas (`100vh`), fond aubergine profond (`#24121F`).
+- **En-tête de marque** : Logo textuel sérif `MAISON M` en blanc pur avec sous-titre `ADMINISTRATION` en lettres espacées or (`#C6A15B`).
+- **Groupes de rubriques** : Petits libellés (`GÉNÉRAL`, `CATALOGUE`, `VENTES`, `ADMINISTRATION`), `font-size: 11px`, `letter-spacing: 0.15em`, uppercase, opacité `0.42`.
+- **Items de navigation** :
+  - Inactif : texte blanc translucide (`rgba(255, 255, 255, 0.75)`), icône discrète.
+  - Survol : micro-fond translucide (`rgba(255, 255, 255, 0.05)`).
+  - Actif : indicateur vertical or champagne de 3px sur le bord gauche, fond subtil (`rgba(255, 255, 255, 0.08)`), texte blanc pur.
+  - Zéro carte volumineuse, zéro bouton pill saturé.
+
+### 9.4 Topbar
+- **Fond** : Blanc pur (`#FFFFFF`), bordure inférieure ultra-fine (`1px solid #E5DFE2`), hauteur `4rem` (64px).
+- **Gauche** : Bouton hamburger de bascule (drawer mobile ou repli desktop), fil d'Ariane contextuel (`Back-Office / Maison M`).
+- **Droite** : Bascule mode clair/sombre, pilule profil administrateur avec avatar initial, nom dynamique issu du token JWT, libellé `Administrateur`, et bouton déconnexion.
+
+### 9.5 Page Headers
+- Typographie précise : titre de page en `font-weight: 600` (`1.35rem`), sous-titre explicatif en `var(--admin-text-muted)` (`0.825rem`).
+- Espace blanc généreux : suppression de tout bandeau coloré massif ou conteneur card autour des titres.
+- Actions alignées à droite : bouton primaire `+ Nouveau Produit`, `+ Nouvelle Catégorie` logé dans le slot d'action.
+
+### 9.6 Boutons & Actions
+- **Primary** : Fond aubergine (`#4C1D45`), survol (`#632A59`), texte blanc, rayon `6px`.
+- **Secondary / Outlined** : Fond blanc, bordure `1px solid #E5DFE2`, texte sombre, survol doux.
+- **Actions de tableau** : Boutons icônes discrets (`2.25rem`), neutres au repos, coloration spécifique douce uniquement au survol.
+
+### 9.7 Data Tables (Tableaux de Données)
+- **Header** : Fond clair neutre (`#F7F5F3`), texte secondaire atténué (`#746B72`), `font-weight: 500`, majuscules légères, bordure inférieure fine. **Suppression définitive des gradients aubergine saturés**.
+- **Lignes** : Fond blanc, séparateur horizontal 1px subtil, survol doux (`#F1EEEC`), suppression des effets d'agrandissement ou ombres internes.
+- **Barre d'outils intégrée** : Conteneur unique unifié intégrant champ de recherche sobre et sélecteurs de filtre compacts.
+
+### 9.8 Formulaires & Modales (Dialogs)
+- **Disposition** : Grille 2 colonnes maximum sur desktop, largeur confortable (`600px` max), étiquette au-dessus du champ.
+- **Champs** : Bordure discrète 1px (`#E5DFE2`), anneau de focus aubergine fin sans halo SaaS, messages d'erreur textuels précis.
+- **Modales PrimeNG** : En-tête blanc sobre sans bandeau aubergine, titre 600, bouton fermeture discret, pied de modale avec boutons `Annuler` et `Enregistrer` alignés à droite.
+- **Règle métier du Stock en édition** : Le champ stock est éditable uniquement à la création du produit. En modification, le champ est verrouillé avec indication claire invitant à passer par la Gestion du Stock.
+
+### 9.9 Badges de Statut & KPI Cards
+- **Cartes KPI (Dashboard & Stock)** : Fond blanc `#FFFFFF`, bordure fine 1px, typographie sobre, pastille d'icône avec teinte sémantique très douce. Élimination complète des cartes entièrement teintées de vert/rouge/jaune vif.
+- **Badges de statut** : Petites pastilles sobres (`font-weight: 500`, `font-size: 0.72rem`) avec fond sémantique léger (`#ECFDF5`, `#FEF2F2`, `#FFFBEB`) et texte sémantique contrasté accessible.
+- **Statuts réels supportés** : `PENDING` ("En attente"), `CONFIRMED` ("Confirmée"), `CANCELLED` ("Annulée").
+- **Traçabilité des Mouvements de Stock** : `INITIAL`, `IN`, `OUT`, `ADJUSTMENT`.
+- **Comptage des Articles Commande** : La colonne "Articles" restitue la somme mathématique réelle des quantités commandées (`SUM(item.quantity)`).
+
+### 9.10 Responsive & Navigation Mobile
+- **Desktop (≥ 992px)** : Sidebar fixe 260px, topbar décalée à 260px, contenu centré aéré.
+- **Tablette / Mobile (< 992px)** : Sidebar repliée hors écran (`translateX(-100%)`), topbar pleine largeur, drawer fluide déclenché par le menu hamburger avec voile d'occultation (`layout-mask`).
+- **Tableaux** : Défilement horizontal fluide préservant l'intégrité de toutes les colonnes métier critiques.
+

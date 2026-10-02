@@ -35,6 +35,11 @@ export const appRoutes: Routes = [
                     import('./app/features/orders/orders.routes').then((m) => m.ORDER_ROUTES)
             },
             {
+                path: 'notifications',
+                loadChildren: () =>
+                    import('./app/features/notifications/notifications.routes').then((m) => m.NOTIFICATION_ROUTES)
+            },
+            {
                 path: 'admins',
                 loadComponent: () =>
                     import('./app/features/admins/admins.component').then((m) => m.AdminsComponent)

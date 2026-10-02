@@ -122,21 +122,19 @@
 }
 
 .detail-title {
-    font-size: 1.85rem;
-    font-weight: 300;
+    font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+    font-weight: 400;
     letter-spacing: 0.08em;
-    line-height: 1.25;
+    text-transform: uppercase;
+    line-height: 1.2;
     color: var(--storefront-text, var(--app-text));
     margin: 0 0 1rem 0;
-
-    @media (min-width: 768px) {
-        font-size: 2.3rem;
-    }
 }
 
 .detail-price {
     font-size: 1.35rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--storefront-text, var(--app-text));
     margin-bottom: 1.25rem;
@@ -197,6 +195,7 @@
     height: 48px;
     width: 120px;
     border: 1px solid var(--storefront-border, rgba(0, 0, 0, 0.12));
+    border-radius: var(--store-radius-xs, 2px);
     background: var(--storefront-surface, #FFFFFF);
     padding: 0 0.5rem;
 
@@ -238,6 +237,7 @@
     background-color: var(--storefront-text, #181517);
     color: #FFFFFF;
     border: none;
+    border-radius: var(--store-radius-xs, 2px);
     cursor: pointer;
     font-size: 0.78rem;
     font-weight: 500;

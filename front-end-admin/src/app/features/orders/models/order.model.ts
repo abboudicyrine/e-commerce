@@ -41,3 +41,14 @@ export function formatArticleCount(items?: OrderItem[] | null): string {
     const total = getTotalArticleCount(items);
     return `${total} ${total > 1 ? 'articles' : 'article'}`;
 }
+
+/**
+ * Formate la référence officielle de commande Maison M : CMD-YYYY-XXXX
+ */
+export function formatOrderReference(order?: Order | null): string {
+    if (!order || !order.id) {
+        return '';
+    }
+    const year = order.createdAt ? new Date(order.createdAt).getFullYear() : new Date().getFullYear();
+    return `CMD-${year}-${order.id.toString().padStart(4, '0')}`;
+}

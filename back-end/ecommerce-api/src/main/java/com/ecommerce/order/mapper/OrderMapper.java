@@ -35,6 +35,7 @@ public class OrderMapper {
                 .totalAmount(entity.getTotalAmount())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
+                .confirmedAt(entity.getConfirmedAt())
                 .items(items)
                 .build();
     }

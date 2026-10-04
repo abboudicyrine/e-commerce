@@ -76,9 +76,9 @@
                 background-color: currentColor;
             }
             &:hover {
-                color: var(--storefront-aubergine, #4C1D45);
+                color: var(--storefront-signature, #181517);
                 .bar {
-                    background-color: var(--storefront-aubergine, #4C1D45);
+                    background-color: var(--storefront-signature, #181517);
                 }
             }
         }
@@ -96,7 +96,7 @@
         }
 
         .luxury-cart-badge {
-            background-color: var(--storefront-aubergine, #4C1D45);
+            background-color: var(--storefront-signature, #181517);
             color: #ffffff;
         }
     }
@@ -276,6 +276,48 @@
             filter: brightness(0) invert(1);
         }
     }
+
+    .drawer-collection-group {
+        .drawer-submenu-list {
+            border-left-color: var(--storefront-dark-border, rgba(255, 255, 255, 0.08));
+        }
+
+        .drawer-submenu-link {
+            color: var(--storefront-dark-text-secondary, #ACA4AA);
+
+            &:hover {
+                color: var(--storefront-dark-accent, #D4B473);
+            }
+
+            &.active-sublink {
+                color: var(--storefront-dark-accent, #D4B473);
+                .sublink-text::after {
+                    background-color: var(--storefront-dark-accent, #D4B473);
+                }
+                .active-indicator-mark {
+                    background-color: var(--storefront-dark-accent, #D4B473);
+                }
+            }
+
+            &.all-collection-link {
+                color: var(--storefront-dark-text-muted, #8E858C);
+                border-bottom-color: var(--storefront-dark-border, rgba(255, 255, 255, 0.08));
+
+                &.active-sublink {
+                    color: var(--storefront-dark-signature, #F6F4F5);
+                }
+            }
+        }
+
+        .drawer-collection-toggle {
+            color: var(--storefront-dark-text-secondary, #ACA4AA);
+            &:hover,
+            &:focus-visible {
+                color: var(--storefront-dark-accent, #D4B473);
+                background-color: var(--storefront-dark-accent-soft, rgba(212, 180, 115, 0.18));
+            }
+        }
+    }
 }
 
 
@@ -324,12 +366,196 @@
 
     &:hover {
         transform: translateX(8px);
-        color: var(--storefront-aubergine, #4C1D45);
+        color: var(--storefront-accent, #C6A15B);
     }
 
     &.active-drawer-link {
         font-weight: 500;
-        color: var(--storefront-aubergine, #4C1D45);
+        color: var(--storefront-signature, #181517);
+    }
+}
+
+.drawer-collection-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    .drawer-collection-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .drawer-collection-link {
+        flex: 1;
+        cursor: pointer;
+    }
+
+    .drawer-collection-toggle {
+        background: transparent;
+        border: none;
+        padding: 0.45rem 0.5rem;
+        cursor: pointer;
+        color: var(--storefront-text-secondary, #6B6369);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--storefront-accent, #C6A15B);
+            background-color: var(--storefront-accent-soft, rgba(198, 161, 91, 0.1));
+            outline: none;
+        }
+
+        .toggle-glyph {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+
+            .pi-plus {
+                transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+                &.rotated {
+                    transform: rotate(45deg);
+                }
+            }
+        }
+    }
+
+    // Interactive Categories Sub-Menu (Indented directly under LA COLLECTION)
+    .drawer-submenu-list {
+        list-style: none;
+        margin: 0;
+        padding: 0.25rem 0 0.85rem 1.25rem;
+        margin-left: 0.25rem;
+        margin-top: -0.25rem;
+        border-left: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.08));
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+
+        // Luxury discreet animation (180ms–240ms, opacity + translateY)
+        opacity: 0;
+        visibility: hidden;
+        max-height: 0;
+        overflow: hidden;
+        transform: translateY(-5px);
+        transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                    max-height 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                    visibility 0.2s;
+    }
+
+    // Desktop hover & keyboard accessibility: seamless parent + submenu hover zone
+    @media (hover: hover) and (min-width: 769px) {
+        &:hover,
+        &:focus-within {
+            .drawer-submenu-list {
+                opacity: 1;
+                visibility: visible;
+                max-height: 500px;
+                transform: translateY(0);
+            }
+            .drawer-collection-link {
+                color: var(--storefront-accent, #C6A15B);
+            }
+        }
+    }
+
+    // Mobile / Programmatic expanded state
+    &.is-expanded {
+        .drawer-submenu-list {
+            opacity: 1;
+            visibility: visible;
+            max-height: 500px;
+            transform: translateY(0);
+        }
+    }
+
+    .drawer-submenu-item {
+        margin: 0;
+        padding: 0;
+    }
+
+    .drawer-submenu-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0.42rem 0;
+        font-size: 0.95rem;
+        font-weight: 300;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--storefront-text-secondary, #6B6369);
+        text-decoration: none;
+        position: relative;
+        transition: color 0.2s ease, transform 0.2s ease;
+
+        &:hover {
+            color: var(--storefront-accent, #C6A15B);
+            transform: translateX(5px);
+        }
+
+        &:focus-visible {
+            outline: 1px solid var(--storefront-accent, #C6A15B);
+            outline-offset: 2px;
+        }
+
+        .sublink-text {
+            position: relative;
+        }
+
+        // Active Category: Subtle luxury underline & champagne tone, no heavy card
+        &.active-sublink {
+            color: var(--storefront-accent, #C6A15B);
+            font-weight: 500;
+
+            .sublink-text::after {
+                content: '';
+                position: absolute;
+                bottom: -2px;
+                left: 0;
+                width: 100%;
+                height: 1px;
+                background-color: var(--storefront-accent, #C6A15B);
+            }
+
+            .active-indicator-mark {
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background-color: var(--storefront-accent, #C6A15B);
+                margin-right: 0.5rem;
+            }
+        }
+
+        // "VOIR TOUTE LA COLLECTION" entry styling
+        &.all-collection-link {
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            font-weight: 500;
+            color: var(--storefront-text-muted, #8E858C);
+            padding-bottom: 0.65rem;
+            margin-bottom: 0.35rem;
+            border-bottom: 1px dashed var(--storefront-border-subtle, rgba(0, 0, 0, 0.08));
+
+            &:hover {
+                color: var(--storefront-accent, #C6A15B);
+                transform: translateX(3px);
+            }
+
+            &.active-sublink {
+                color: var(--storefront-signature, #181517);
+                .sublink-text::after {
+                    background-color: var(--storefront-accent, #C6A15B);
+                }
+            }
+        }
     }
 }
 
@@ -360,7 +586,7 @@
     }
 
     &.active-secondary-link {
-        color: var(--storefront-aubergine, #4C1D45);
+        color: var(--storefront-signature, #181517);
         font-weight: 500;
     }
 }

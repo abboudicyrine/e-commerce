@@ -1,6 +1,6 @@
 # E-Commerce Project Status
 
-**Current Phase:** Admin Authentication Completed -> Transition to Stock Admin UI / Dashboard  
+**Current Phase:** Bon de commande V1 (Admin Métier) Completed -> Transition to Dashboard / Mail  
 **Backend:** `ecommerce-api` (Spring Boot 3 / Java 21 / PostgreSQL)  
 **Frontends:** `front-end-admin` & `front-end-client` (Angular 21 / PrimeNG 21 / Tailwind v4)  
 
@@ -643,7 +643,89 @@ Both frontends have been initialized and aligned with the architectural referenc
 
 ---
 
-## 10. Current Roadmap
+## 10. Sales Module V1 (Admin Métier) — DONE
+
+Module de consultation et d'analyse des ventes Maison M implémenté selon la règle métier fondamentale :
+> **Une vente = une commande `Order` au statut `CONFIRMED`.**  
+> `PENDING` = pas une vente. `CANCELLED` = pas une vente.  
+> Aucune entité `Sale`, aucune table `sales`, aucun recalcul dans une table tierce. `Order` reste la source unique de vérité.
+
+### Backend (`back-end/ecommerce-api`)
+* **Champ `confirmedAt` sur `Order`** :
+  * Ajout d'une colonne nullable `confirmed_at` (`LocalDateTime confirmedAt`) sur `Order`.
+  * Renseigné une seule fois lors de la transition réelle `OrderService.confirm(id)` (`confirmedAt = LocalDateTime.now()`).
+  * Non altéré par la suite. Anciennes commandes `CONFIRMED` avec `confirmedAt == null` conservées telles quelles sans données inventées.
+  * Intégré au DTO `OrderDto` et à `OrderMapper`.
+* **Repository `OrderRepository`** :
+  * Requêtes JPQL dédiées avec chargement optimisé des `items` via `@EntityGraph(attributePaths = {"items"})` :
+    * `findAllConfirmedSales()` : triées par `o.confirmedAt DESC, o.id DESC`.
+    * `findConfirmedSalesBetween(start, end)` : intervalle semi-ouvert `[startDate 00:00:00, (endDate + 1 jour) 00:00:00)` garantissant l'inclusion intégrale de la journée finale sans erreur d'arrondi sur les fractions de seconde.
+    * Tri strict sur colonnes directes de l'entité (`ORDER BY o.confirmedAt DESC, o.id DESC`), éliminant l'erreur PostgreSQL `for SELECT DISTINCT, ORDER BY expressions must appear in select list`.
+* **Calcul des KPI côté Backend (`SalesService`)** :
+  * Déduplication en mémoire (`.distinct()`) des entités issues de la jointure collection `@EntityGraph`.
+  * Calculs financiers strictement en `BigDecimal` (3 décimales, arrondi `RoundingMode.HALF_UP`) :
+    * **Chiffre d'Affaires** : $\sum \text{Order.totalAmount}$ des commandes CONFIRMED.
+    * **Nombre de Ventes** : nombre de commandes CONFIRMED.
+    * **Articles Vendus** : $\sum \text{OrderItem.quantity}$ (somme réelle des pièces vendues, pas la taille de la liste).
+    * **Panier Moyen** : $\text{CA} / \text{NombreVentes}$ (ou 0 si aucune vente, aucune division par zéro).
+* **DTOs dédiés (`com.ecommerce.sales.dto`)** :
+  * `SaleDto` : `id`, `reference`, `customerName`, `customerPhone`, `confirmedAt`, `createdAt`, `totalQuantity`, `total`, `status`.
+  * `SalesStatsDto` : `revenue`, `salesCount`, `itemsSold`, `averageOrderValue`.
+* **Contrôleur REST Admin (`AdminSalesController`)** :
+  * `GET /api/admin/sales` : liste filtrable par `startDate` et `endDate` (ISO-8601).
+  * `GET /api/admin/sales/stats` : métriques KPI filtrables par `startDate` et `endDate`.
+  * Endpoints en lecture seule stricte (aucun `POST`, `PUT`, `DELETE`).
+
+### Frontend Admin (`front-end-admin`)
+* **Feature dédiée** : `src/app/features/sales/` :
+  * `models/sale.model.ts` : interfaces `Sale`, `SalesStats`, type `PeriodFilterType`.
+  * `services/sales.service.ts` : client HTTP appelant `/api/admin/sales` et `/api/admin/sales/stats`.
+  * `sales.routes.ts` : route lazy-loadée vers `SalesListComponent`.
+  * `pages/sales-list/` (`component.ts`, `component.html`, `component.scss`) :
+    * **Barre de filtres de période** : boutons rapides [ Toutes ] (sélectionné par défaut), [ Aujourd'hui ], [ 7 jours ], [ 30 jours ], et mode [ Personnalisée ] avec inputs de dates et bouton Appliquer. Suppression complète de la mention redondante "Période active".
+    * **Cartes KPI** : 4 cartes au design Maison M (aubergine `#4C1D45`, or `#C6A15B`, surfaces blanches, bordures discrètes) affichant CA (DT), Ventes, Pièces vendues et Panier moyen (DT).
+    * **Tableau des Ventes** : table PrimeNG listant référence, client, téléphone, date de vente (`confirmedAt`, ou tiret `—` si absent), quantité d'articles, total TTC avec pipe de devise DT, statut avec tag succès vert discret, et bouton d'action pour ouvrir le dialogue de détails.
+    * **Feedback unifié (anti-doublon toasts)** : délégation des notifications d'erreurs HTTP à l'intercepteur global `errorInterceptor` sans doublon dans le composant.
+    * **Détail d'une vente** : réutilisation directe du composant partagé existant `<app-order-details>` sans duplication.
+    * **États vides et chargement** : spinner et illustration sobre pour l'absence de vente sur la période.
+* **Intégration Navigation Sidebar (`AppMenuComponent`)** :
+  * Entrée "Ventes" sous la section "Navigation" (`pi pi-fw pi-chart-line`, route `/sales`), positionnée logiquement entre "Commandes" et "Stock".
+* **Routage global (`app.routes.ts`)** :
+  * Déclaration de la route `sales` avec protection `AuthGuard`.
+
+---
+
+## 11. Bon de commande V1 (Admin Métier) — DONE
+
+Génération et impression d'un bon de commande professionnel Maison M depuis l'administration :
+> **Représentation imprimable exclusive d'une commande `Order` existante.**  
+> Aucune entité `PurchaseOrder`, `OrderDocument` ou `Invoice`. Aucune table créée.  
+> Opération 100% READ-ONLY : aucun impact sur le statut, le stock, les ventes ou les notifications.
+
+### Frontend Admin (`front-end-admin`)
+* **Page Bon de commande dédiée** :
+  * Composant standalone : `src/app/features/orders/pages/order-document/order-document.component` (`.ts`, `.html`, `.scss`).
+  * Routes dédiées dans `orders.routes.ts` : `/orders/:id/document` et `/orders/:id/print`.
+  * Récupération transparente des données via l'API existante `GET /api/admin/orders/{id}` sans aucun nouvel endpoint backend.
+* **Mise en page & Design Maison M** :
+  * Feuille A4 portrait soignée, style minimaliste luxe (fond blanc, typographie noire, accent champagne discret `#C6A15B`, généreux espaces blancs).
+  * Wordmark officiel `MAISON M` / `HAUTE MAROQUINERIE`.
+  * Titre `BON DE COMMANDE`, référence officielle `CMD-YYYY-XXXX`, date et statut français (`En attente`, `Confirmée`, `Annulée`).
+  * Bloc client complet : destinataire, téléphone, e-mail, adresse de livraison, instructions.
+  * Tableau des articles avec snapshots historiques (produit, référence SKU, prix unitaire, quantité, total).
+  * Total de la commande en `DT` à 3 décimales et comptage total d'unités (`SUM(OrderItem.quantity)`).
+  * Bannière dédiée `COMMANDE ANNULÉE` si la commande est annulée.
+* **Impression & Export PDF (`window.print()`)** :
+  * Bouton d'action "Imprimer / Enregistrer PDF".
+  * Styles CSS `@media print` et `@page { size: A4 portrait; margin: 12mm 15mm; }` masquant automatiquement sidebar, topbar, navigation, breadcrumbs, boutons et toasts.
+  * Export PDF direct et natif via la boîte de dialogue d'impression du navigateur sans stockage serveur.
+* **Points d'accès** :
+  * Bouton `[ Bon de commande ]` (`pi pi-print`) ajouté dans le pied de page du dialogue de détails (`OrderDetailsComponent`).
+  * Action rapide d'impression (`pi pi-print`) ajoutée dans le tableau de la liste des commandes (`OrderListComponent`).
+
+---
+
+## 12. Current Roadmap
 
 ### DONE
 - Backend Common (exceptions, responses, file storage)
@@ -669,6 +751,9 @@ Both frontends have been initialized and aligned with the architectural referenc
 - Order Tracking Client (front-end-client) — Suivi public par téléphone, DTO confidentiel, prix historiques, stock intact
 - Stock Admin UI & Stock Movement History (Backend & Front Admin)
 - Module Notifications Admin persistant — Étape 1 (Backend & Front Admin)
+- Sales Module V1 — Vue Métier Commandes Confirmées & KPIs (Backend & Front Admin)
+- Bon de commande V1 — Vue imprimable / PDF native basée sur Order (Front Admin)
+- Notifications Admin temps quasi-réel (Polling centralisé 15s silencieux, sans loader, badges & listes réactives) (Front Admin)
 
 ### NEXT
 - Admin Order Confirmation & Stock Decrement (validation backend/admin)
@@ -682,7 +767,7 @@ Both frontends have been initialized and aligned with the architectural referenc
 
 ---
 
-## 11. Documentation Update Rule
+## 12. Documentation Update Rule
 
 À partir de maintenant, **après chaque feature ou modification importante** :
 
@@ -698,7 +783,7 @@ Both frontends have been initialized and aligned with the architectural referenc
 
 ---
 
-## 12. Database Safety & Testing Policy
+## 13. Database Safety & Testing Policy
 
 * **Protection absolue de la base PostgreSQL réelle (`ecommerce_db`)** :
   * **Interdiction formelle** de créer des données fictives ou des commandes de test via des scripts E2E ou des appels API directes sur la base de données réelle locale.

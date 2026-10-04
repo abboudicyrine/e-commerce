@@ -23,3 +23,61 @@
 
 // 4. Sakai Admin Layout Integration
 @use '../assets/layout/layout';
+
+// 5. Global Print Optimization
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm 15mm;
+    }
+
+    app-topbar,
+    app-sidebar,
+    app-footer,
+    .layout-mask,
+    app-top-progress-bar,
+    app-loader-overlay,
+    .p-toast,
+    .p-confirmdialog,
+    .no-print {
+        display: none !important;
+    }
+
+    .layout-wrapper,
+    .layout-main-container,
+    .layout-main,
+    .document-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        width: 100% !important;
+        min-height: auto !important;
+        display: block !important;
+    }
+
+    .order-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    .items-table {
+        page-break-inside: auto;
+
+        tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+    }
+
+    .sheet-totals,
+    .sheet-footer {
+        page-break-inside: avoid;
+    }
+}
+

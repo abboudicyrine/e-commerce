@@ -83,8 +83,9 @@
     --storefront-accent: #{$storefront-accent};
     --storefront-accent-hover: #{$storefront-accent-hover};
     --storefront-accent-soft: #{$storefront-accent-soft};
-    --storefront-aubergine: #{$storefront-aubergine-signature};
-    --storefront-aubergine-hover: #{$storefront-aubergine-hover};
+    --storefront-signature: #{$storefront-signature};
+    --storefront-signature-hover: #{$storefront-signature-hover};
+    --storefront-signature-soft: #{$storefront-signature-soft};
     --storefront-cta-dark: #{$storefront-cta-dark};
     --storefront-cta-dark-hover: #{$storefront-cta-dark-hover};
 
@@ -109,7 +110,9 @@
     --store-accent-soft: var(--storefront-accent-soft);
     --store-primary: var(--storefront-cta-dark);
     --store-primary-hover: var(--storefront-cta-dark-hover);
-    --store-aubergine: var(--storefront-aubergine);
+    --store-signature: var(--storefront-signature);
+    --store-signature-hover: var(--storefront-signature-hover);
+    --store-signature-soft: var(--storefront-signature-soft);
     --store-radius-xs: #{$store-radius-xs};
     --store-radius-sm: #{$store-radius-sm};
     --store-font-display: 'Playfair Display', Georgia, serif;

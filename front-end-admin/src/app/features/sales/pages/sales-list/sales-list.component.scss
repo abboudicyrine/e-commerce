@@ -1,0 +1,178 @@
+:host {
+    display: block;
+}
+
+// ----------------------------------------------------------------------------
+// Period Filter Card
+// ----------------------------------------------------------------------------
+.sales-filter-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-md);
+    padding: 0.85rem 1.25rem;
+    box-shadow: var(--app-shadow-card);
+}
+
+.period-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border-radius: var(--app-radius-sm);
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
+    cursor: pointer;
+    transition: all var(--app-transition);
+
+    &:hover {
+        background-color: var(--admin-surface-muted);
+        border-color: var(--admin-brand);
+        color: var(--admin-brand);
+    }
+
+    &.active {
+        background-color: var(--admin-brand);
+        border-color: var(--admin-brand);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(76, 29, 69, 0.25);
+    }
+}
+
+.date-input {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.82rem;
+    border-radius: var(--app-radius-sm);
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color var(--app-transition);
+
+    &:focus {
+        border-color: var(--admin-brand);
+    }
+}
+
+.apply-btn {
+    background-color: var(--admin-brand) !important;
+    border-color: var(--admin-brand) !important;
+    color: #ffffff !important;
+
+    &:hover {
+        background-color: var(--admin-brand-hover) !important;
+        border-color: var(--admin-brand-hover) !important;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Sales KPI Cards
+// ----------------------------------------------------------------------------
+.sales-kpi-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-md);
+    padding: 1.15rem 1.35rem;
+    box-shadow: var(--app-shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all var(--app-transition);
+
+    &:hover {
+        border-color: var(--admin-text-muted);
+        background-color: var(--admin-surface-muted);
+    }
+
+    .kpi-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpi-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--admin-text-muted);
+    }
+
+    .kpi-value {
+        font-size: 1.55rem;
+        font-weight: 600;
+        color: var(--admin-text);
+        line-height: 1.2;
+        margin: 0.25rem 0;
+    }
+
+    .kpi-currency {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--admin-text-muted);
+    }
+
+    .kpi-sub {
+        font-size: 0.72rem;
+        color: var(--admin-text-muted);
+    }
+
+    .kpi-icon-box {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--app-radius-sm);
+        background-color: var(--admin-surface-muted);
+        border: 1px solid var(--admin-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: var(--admin-brand);
+
+        &.kpi-gold {
+            color: #C6A15B;
+            background-color: rgba(198, 161, 91, 0.12);
+            border-color: rgba(198, 161, 91, 0.3);
+        }
+
+        &.kpi-success {
+            color: var(--admin-success);
+            background-color: var(--admin-success-soft);
+            border-color: var(--admin-success-border);
+        }
+
+        &.kpi-info-box {
+            color: var(--admin-brand);
+            background-color: var(--admin-brand-soft);
+            border-color: rgba(76, 29, 69, 0.2);
+        }
+
+        &.kpi-accent {
+            color: #C6A15B;
+            background-color: rgba(198, 161, 91, 0.12);
+            border-color: rgba(198, 161, 91, 0.3);
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Sales Table Card
+// ----------------------------------------------------------------------------
+.sales-table-card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-md);
+    box-shadow: var(--app-shadow-card);
+    padding: 1.25rem;
+}
+
+.see-btn {
+    color: var(--admin-brand) !important;
+    font-size: 0.82rem !important;
+    padding: 0.35rem 0.65rem !important;
+
+    &:hover {
+        background-color: var(--admin-brand-soft) !important;
+    }
+}

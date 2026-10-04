@@ -15,9 +15,7 @@ import { CatalogProduct } from '../shop/models/catalog-product.model';
 export class HomeComponent implements OnInit {
     private readonly catalogService = inject(CatalogService);
 
-    // Media states
-    readonly videoLoaded = signal<boolean>(false);
-    readonly videoError = signal<boolean>(false);
+    // Image states
     readonly imageErrors = signal<Record<string, boolean>>({});
 
     // Signatures catalog state
@@ -42,14 +40,6 @@ export class HomeComponent implements OnInit {
                 this.loadingSignatures.set(false);
             }
         });
-    }
-
-    onVideoLoaded(): void {
-        this.videoLoaded.set(true);
-    }
-
-    onVideoError(): void {
-        this.videoError.set(true);
     }
 
     onEditorialImageError(key: string): void {

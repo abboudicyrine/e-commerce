@@ -1,0 +1,191 @@
+<!-- Screen Navigation & Print Action Toolbar (Hidden during print) -->
+<div class="document-toolbar no-print mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <button
+                pButton
+                type="button"
+                icon="pi pi-arrow-left"
+                label="Retour aux commandes"
+                class="p-button-outlined p-button-secondary p-button-sm"
+                (click)="goBack()">
+            </button>
+            @if (order(); as ord) {
+                <span class="text-sm font-semibold text-surface-700 dark:text-surface-300 font-mono">
+                    {{ reference() }}
+                </span>
+            }
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button
+                pButton
+                type="button"
+                icon="pi pi-print"
+                label="Imprimer / Enregistrer PDF"
+                class="p-button-sm print-action-btn"
+                [disabled]="loading() || !!errorMessage()"
+                (click)="print()">
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading state -->
+@if (loading()) {
+    <div class="flex flex-col items-center justify-center py-20 text-surface-500 no-print">
+        <i class="pi pi-spin pi-spinner text-3xl mb-3 text-primary"></i>
+        <span class="text-sm">Chargement du bon de commande...</span>
+    </div>
+}
+
+<!-- Error state -->
+@if (!loading() && errorMessage()) {
+    <div class="p-6 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/30 text-center no-print">
+        <i class="pi pi-exclamation-circle text-2xl text-red-600 mb-2 block"></i>
+        <span class="font-medium text-red-800 dark:text-red-200 block mb-3">{{ errorMessage() }}</span>
+        <button
+            pButton
+            type="button"
+            label="Retour à la liste des commandes"
+            icon="pi pi-arrow-left"
+            class="p-button-outlined p-button-sm"
+            (click)="goBack()">
+        </button>
+    </div>
+}
+
+<!-- Printable Document Sheet -->
+@if (!loading() && order(); as ord) {
+    <div class="document-wrapper">
+        <article class="order-sheet">
+            <!-- Header Brand & Title -->
+            <header class="sheet-header">
+                <div class="brand-block">
+                    <h1 class="brand-title">MAISON M</h1>
+                    <p class="brand-subtitle">HAUTE MAROQUINERIE</p>
+                </div>
+                <div class="title-block">
+                    <h2 class="document-title">BON DE COMMANDE</h2>
+                    <span class="document-ref">{{ reference() }}</span>
+                </div>
+            </header>
+
+            <!-- Decorative Brand Divider -->
+            <div class="sheet-divider"></div>
+
+            <!-- Meta Information Grid -->
+            <section class="sheet-meta-grid">
+                <div class="meta-item">
+                    <span class="meta-label">RÉFÉRENCE</span>
+                    <span class="meta-value font-mono">{{ reference() }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">DATE DE COMMANDE</span>
+                    <span class="meta-value">{{ ord.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">STATUT</span>
+                    <span class="meta-value status-tag" [ngClass]="'status-' + ord.status.toLowerCase()">
+                        {{ getStatusLabel(ord.status) }}
+                    </span>
+                </div>
+            </section>
+
+            <!-- Prominent Banner for CANCELLED orders -->
+            @if (ord.status === 'CANCELLED') {
+                <div class="cancelled-banner">
+                    <i class="pi pi-exclamation-circle"></i>
+                    <span>COMMANDE ANNULÉE — Ce bon de commande correspond à une commande qui a été annulée.</span>
+                </div>
+            }
+
+            <!-- Client & Delivery Information -->
+            <section class="sheet-section client-section">
+                <h3 class="section-title">CLIENT & LIVRAISON</h3>
+                <div class="client-grid">
+                    <div class="client-field">
+                        <span class="field-label">Destinataire :</span>
+                        <span class="field-value font-semibold">{{ ord.customerName }}</span>
+                    </div>
+                    <div class="client-field">
+                        <span class="field-label">Téléphone :</span>
+                        <span class="field-value font-mono">{{ ord.customerPhone }}</span>
+                    </div>
+                    @if (ord.customerEmail) {
+                        <div class="client-field">
+                            <span class="field-label">E-mail :</span>
+                            <span class="field-value">{{ ord.customerEmail }}</span>
+                        </div>
+                    }
+                    <div class="client-field client-address">
+                        <span class="field-label">Adresse de livraison :</span>
+                        <span class="field-value">{{ ord.deliveryAddress }}</span>
+                    </div>
+                    @if (ord.notes) {
+                        <div class="client-field client-notes">
+                            <span class="field-label">Instructions particulières :</span>
+                            <span class="field-value italic">{{ ord.notes }}</span>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Ordered Items Table -->
+            <section class="sheet-section items-section">
+                <h3 class="section-title">ARTICLES COMMANDÉS</h3>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th class="col-article">Article</th>
+                            <th class="col-pu">Prix unitaire</th>
+                            <th class="col-qty">Quantité</th>
+                            <th class="col-total">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of ord.items; track item.id) {
+                            <tr>
+                                <td class="col-article">
+                                    <span class="item-name">{{ item.productName }}</span>
+                                    <span class="item-ref">Réf: #{{ item.productId }}</span>
+                                </td>
+                                <td class="col-pu font-mono">
+                                    {{ item.unitPrice | number:'1.3-3' }} DT
+                                </td>
+                                <td class="col-qty font-mono">
+                                    {{ item.quantity }}
+                                </td>
+                                <td class="col-total font-mono font-semibold">
+                                    {{ item.lineTotal | number:'1.3-3' }} DT
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Totals & Summary Block -->
+            <section class="sheet-totals">
+                <div class="totals-row">
+                    <span class="totals-label">Nombre total d'articles :</span>
+                    <span class="totals-value font-mono font-medium">{{ totalArticles() }} pièces</span>
+                </div>
+                <div class="totals-grand-row">
+                    <span class="grand-label">TOTAL :</span>
+                    <span class="grand-value font-mono font-bold">{{ ord.totalAmount | number:'1.3-3' }} DT</span>
+                </div>
+            </section>
+
+            <!-- Luxury Document Footer -->
+            <footer class="sheet-footer">
+                <div class="footer-divider"></div>
+                <p class="footer-brand">MAISON M</p>
+                <p class="footer-slogan">L'élégance dans le détail</p>
+                <p class="footer-note">
+                    Document officiel généré depuis le système de gestion Maison M.
+                </p>
+            </footer>
+        </article>
+    </div>
+}

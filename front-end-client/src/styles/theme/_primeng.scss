@@ -16,8 +16,8 @@
     }
 
     &:enabled:active {
-        background-color: var(--app-primary-hover) !important;
-        border-color: var(--app-primary-hover) !important;
+        background-color: #0F0D0F !important;
+        border-color: #0F0D0F !important;
     }
 }
 
@@ -46,7 +46,7 @@
 .p-textarea:enabled:focus,
 .p-select:not(.p-disabled).p-focus {
     border-color: var(--app-primary) !important;
-    box-shadow: 0 0 0 0.2rem rgba(76, 29, 69, 0.15) !important;
+    box-shadow: 0 0 0 0.2rem rgba(24, 21, 23, 0.15) !important;
 }
 
 // ToggleSwitch

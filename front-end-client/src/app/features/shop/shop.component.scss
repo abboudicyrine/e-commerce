@@ -242,7 +242,7 @@
         transition: color 0.2s ease;
 
         &:hover {
-            color: var(--storefront-aubergine, #4C1D45);
+            color: var(--storefront-signature, #181517);
         }
     }
 }
@@ -280,7 +280,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.85rem 2rem;
-    background: var(--storefront-text, #181517);
+    background: var(--storefront-signature, #181517);
     color: #FFFFFF;
     border: none;
     cursor: pointer;
@@ -291,6 +291,10 @@
     transition: background-color 0.25s ease;
 
     &:hover {
-        background: var(--storefront-aubergine, #4C1D45);
+        background: var(--storefront-signature-hover, #2E282D);
+    }
+
+    &:active {
+        background: #0F0D0F;
     }
 }

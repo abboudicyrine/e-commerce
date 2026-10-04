@@ -61,12 +61,13 @@ com.ecommerce/
 ├── security/       # [FONCTIONNEL] Filtres JWT, provider, configuration de sécurité
 ├── auth/           # [FONCTIONNEL] Authentification administrateur
 ├── notification/   # [FONCTIONNEL] Notifications persistantes Admin, type NEW_ORDER, compteur non lu
+├── sales/          # [FONCTIONNEL] Vue métier et KPIs des commandes CONFIRMED (lecture seule, pas d'entité Sale)
 ├── mail/           # [PRÉVU] Service d'envoi d'e-mails asynchrones
 ├── dashboard/      # [PRÉVU] Statistiques et métriques pour le back-office
 └── contact/        # [PRÉVU] Formulaire de contact public et notifications
 ```
 
-> **Note de statut :** Les modules `common`, `category`, `product`, `productimage`, `order`, `stock`, `security`, `auth` et `notification` sont implémentés et opérationnels. Les modules `mail`, `dashboard` et `contact` représentent les prochaines étapes de la feuille de route.
+> **Note de statut :** Les modules `common`, `category`, `product`, `productimage`, `order`, `stock`, `security`, `auth`, `notification` et `sales` sont implémentés et opérationnels. Les modules `mail`, `dashboard` et `contact` représentent les prochaines étapes de la feuille de route.
 
 ---
 
@@ -92,6 +93,7 @@ L'application d'administration adopte une architecture modulaire inspirée du te
   * `categories/` : Gestion du catalogue de catégories.
   * `products/` : Gestion des fiches produits et des images associées.
   * `orders/` : Consultation des commandes et validation du cycle de vie (confirmation, annulation).
+  * `sales/` : Consultation et analyse des ventes V1 (KPIs backend, filtrage par période, table de consultation, détail commande).
   * `notifications/` : Historique persistant des notifications Admin (création automatique `NEW_ORDER`), compteur non lu, dropdown Topbar, filtrage toutes/non lues, navigation vers commande.
 
 ---
@@ -137,6 +139,7 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
 * **`/api/admin/**`** : Endpoints réservés aux administrateurs authentifiés.
   * Gestion des catégories, produits, stocks et images.
   * Consultation et transition d'état des commandes (`confirm`, `cancel`).
+  * Ventes (lecture seule) : consultation des ventes CONFIRMED (`GET /api/admin/sales`) et statistiques agrégées (`GET /api/admin/sales/stats`).
   * Notifications persistantes Admin : consultation (`GET /api/admin/notifications`), compteur non lu (`GET /api/admin/notifications/unread-count`), marquage lu (`PUT /api/admin/notifications/{id}/read`), marquer tout lu (`PUT /api/admin/notifications/read-all`).
   * Métriques du tableau de bord et gestion des administrateurs.
 
@@ -208,4 +211,10 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
   * **Persistance stricte de l'historique** : La lecture d'une notification (`read: true`) ne la supprime **JAMAIS**. Les notifications restent conservées en base de données et consultables à tout moment dans l'espace Notifications. Aucune suppression automatique ni cron de nettoyage n'est appliqué.
   * **Compteur et cloche Topbar** : Affichage d'un badge dynamique sur la cloche d'en-tête uniquement si `unreadCount > 0` (aucun badge "0" affiché). Un dropdown de prévisualisation présente les dernières notifications et permet de naviguer directement vers le détail de la commande concernée.
   * **Absence de temps réel pour cette version** : Pas de WebSocket, SSE, SMS ni Web Push dans le périmètre du MVP ; le rafraîchissement s'effectue au chargement initial du layout et lors des actions de lecture/actualisation.
+* **Module Ventes (Sales V1) — Vue métier exclusive des commandes CONFIRMED** :
+  * **Règle fondamentale** : Une vente correspond strictement à une commande `Order` dont le statut est `CONFIRMED`. Les commandes `PENDING` ou `CANCELLED` ne sont jamais comptabilisées comme des ventes.
+  * **Source de vérité unique** : `Order` et `OrderItem` sont la seule source de vérité. Aucune entité `Sale`, table `sales`, entité `SaleItem` ou `SaleRepository` n'est créée.
+  * **Date de confirmation (`confirmedAt`)** : La date métier de la vente est la date de confirmation. Un champ nullable `confirmedAt` est ajouté sur `Order`, valorisé une seule fois lors de la transition réelle `PENDING -> CONFIRMED`. Pour les commandes historiques avec `confirmedAt == null`, elles sont conservées sans altération rétroactive ni fausse date : elles sont naturellement exclues des filtres par période sans provoquer d'erreur, et s'affichent sobrement sans date fictive lors de la consultation globale.
+  * **Calcul des KPI côté backend** : Tous les indicateurs clés (chiffre d'affaires, nombre de ventes, quantité d'articles vendus, panier moyen) sont calculés côté backend en `BigDecimal` (arrondi `HALF_UP` à 3 décimales).
+  * **Lecture seule absolue** : L'API `/api/admin/sales` n'expose aucune opération de modification ou suppression (`POST`, `PUT`, `DELETE`). Aucune modification d'inventaire, de paiement ou de commande n'est effectuée par ce module.
 

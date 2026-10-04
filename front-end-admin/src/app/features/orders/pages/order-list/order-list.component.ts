@@ -10,7 +10,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmationService } from 'primeng/api';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ToastService } from '@/app/core/ui/toast.service';
@@ -43,6 +43,7 @@ export class OrderListComponent implements OnInit {
     private readonly confirmationService = inject(ConfirmationService);
     private readonly toastService = inject(ToastService);
     private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
 
     orders = signal<Order[]>([]);
     selectedStatus = signal<string>('ALL');
@@ -113,6 +114,13 @@ export class OrderListComponent implements OnInit {
     openDetails(order: Order): void {
         this.selectedOrder.set(order);
         this.detailsDialogVisible.set(true);
+    }
+
+    openDocument(order: Order, event?: Event): void {
+        if (event) {
+            event.stopPropagation();
+        }
+        this.router.navigate(['/orders', order.id, 'document']);
     }
 
     onOrderUpdated(updatedOrder: Order): void {

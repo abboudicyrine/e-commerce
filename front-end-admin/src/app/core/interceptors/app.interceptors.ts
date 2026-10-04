@@ -24,7 +24,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     const toast = inject(ToastService);
     const router = inject(Router);
 
-    return next(req).pipe(
+    const skipErrorToast = req.headers.has('skip-error-toast') || req.headers.has('skip-toast');
+    const cleanedReq = skipErrorToast
+        ? req.clone({ headers: req.headers.delete('skip-error-toast').delete('skip-toast') })
+        : req;
+
+    return next(cleanedReq).pipe(
         catchError((error: HttpErrorResponse) => {
             let errorMessage = 'Une erreur inattendue est survenue.';
 
@@ -46,13 +51,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 errorMessage = 'Erreur interne du serveur.';
             }
 
-            // Afficher le message d'erreur uniquement si ce n'est pas déjà géré localement par le formulaire de login
-            if (!req.url.includes('/auth/login')) {
+            // Afficher le message d'erreur uniquement si ce n'est pas silencieux et pas le formulaire de login
+            if (!skipErrorToast && !cleanedReq.url.includes('/auth/login')) {
                 toast.error('Erreur API', errorMessage);
             }
 
             // En cas d'expiration de session sur une ressource protégée, rediriger vers login
-            if (error.status === 401 && !req.url.includes('/auth/login')) {
+            if (error.status === 401 && !cleanedReq.url.includes('/auth/login')) {
                 localStorage.removeItem('admin_token');
                 localStorage.removeItem('admin_user');
                 sessionStorage.removeItem('admin_token');

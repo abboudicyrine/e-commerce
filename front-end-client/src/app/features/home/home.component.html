@@ -1,40 +1,13 @@
 <div class="luxury-home">
 
     <!-- ====================================================================== -->
-    <!-- 1. FULLSCREEN VIDEO HERO (100svh)                                      -->
+    <!-- 1. FULLSCREEN HERO (100svh - accueil.webp)                             -->
     <!-- ====================================================================== -->
     <section class="luxury-hero" aria-label="Présentation Maison M">
-        <div class="luxury-hero-media">
-            <!-- HTML5 Video Element -->
-            <video 
-                #heroVideo
-                class="hero-video-element"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                poster="assets/brand/videos/hero-poster.webp"
-                (loadeddata)="onVideoLoaded()"
-                (error)="onVideoError()">
-                <source src="assets/brand/videos/hero-desktop.mp4" media="(min-width: 768px)" type="video/mp4" />
-                <source src="assets/brand/videos/hero-mobile.mp4" media="(max-width: 767px)" type="video/mp4" />
-            </video>
+        <!-- Subtle dark contrast overlay for readability -->
+        <div class="luxury-hero-overlay" aria-hidden="true"></div>
 
-            <!-- Luxury Cinematic Atmosphere Fallback (active if video absent/loading) -->
-            @if (!videoLoaded() || videoError()) {
-                <div class="luxury-hero-fallback" aria-hidden="true">
-                    <div class="fallback-glow"></div>
-                    <div class="fallback-mesh"></div>
-                    <div class="fallback-brand-watermark">MAISON M</div>
-                </div>
-            }
-
-            <!-- Light contrast overlay for readability -->
-            <div class="luxury-hero-overlay" aria-hidden="true"></div>
-        </div>
-
-        <!-- Hero Editorial Typography & CTA (Directly on media) -->
+        <!-- Hero Editorial Typography & CTA -->
         <div class="luxury-hero-content">
             <h1 class="luxury-hero-title">MAISON M</h1>
             <p class="luxury-hero-subtitle">L'élégance dans le détail</p>
@@ -130,7 +103,7 @@
     <!-- ====================================================================== -->
     <!-- 3. NOS SIGNATURES (Catalogue réel avec ProductCards existantes)         -->
     <!-- ====================================================================== -->
-    <section class="luxury-signatures-section">
+ <!--    <section class="luxury-signatures-section">
         <div class="editorial-container">
             <header class="section-header">
                 <span class="section-eyebrow">SÉLECTION ICONIQUE</span>
@@ -141,9 +114,9 @@
                     <span class="diamond">◆</span>
                     <span class="line"></span>
                 </div>
-            </header>
+            </header> 
 
-            <!-- Product Cards Grid (Reusing existing validated ProductCardComponent) -->
+            Product Cards Grid (Reusing existing validated ProductCardComponent) 
             @if (signatureProducts().length > 0) {
                 <div class="signatures-grid">
                     @for (product of signatureProducts(); track product.id) {
@@ -165,27 +138,13 @@
                 </a>
             </div>
         </div>
-    </section>
+    </section>-->
 
-    <!-- ====================================================================== -->
-    <!-- 4. BRAND STORY (Full-Width Editorial Break)                            -->
+   <!-- ====================================================================== -->
+    <!-- 4. SAVOIR-FAIRE (Grande Section Éditoriale Background - accueil2.webp) -->
     <!-- ====================================================================== -->
     <section class="luxury-brand-story" aria-label="L'artisanat Maison M">
-        <div class="brand-story-background">
-            @if (!isImageFailed('craftsmanship')) {
-                <img 
-                    src="assets/brand/editorial/craftsmanship.webp" 
-                    alt="Atelier et savoir-faire Maison M"
-                    class="story-bg-image"
-                    loading="lazy"
-                    (error)="onEditorialImageError('craftsmanship')" />
-            } @else {
-                <div class="story-bg-fallback">
-                    <div class="story-fallback-glow"></div>
-                </div>
-            }
-            <div class="story-overlay"></div>
-        </div>
+        <div class="brand-story-overlay" aria-hidden="true"></div>
 
         <div class="brand-story-content">
             <span class="story-eyebrow">LE SAVOIR-FAIRE</span>
@@ -199,7 +158,7 @@
             </p>
             <div class="story-cta-box">
                 <a routerLink="/shop" class="story-cta-link">
-                    <span>DÉCOUVRIR MAISON M</span>
+                    <span>DÉCOUVRIR LA COLLECTION</span>
                     <span class="story-cta-line"></span>
                 </a>
             </div>
@@ -265,6 +224,29 @@
                         }
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- 6. CAMPAGNE MAISON M (Grande Section Visuelle Background - accueil3.webp)-->
+    <!-- ====================================================================== -->
+    <section class="luxury-campaign-section" aria-label="Campagne Maison M">
+        <div class="campaign-overlay" aria-hidden="true"></div>
+
+        <div class="campaign-content">
+            <span class="campaign-eyebrow">CAMPAGNE MAISON M</span>
+            <h2 class="campaign-title">
+                L'ALLURE INTEMPORELLE
+            </h2>
+            <p class="campaign-subtitle">
+                La pureté des lignes, l'équilibre des matières.
+            </p>
+            <div class="campaign-cta-wrapper">
+                <a routerLink="/shop" class="campaign-button">
+                    <span>DÉCOUVRIR LA COLLECTION</span>
+                    <i class="pi pi-arrow-right"></i>
+                </a>
             </div>
         </div>
     </section>

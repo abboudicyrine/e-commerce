@@ -234,7 +234,7 @@
     flex: 1;
     height: 48px;
     padding: 0 2rem;
-    background-color: var(--storefront-text, #181517);
+    background-color: var(--storefront-signature, #181517);
     color: #FFFFFF;
     border: none;
     border-radius: var(--store-radius-xs, 2px);
@@ -249,7 +249,11 @@
     transition: background-color 0.25s ease, opacity 0.25s ease;
 
     &:hover:not(:disabled) {
-        background-color: var(--storefront-aubergine, #4C1D45);
+        background-color: var(--storefront-signature-hover, #2E282D);
+    }
+
+    &:active:not(:disabled) {
+        background-color: #0F0D0F;
     }
 
     &.is-disabled,
@@ -312,7 +316,7 @@
     }
 
     &:hover {
-        color: var(--storefront-aubergine, #4C1D45);
+        color: var(--storefront-accent, #C6A15B);
     }
 }
 
@@ -355,6 +359,10 @@
 
         &:hover:not(:disabled) {
             background-color: #E2C78E;
+        }
+
+        &:active:not(:disabled) {
+            background-color: #C5A059;
         }
     }
 }

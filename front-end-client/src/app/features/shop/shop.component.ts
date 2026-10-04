@@ -1,6 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -33,12 +35,17 @@ import { ToastService } from '@/app/core/ui/toast.service';
 export class ShopComponent implements OnInit {
     private readonly catalogService = inject(CatalogService);
     private readonly toastService = inject(ToastService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
 
     categories = signal<Category[]>([]);
     products = signal<CatalogProduct[]>([]);
     selectedCategoryId = signal<number | null>(null);
     searchQuery = signal<string>('');
     isLoading = signal<boolean>(false);
+
+    private pendingCategorySlug?: string;
 
     filteredProducts = computed(() => {
         const catId = this.selectedCategoryId();
@@ -60,6 +67,43 @@ export class ShopComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadCatalog();
+        this.route.queryParams
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((params) => {
+                this.syncCategoryFromParams(params);
+            });
+    }
+
+    private syncCategoryFromParams(params: Record<string, any>): void {
+        const catParam = params['category'];
+        const catIdParam = params['categoryId'];
+
+        if (!catParam && !catIdParam) {
+            this.selectedCategoryId.set(null);
+            this.pendingCategorySlug = undefined;
+            return;
+        }
+
+        if (catIdParam) {
+            this.selectedCategoryId.set(Number(catIdParam));
+            return;
+        }
+
+        if (catParam) {
+            const cats = this.categories();
+            if (cats.length > 0) {
+                const found = cats.find(
+                    (c) =>
+                        c.slug?.toLowerCase() === catParam.toLowerCase() ||
+                        c.name?.toLowerCase() === catParam.toLowerCase()
+                );
+                if (found) {
+                    this.selectedCategoryId.set(found.id);
+                }
+            } else {
+                this.pendingCategorySlug = catParam;
+            }
+        }
     }
 
     loadCatalog(): void {
@@ -69,6 +113,17 @@ export class ShopComponent implements OnInit {
             next: (res) => {
                 if (res.success && res.data) {
                     this.categories.set(res.data);
+                    if (this.pendingCategorySlug) {
+                        const found = res.data.find(
+                            (c) =>
+                                c.slug?.toLowerCase() === this.pendingCategorySlug?.toLowerCase() ||
+                                c.name?.toLowerCase() === this.pendingCategorySlug?.toLowerCase()
+                        );
+                        if (found) {
+                            this.selectedCategoryId.set(found.id);
+                        }
+                        this.pendingCategorySlug = undefined;
+                    }
                 }
             },
             error: () => {
@@ -92,6 +147,12 @@ export class ShopComponent implements OnInit {
 
     selectCategory(categoryId: number | null): void {
         this.selectedCategoryId.set(categoryId);
+        const cat = this.categories().find((c) => c.id === categoryId);
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: cat ? { category: cat.slug } : {},
+            replaceUrl: true
+        });
     }
 
     onSearchChange(event: Event): void {
@@ -102,5 +163,11 @@ export class ShopComponent implements OnInit {
     resetFilters(): void {
         this.selectedCategoryId.set(null);
         this.searchQuery.set('');
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: {},
+            replaceUrl: true
+        });
     }
 }
+

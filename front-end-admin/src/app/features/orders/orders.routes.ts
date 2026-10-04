@@ -5,5 +5,15 @@ export const ORDER_ROUTES: Routes = [
     {
         path: '',
         component: OrderListComponent
+    },
+    {
+        path: ':id/document',
+        loadComponent: () =>
+            import('./pages/order-document/order-document.component').then((m) => m.OrderDocumentComponent)
+    },
+    {
+        path: ':id/print',
+        loadComponent: () =>
+            import('./pages/order-document/order-document.component').then((m) => m.OrderDocumentComponent)
     }
 ];

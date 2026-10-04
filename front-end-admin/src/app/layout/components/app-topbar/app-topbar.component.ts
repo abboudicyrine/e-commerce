@@ -34,8 +34,7 @@ export class AppTopbarComponent implements OnInit {
     readonly adminInitial = computed(() => this.adminDisplayName().charAt(0));
 
     ngOnInit(): void {
-        this.notificationService.loadUnreadCount().subscribe();
-        this.notificationService.loadNotifications().subscribe();
+        this.notificationService.startPolling();
     }
 
     toggleNotificationsPanel(event: Event): void {
@@ -43,7 +42,7 @@ export class AppTopbarComponent implements OnInit {
         const nextState = !this.panelOpen();
         this.panelOpen.set(nextState);
         if (nextState) {
-            this.notificationService.loadNotifications().subscribe();
+            this.notificationService.fetchNotificationsSilently().subscribe();
         }
     }
 
@@ -89,6 +88,7 @@ export class AppTopbarComponent implements OnInit {
     }
 
     logout(): void {
+        this.notificationService.stopPolling();
         this.authService.logout();
     }
 }

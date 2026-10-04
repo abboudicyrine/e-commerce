@@ -193,7 +193,22 @@ src/styles/
 - **Category (première feature conforme)** :
   - Table, pagination, badges et dialogue de création/modification utilisent nativement les tokens et presets PrimeNG Aubergine.
 
-### 7.2 front-end-client (Storefront / Luxury Minimal Layout)
+### 7.2 front-end-client (Storefront / Luxury Minimal Layout — MAISON M STOREFRONT)
+
+#### Charte Visuelle Storefront — Black / Ivory / Champagne
+
+Direction : **BLACK / IVORY / CHAMPAGNE** (Maison de luxe, minimaliste, élégante, éditoriale, intemporelle).
+
+| Rôle | Token SCSS | CSS Custom Property | Valeur HEX | Utilisation |
+| :--- | :--- | :--- | :--- | :--- |
+| **Primary / Signature Black** | `$primary` / `$storefront-signature` | `--app-primary` / `--storefront-signature` | `#181517` | Actions principales (CTA), structure, navigation |
+| **Black Hover** | `$primary-hover` / `$storefront-signature-hover` | `--app-primary-hover` / `--storefront-signature-hover` | `#2E282D` | Survol des boutons et actions principales |
+| **Black Active** | `$storefront-active` | — | `#0F0D0F` | État actif/enfoncé des boutons primaires |
+| **Ivory Background** | `$background` / `$storefront-bg` | `--app-background` / `--storefront-background` | `#FAF9F7` | Arrière-plan ivoire chaud |
+| **Surface** | `$surface` / `$storefront-surface` | `--app-surface` / `--storefront-surface` | `#FFFFFF` | Cartes, panneaux, surfaces nettes |
+| **Champagne Accent** | `$accent` / `$storefront-accent` | `--app-accent` / `--storefront-accent` | `#C6A15B` | Petits labels, eyebrows, séparateurs, détails discrets |
+| **Accent Soft** | `$accent-soft` / `$storefront-accent-soft` | `--app-accent-soft` / `--storefront-accent-soft` | `#E8D7AE` | Arrière-plans d'accent très doux |
+
 - **Architecture Shell Client** : Structure tripartite `AppLayoutComponent` (`StoreHeaderComponent`, `<main class="store-layout-content app-container">`, `StoreFooterComponent`).
 - **Conteneur Global Unique (`.app-container`)** :
   - `width: 100%`, `max-width: 1280px`, `margin-inline: auto`.
@@ -202,7 +217,7 @@ src/styles/
 - **Header & Navigation Desktop** :
   - `position: sticky; top: 0; z-index: 1000;` avec hauteur adaptative (`4.25rem` au repos, `3.75rem` au défilement `.header-scrolled`).
   - Wordmark typographique haut de gamme `E · SHOP` avec séparateur or `·` (`--app-accent`) et sous-titre éditorial en micro-capitales espacées.
-  - Liens de navigation avec état actif subtil : texte aubergine (`--app-primary`) + soulignement or animé 2px (`--app-accent`).
+  - Liens de navigation avec état actif subtil : texte noir signature (`--app-primary`) + soulignement or animé 2px (`--app-accent`).
   - Actions d'en-tête épurées : bouton bascule de thème (`sun`/`moon`) et icône panier sans logique fictive.
 - **Header & Drawer Mobile** :
   - Structure mobile : Bouton menu hamburger à gauche, Wordmark au centre, actions (thème et panier) à droite.
@@ -210,7 +225,7 @@ src/styles/
 - **Cartes Produits (`.product-card`)** :
   - Image dominante au ratio carré équilibré `1:1`, sans déformation (`object-fit: cover`), zoom subtil au survol.
   - Suppression de la surcharge visuelle : aucun badge superflu en cas de disponibilité ; affichage sobre d'une pastille discrète uniquement en cas de rupture de stock.
-  - Eyebrow de catégorie en or sobre (`--app-accent`), titre épuré et prix proéminent en aubergine (`--app-primary`).
+  - Eyebrow de catégorie en or sobre (`--app-accent`), titre épuré et prix proéminent en noir signature (`--app-primary`).
 - **Pied de Page (`StoreFooterComponent`)** :
   - Grille sobre à 3 colonnes : Vision de marque Maison M, Navigation vers les routes existantes réelles (zéro lien mort), et engagements de service concrets (livraison, commande directe sans compte, authenticité).
 - **Mode Sombre Natif** : Mappings stricts des variables CSS sans aucune couleur hardcodée.
@@ -223,7 +238,7 @@ La refonte visuelle Phase 1 instaure les codes de la haute maroquinerie et du lu
   - **Media First** : Vidéo Hero plein écran (`100svh`), visuels éditoriaux dominants au ratio noble (4:5, 3:4), suppression des bordures épaisses et ombres artificielles.
   - **Minimal Navigation** : Suppression du bandeau massif au profit d'un en-tête épuré à 3 colonnes garantissant un centrage optique et mathématique absolu du logo `MAISON M` à tout niveau de zoom ou responsive.
   - **Editorial Spacing** : Respiration verticale généreuse (6rem à 10rem), composition asymétrique créant une narration de marque plutôt qu'une simple grille de produits.
-  - **Restrained Brand Colors** : L'ivoire (`#FAF9F7`), le blanc et le texte sombre (`#181517`) constituent la toile de fond majeure ; l'aubergine (`#4C1D45`) et le doré (`#C6A15B`) interviennent uniquement en signature et ponctuation délicate.
+  - **Restrained Brand Colors** : L'ivoire (`#FAF9F7`), le blanc et le texte sombre (`#181517`) constituent la toile de fond majeure ; le noir signature (`#181517`) et le champagne doré (`#C6A15B`) interviennent en signature et ponctuation délicate.
   - **Immersive Hero & Fallback Sûr** : Balise vidéo HTML5 autonome sans dépendance JavaScript superflue (`autoplay`, `muted`, `loop`, `playsinline`) accompagnée d'un fallback atmosphérique cinématographique sombre en cas d'absence temporaire des fichiers mp4.
   - **Subtle Motion** : Animations contenues (micro-zoom `1.025x` au survol, transition d'en-tête à 200ms, glissement latéral du tiroir), avec désactivation complète en cas de `prefers-reduced-motion: reduce`.
 - **Comportement de l'En-tête (`StoreHeaderComponent`)** :
@@ -256,7 +271,7 @@ La Phase 2 achève la transformation du storefront client en étendant l'identit
   - Suppression intégrale des conteneurs "Card" arrondis (`rounded-2xl`) et des ombres portées (`box-shadow`).
   - Rayons de courbure réduits au minimum luxe : `0px` à `2px` (`--store-radius-xs: 2px`).
   - Séparateurs et bordures ultra-fins (1px) aux teintes minérales chaudes (`--store-border: #e5e0d8`).
-  - Boutons d'action primaires en noir obsidienne / aubergine profond (`--store-primary: #171513`) au lieu des boutons d'application standard.
+  - Boutons d'action primaires en noir signature (`--store-primary: #181517`) au lieu des boutons d'application standard.
 - **Typographie & Respiration** :
   - Titres de collections et d'en-têtes en `Playfair Display` avec micro-capitales espacées (`letter-spacing: 0.12em` à `0.16em`).
   - Informations de prix, références et descriptifs traités avec élégance éditoriale.
@@ -340,7 +355,7 @@ L'harmonisation de toutes les pages intérieures du storefront (Boutique, Fiche 
 6. **Luxury Forms & Interactions** :
    - Champs de saisie légers (bordure 1px sobre ou trait souligné minimaliste pour la recherche).
    - Anneau de focus discret en accent Maison M (`--storefront-accent`) sans halo violet/bleu SaaS invasif.
-   - Boutons d'action principaux rectangulaires, fond noir obsidienne / aubergine profond (`--storefront-cta-dark`), typographie majuscule épurée.
+   - Boutons d'action principaux rectangulaires, fond noir signature (`--storefront-signature` / `#181517`), typographie majuscule épurée.
    - Sélecteur de quantité minimal `− 1 +` respectant scrupuleusement le stock disponible sans jamais dépasser `stockQuantity`.
 
 7. **Bruit Visuel Réduit & Gestion Sémantique du Stock** :
@@ -350,7 +365,7 @@ L'harmonisation de toutes les pages intérieures du storefront (Boutique, Fiche 
 
 8. **Architecture de Tokens Storefront Unifiée** :
    - Fichier central `src/styles/theme/_tokens.scss` décliné en mappings complets dans `_light.scss` et `_dark.scss`.
-   - Support natif et harmonieux du Dark Mode (surfaces sombres chaudes teintées aubergine, zéro couleur hex hardcodée dans les composants).
+   - Support natif et harmonieux du Dark Mode (surfaces sombres chaudes, zéro couleur hex hardcodée dans les composants).
 
 ---
 

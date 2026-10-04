@@ -126,6 +126,14 @@
                             tooltipPosition="top"
                             (click)="openDetails(order)">
                         </button>
+                        <button
+                            pButton
+                            icon="pi pi-print"
+                            class="p-button-text p-button-rounded text-surface-600 dark:text-surface-400"
+                            pTooltip="Bon de commande"
+                            tooltipPosition="top"
+                            (click)="openDocument(order, $event)">
+                        </button>
 
                         @if (order.status === 'PENDING') {
                             <button

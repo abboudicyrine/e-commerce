@@ -33,7 +33,8 @@ export class AppMenuComponent implements OnInit {
             {
                 label: 'Ventes',
                 items: [
-                    { label: 'Commandes', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/orders'] }
+                    { label: 'Commandes', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/orders'] },
+                    { label: 'Ventes', icon: 'pi pi-fw pi-chart-line', routerLink: ['/sales'] }
                 ]
             },
             {

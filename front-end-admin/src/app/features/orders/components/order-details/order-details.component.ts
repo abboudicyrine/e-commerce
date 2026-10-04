@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Output, inject, model, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
@@ -26,6 +27,7 @@ import { OrderService } from '../../services/order.service';
     styleUrl: './order-details.component.scss'
 })
 export class OrderDetailsComponent {
+    private readonly router = inject(Router);
     private readonly orderService = inject(OrderService);
     private readonly confirmationService = inject(ConfirmationService);
     private readonly toastService = inject(ToastService);
@@ -144,6 +146,15 @@ export class OrderDetailsComponent {
                 });
             }
         });
+    }
+
+    openOrderDocument(): void {
+        const currentOrder = this.order();
+        if (!currentOrder || !currentOrder.id) {
+            return;
+        }
+        this.close();
+        this.router.navigate(['/orders', currentOrder.id, 'document']);
     }
 
     close(): void {

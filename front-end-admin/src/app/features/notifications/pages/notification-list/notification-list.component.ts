@@ -44,7 +44,11 @@ export class NotificationListComponent implements OnInit {
     });
 
     ngOnInit(): void {
-        this.loadNotifications();
+        if (this.notifications().length === 0) {
+            this.loadNotifications();
+        } else {
+            this.notificationService.fetchNotificationsSilently().subscribe();
+        }
     }
 
     loadNotifications(): void {

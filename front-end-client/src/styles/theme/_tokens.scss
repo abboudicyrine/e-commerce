@@ -1,15 +1,15 @@
 // ============================================================================
 // DESIGN SYSTEM TOKENS - SINGLE SOURCE OF TRUTH
-// front-end-client
+// front-end-client - MAISON M STOREFRONT
 // ============================================================================
 
 // ----------------------------------------------------------------------------
 // 1. BRAND PALETTE
 // ----------------------------------------------------------------------------
-// Primary Aubergine: Main brand color for key actions, navigation, structure
-$primary: #4C1D45;
-$primary-hover: #632A59;
-$primary-soft: #EADDE7;
+// Primary Signature Black: Main brand color for key actions, navigation, structure
+$primary: #181517;
+$primary-hover: #2E282D;
+$primary-soft: #F0EDEE;
 
 // Accent Gold: Reserved for premium accents, details, brand touches (moderation)
 $accent: #C6A15B;
@@ -22,8 +22,8 @@ $background: #FAF9F7;
 $surface: #FFFFFF;
 $surface-elevated: #FFFFFF;
 
-$text-primary: #211820;
-$text-secondary: #746B72;
+$text-primary: #181517;
+$text-secondary: #6B6369;
 $border: #E8E1E6;
 
 // ----------------------------------------------------------------------------
@@ -36,22 +36,22 @@ $info: #3B82F6;
 
 // ----------------------------------------------------------------------------
 // 4. DARK THEME PALETTE
-// Preserves Aubergine & Gold brand identity on warm dark surfaces
+// Preserves Luxury Black & Champagne Gold brand identity on dark surfaces
 // ----------------------------------------------------------------------------
-$dark-primary: #9D5390;
-$dark-primary-hover: #B365A4;
-$dark-primary-soft: rgba(157, 83, 144, 0.22);
+$dark-primary: #F5F3F5;
+$dark-primary-hover: #FFFFFF;
+$dark-primary-soft: rgba(255, 255, 255, 0.12);
 
 $dark-accent: #D4B473;
 $dark-accent-soft: rgba(212, 180, 115, 0.22);
 
-$dark-background: #141113;
-$dark-surface: #1E191D;
-$dark-surface-elevated: #282226;
+$dark-background: #110E11;
+$dark-surface: #181518;
+$dark-surface-elevated: #221D22;
 
-$dark-text-primary: #F5F3F5;
-$dark-text-secondary: #A89FA6;
-$dark-border: #352B33;
+$dark-text-primary: #F6F4F5;
+$dark-text-secondary: #ACA4AA;
+$dark-border: rgba(255, 255, 255, 0.08);
 
 $dark-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
 
@@ -80,9 +80,9 @@ $header-height-scrolled: 3.75rem; // 60px
 
 // Shadows
 $shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-$shadow-card: 0 4px 6px -1px rgba(76, 29, 69, 0.05), 0 2px 4px -2px rgba(76, 29, 69, 0.05);
+$shadow-card: 0 4px 6px -1px rgba(24, 21, 23, 0.04), 0 2px 4px -2px rgba(24, 21, 23, 0.04);
 $shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-$shadow-lg: 0 10px 15px -3px rgba(76, 29, 69, 0.08), 0 4px 6px -4px rgba(76, 29, 69, 0.04);
+$shadow-lg: 0 10px 15px -3px rgba(24, 21, 23, 0.06), 0 4px 6px -4px rgba(24, 21, 23, 0.03);
 
 // Transitions
 $transition-fast: 0.15s ease;
@@ -104,8 +104,9 @@ $storefront-border-subtle: rgba(33, 24, 32, 0.04);
 $storefront-accent: #C6A15B;
 $storefront-accent-hover: #B59048;
 $storefront-accent-soft: rgba(198, 161, 91, 0.15);
-$storefront-aubergine-signature: #4C1D45;
-$storefront-aubergine-hover: #632A59;
+$storefront-signature: #181517;
+$storefront-signature-hover: #2E282D;
+$storefront-signature-soft: #F0EDEE;
 $storefront-cta-dark: #181517;
 $storefront-cta-dark-hover: #2E282D;
 
@@ -121,8 +122,8 @@ $storefront-dark-border-subtle: rgba(255, 255, 255, 0.04);
 $storefront-dark-accent: #D4B473;
 $storefront-dark-accent-hover: #E2C78E;
 $storefront-dark-accent-soft: rgba(212, 180, 115, 0.18);
-$storefront-dark-aubergine: #9D5390;
-$storefront-dark-aubergine-hover: #B365A4;
+$storefront-dark-signature: #F6F4F5;
+$storefront-dark-signature-hover: #FFFFFF;
 
 $store-radius-none: 0px;
 $store-radius-xs: 2px;

@@ -177,6 +177,9 @@ public class OrderService {
         }
 
         order.setStatus(OrderStatus.CONFIRMED);
+        if (order.getConfirmedAt() == null) {
+            order.setConfirmedAt(java.time.LocalDateTime.now());
+        }
         Order savedOrder = orderRepository.save(order);
         return orderMapper.toDto(savedOrder);
     }

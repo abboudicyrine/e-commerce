@@ -34,6 +34,16 @@
                 opacity: 0.92;
             }
 
+            .sidebar-brand-logo {
+                height: 38px;
+                width: auto;
+                max-width: 155px;
+                object-fit: contain;
+                filter: brightness(0) invert(1);
+                display: block;
+                margin-bottom: 0.35rem;
+            }
+
             .sidebar-brand-title {
                 font-family: 'Playfair Display', Georgia, serif;
                 font-size: 1.15rem;

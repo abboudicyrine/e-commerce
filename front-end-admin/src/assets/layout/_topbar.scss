@@ -149,7 +149,7 @@
             background-color: var(--admin-surface);
             border: 1px solid var(--admin-border);
             border-radius: var(--app-radius-md);
-            box-shadow: 0 10px 25px -5px rgba(36, 18, 31, 0.12), 0 8px 10px -6px rgba(36, 18, 31, 0.06);
+            box-shadow: 0 10px 25px -5px rgba(24, 21, 23, 0.12), 0 8px 10px -6px rgba(24, 21, 23, 0.06);
             z-index: 1000;
             overflow: hidden;
             animation: fadeInDown 0.15s ease-out;
@@ -229,10 +229,10 @@
                 }
 
                 &.unread {
-                    background-color: rgba(76, 29, 69, 0.025);
+                    background-color: rgba(198, 161, 91, 0.04);
 
                     &:hover {
-                        background-color: rgba(76, 29, 69, 0.05);
+                        background-color: rgba(198, 161, 91, 0.08);
                     }
 
                     .item-title {
@@ -376,7 +376,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid rgba(76, 29, 69, 0.12);
+            border: 1px solid rgba(24, 21, 23, 0.12);
         }
 
         .admin-meta {

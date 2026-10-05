@@ -26,17 +26,22 @@
     cursor: pointer;
     transition: all var(--app-transition);
 
-    &:hover {
+    &:hover:not(.active) {
         background-color: var(--admin-surface-muted);
-        border-color: var(--admin-brand);
-        color: var(--admin-brand);
+        border-color: var(--admin-brand-hover);
+        color: var(--admin-brand-hover);
     }
 
     &.active {
-        background-color: var(--admin-brand);
-        border-color: var(--admin-brand);
+        background-color: #181517;
+        border-color: #181517;
         color: #ffffff;
-        box-shadow: 0 2px 6px rgba(76, 29, 69, 0.25);
+        box-shadow: 0 2px 6px rgba(24, 21, 23, 0.25);
+
+        &:hover {
+            background-color: #2E282D;
+            border-color: #2E282D;
+        }
     }
 }
 
@@ -145,7 +150,7 @@
         &.kpi-info-box {
             color: var(--admin-brand);
             background-color: var(--admin-brand-soft);
-            border-color: rgba(76, 29, 69, 0.2);
+            border-color: rgba(24, 21, 23, 0.12);
         }
 
         &.kpi-accent {

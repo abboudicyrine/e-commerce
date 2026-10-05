@@ -14,11 +14,15 @@ Ce document constitue la **source de vérité UI/UX** partagée entre les deux a
 
 ## 1. Philosophie Visuelle
 
-L'identité visuelle de la marque repose sur un univers **luxe sobre, premium et chaleureux** :
-- **Aubergine (#4C1D45)** comme couleur maîtresse structurante : profonde, moderne et distinctive.
-- **Or / Gold (#C6A15B)** comme couleur d'accent raffinée, utilisée avec parcimonie pour souligner l'excellence sans saturer l'interface.
-- **Fonds chauds (#FAF9F7)** et **Surfaces nettes (#FFFFFF)** pour offrir une lisibilité optimale et une sensation d'élégance éditoriale.
-- **Thème sombre harmonisé** : des fonds chauds teintés aubergine (`#141113`) et surfaces profondes (`#1E191D`), maintenant l'aubergine illuminée (`#9D5390`) et l'or (`#D4B473`) au cœur de la marque.
+L'identité visuelle de la marque Maison M repose sur un univers **luxe moderne, sobre et intemporel** partagé entre la boutique client et la console d'administration :
+- **Noir Luxe (#181517)** comme couleur maîtresse et signature structurante : profonde, élégante et sans compromis.
+- **Champagne / Or (#C6A15B)** comme accent raffiné, utilisé avec parcimonie pour souligner l'excellence sans saturer l'interface.
+- **Fonds chauds Ivoire (#FAF9F7)** et **Surfaces nettes (#FFFFFF)** offrant une lisibilité optimale et une sensation d'épure artisanale.
+- **Thème sombre harmonisé** : des fonds noirs profonds (`#110E11`) et surfaces sombres (`#181518`), associant le blanc ivoire (`#F6F4F5`) et l'or champagne (`#D4B473`).
+
+> [!IMPORTANT]
+> **AUBERGINE RETIRÉE DE LA CHARTE ACTIVE.**  
+> Les anciennes teintes aubergine (`#4C1D45`, `#632A59`, `#24121F`, `#32182C`) ont été définitivement retirées de l'ensemble du front-end admin et alignées sur la charte officielle Maison M.
 
 ---
 
@@ -28,14 +32,15 @@ L'identité visuelle de la marque repose sur un univers **luxe sobre, premium et
 
 | Rôle | Variable SCSS | CSS Custom Property | Valeur HEX / RGBA | Utilisation |
 | :--- | :--- | :--- | :--- | :--- |
-| **Primary (Aubergine)** | `$primary` | `--app-primary` | `#4C1D45` | Actions principales, liens actifs, header de table, logo, focus |
-| **Primary Hover** | `$primary-hover` | `--app-primary-hover` | `#632A59` | États de survol des boutons primaires et interactions |
-| **Primary Soft** | `$primary-soft` | `--app-primary-soft` | `#EADDE7` | Sélections légères, survols de lignes, badges primaires, pills |
-| **Accent (Gold)** | `$accent` | `--app-accent` | `#C6A15B` | Détails premium, indicateur d'élément actif de menu, éléments clés |
-| **Accent Soft** | `$accent-soft` | `--app-accent-soft` | `#E8D7AE` | Arrière-plans d'accent discrets, surlignages, tags d'accent |
+| **Signature (Noir Luxe)** | `$primary` / `$admin-brand` | `--app-primary` / `--admin-brand` | `#181517` | Actions principales, navigation, sidebar, boutons primaires |
+| **Primary Hover** | `$primary-hover` / `$admin-brand-hover` | `--app-primary-hover` / `--admin-brand-hover` | `#2E282D` | États de survol des boutons primaires, survols menu |
+| **Deep / Active** | `$admin-brand-active` | `--admin-brand-active` | `#0F0D0F` | États pressés/actifs des boutons primaires |
+| **Primary Soft** | `$primary-soft` / `$admin-brand-soft` | `--app-primary-soft` / `--admin-brand-soft` | `#F0EDEE` | Sélections légères, survols subtils, badges primaires |
+| **Champagne (Accent)** | `$accent` / `$admin-accent` | `--app-accent` / `--admin-accent` | `#C6A15B` | Détails premium, indicateur actif menu, détails logo |
+| **Champagne Soft** | `$accent-soft` / `$admin-accent-soft` | `--app-accent-soft` / `--admin-accent-soft` | `#E8D7AE` | Arrière-plans d'accent discrets, tags d'accent |
 
 > [!WARNING]
-> Le Gold (`#C6A15B`) ne doit **PAS** devenir la couleur principale des boutons. La couleur primaire d'action reste l'Aubergine.
+> Le Champagne (`#C6A15B`) reste un **ACCENT**. Il ne doit pas saturer l'écran ni servir de background pour tous les boutons. La couleur primaire d'action est le Noir Luxe (`#181517`).
 
 ---
 

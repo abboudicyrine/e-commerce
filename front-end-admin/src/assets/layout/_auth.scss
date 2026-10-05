@@ -43,29 +43,14 @@
         align-items: center;
     }
 
-    .brand-emblem {
-        width: 3.5rem;
-        height: 3.5rem;
-        border-radius: 50%;
-        border: 1px solid rgba(198, 161, 91, 0.5);
-        color: var(--admin-accent);
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1.25rem;
-        background: rgba(198, 161, 91, 0.05);
-    }
-
-    .brand-name {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.35rem;
-        font-weight: 600;
-        letter-spacing: 0.22em;
-        color: #ffffff;
-        margin: 0;
-        line-height: 1.2;
+    .login-brand-logo {
+        height: 56px;
+        width: auto;
+        max-width: 220px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+        margin-bottom: 0.85rem;
+        display: block;
     }
 
     .brand-tagline {
@@ -109,28 +94,13 @@
         margin-bottom: 1.25rem;
         text-align: center;
 
-        .mobile-emblem {
-            width: 2.75rem;
-            height: 2.75rem;
-            border-radius: 50%;
-            border: 1px solid rgba(198, 161, 91, 0.5);
-            color: var(--admin-accent);
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.25rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .mobile-login-logo {
+            height: 44px;
+            width: auto;
+            max-width: 180px;
+            object-fit: contain;
+            display: inline-block;
             margin-bottom: 0.5rem;
-            background: var(--admin-sidebar);
-        }
-
-        .mobile-brand-name {
-            display: block;
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: 0.2em;
-            color: var(--admin-text);
         }
     }
 

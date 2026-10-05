@@ -117,7 +117,7 @@
     &:enabled:focus,
     &:not(.p-disabled).p-focus {
         border-color: var(--admin-brand) !important;
-        box-shadow: 0 0 0 2px rgba(76, 29, 69, 0.12) !important;
+        box-shadow: 0 0 0 2px rgba(24, 21, 23, 0.12) !important;
     }
 }
 
@@ -217,7 +217,7 @@
     &.p-tag-primary {
         background-color: var(--admin-brand-soft) !important;
         color: var(--admin-brand) !important;
-        border-color: rgba(76, 29, 69, 0.15) !important;
+        border-color: rgba(24, 21, 23, 0.15) !important;
     }
 }
 

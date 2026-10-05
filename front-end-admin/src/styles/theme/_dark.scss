@@ -11,10 +11,10 @@
     --admin-surface: #{$dark-surface};
     --admin-surface-muted: #{$dark-surface-elevated};
 
-    --admin-sidebar: #170C14;
-    --admin-sidebar-secondary: #22121E;
-    --admin-sidebar-hover: rgba(255, 255, 255, 0.06);
-    --admin-sidebar-active: rgba(255, 255, 255, 0.1);
+    --admin-sidebar: #{$dark-surface};
+    --admin-sidebar-secondary: #{$dark-surface-elevated};
+    --admin-sidebar-hover: rgba(255, 255, 255, 0.08);
+    --admin-sidebar-active: rgba(255, 255, 255, 0.12);
 
     --admin-text: #{$dark-text-primary};
     --admin-text-muted: #{$dark-text-secondary};

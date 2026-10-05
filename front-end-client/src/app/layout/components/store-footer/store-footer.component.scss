@@ -39,13 +39,20 @@
     user-select: none;
 }
 
-.footer-brand-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--app-primary);
-    line-height: 1.1;
+.footer-brand-logo {
+    height: 38px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    margin-bottom: 0.5rem;
+    transition: filter var(--app-transition);
+}
+
+:host-context(.app-dark),
+.app-dark {
+    .footer-brand-logo {
+        filter: brightness(0) invert(1);
+    }
 }
 
 .brand-accent-dot {

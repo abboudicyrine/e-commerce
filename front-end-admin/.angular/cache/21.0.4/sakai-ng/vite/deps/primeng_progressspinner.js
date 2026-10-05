@@ -3,12 +3,12 @@ import {
   PARENT_INSTANCE
 } from "./chunk-GSBB4IYP.js";
 import {
+  Bind
+} from "./chunk-AIMFKFMP.js";
+import {
   BaseStyle
 } from "./chunk-XUHE2GPK.js";
 import "./chunk-FYDGMAIP.js";
-import {
-  Bind
-} from "./chunk-AIMFKFMP.js";
 import {
   SharedModule
 } from "./chunk-BGJQUKIK.js";

@@ -1,37 +1,43 @@
-<div class="login-page">
-    <div class="login-container">
+<main class="mm-login-page" aria-labelledby="login-title">
+    <div class="mm-login-container">
         <!-- Desktop Brand Panel (Left) -->
-        <div class="brand-panel">
-            <div class="brand-panel-content">
-                <img src="images/logo.png" alt="Maison M" class="login-brand-logo" />
-                <span class="brand-tagline">HAUTE MAROQUINERIE</span>
-                <div class="brand-divider"></div>
-                <p class="brand-description">Console de gestion et d'administration centrale</p>
+        <div class="mm-b-panel">
+            <div class="mm-b-identity">
+                <img src="images/logo.png" alt="Maison M" class="mm-b-logo" />
+                <span class="mm-b-tagline">HAUTE MAROQUINERIE</span>
             </div>
+            <div class="mm-b-copy">
+                <div class="mm-b-divider"></div>
+                <p class="mm-b-heading">L’exigence du détail.<br />L’élégance au quotidien.</p>
+                <p class="mm-b-description">Un espace dédié à la gestion de votre Maison, de ses collections et de ses commandes.</p>
+            </div>
+            <span class="mm-b-signature">SAVOIR-FAIRE &amp; DISTINCTION</span>
         </div>
 
         <!-- Form Panel (Right on Desktop, Centered on Mobile) -->
-        <div class="form-panel">
-            <div class="form-panel-header">
-                <div class="mobile-brand">
-                    <img src="images/logo.png" alt="Maison M" class="mobile-login-logo" />
+        <div class="mm-form-panel">
+            <div class="mm-form-panel-header">
+                <div class="mm-mobile-brand">
+                    <span class="mm-wordmark">MAISON M</span>
+                    <span class="mm-b-tagline">HAUTE MAROQUINERIE</span>
                 </div>
-                <h2 class="form-title">Espace Administration</h2>
-                <p class="form-subtitle">Connectez-vous pour accéder au tableau de bord</p>
+                <span class="mm-eyebrow">CONSOLE D’ADMINISTRATION</span>
+                <h1 id="login-title" class="mm-form-title">Bienvenue dans<br />votre espace Maison M.</h1>
+                <p class="mm-form-subtitle">Connectez-vous pour accéder au tableau de bord</p>
             </div>
 
             @if (errorMessage()) {
-                <div class="login-alert">
+                <div class="mm-login-alert" role="alert">
                     <i class="pi pi-exclamation-circle"></i>
                     <span>{{ errorMessage() }}</span>
                 </div>
             }
 
-            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mm-login-form">
                 <!-- Email -->
-                <div class="form-group">
-                    <label for="email" class="form-label">
-                        Adresse e-mail <span class="required-indicator">*</span>
+                <div class="mm-form-group">
+                    <label for="email" class="mm-form-label">
+                        Adresse e-mail <span class="mm-required-indicator">*</span>
                     </label>
                     <p-iconfield styleClass="w-full">
                         <p-inputicon styleClass="pi pi-envelope" />
@@ -43,11 +49,13 @@
                             placeholder="admin@maisonm.tn"
                             autocomplete="email"
                             class="w-full"
+                            [attr.aria-invalid]="isFieldInvalid('email')"
+                            [attr.aria-describedby]="isFieldInvalid('email') ? 'email-error' : null"
                             [class.ng-invalid]="isFieldInvalid('email')"
                             [class.ng-dirty]="isFieldInvalid('email')" />
                     </p-iconfield>
                     @if (isFieldInvalid('email')) {
-                        <small class="field-error">
+                        <small id="email-error" class="mm-field-error">
                             @if (loginForm.get('email')?.hasError('required')) {
                                 L'adresse e-mail est obligatoire.
                             } @else if (loginForm.get('email')?.hasError('email')) {
@@ -58,11 +66,11 @@
                 </div>
 
                 <!-- Mot de passe -->
-                <div class="form-group">
-                    <label for="password" class="form-label">
-                        Mot de passe <span class="required-indicator">*</span>
+                <div class="mm-form-group">
+                    <label for="password" class="mm-form-label">
+                        Mot de passe <span class="mm-required-indicator">*</span>
                     </label>
-                    <div class="password-wrapper">
+                    <div class="mm-password-wrapper">
                         <p-iconfield styleClass="w-full">
                             <p-inputicon styleClass="pi pi-lock" />
                             <input
@@ -72,38 +80,42 @@
                                 formControlName="password"
                                 placeholder="••••••••"
                                 autocomplete="current-password"
-                                class="w-full password-input"
+                                class="w-full mm-password-input"
+                                [attr.aria-invalid]="isFieldInvalid('password')"
+                                [attr.aria-describedby]="isFieldInvalid('password') ? 'password-error' : null"
                                 [class.ng-invalid]="isFieldInvalid('password')"
                                 [class.ng-dirty]="isFieldInvalid('password')" />
                         </p-iconfield>
                         <button
                             type="button"
-                            class="toggle-password-btn"
+                            class="mm-toggle-password-btn"
                             (click)="togglePasswordVisibility()"
+                            [attr.aria-pressed]="showPassword()"
                             [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
                             <i [ngClass]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
                         </button>
                     </div>
                     @if (isFieldInvalid('password')) {
-                        <small class="field-error">Le mot de passe est obligatoire.</small>
+                        <small id="password-error" class="mm-field-error">Le mot de passe est obligatoire.</small>
                     }
                 </div>
 
                 <!-- Bouton de connexion -->
-                <div class="form-actions">
+                <div class="mm-form-actions">
                     <p-button
                         type="submit"
                         label="Se connecter"
                         icon="pi pi-arrow-right"
                         iconPos="right"
                         [loading]="loading()"
-                        styleClass="w-full login-submit-btn" />
+                        styleClass="w-full mm-login-submit-btn" />
                 </div>
             </form>
 
-            <div class="form-footer">
-                <span class="footer-security-note">Accès strictement réservé aux administrateurs autorisés</span>
+            <div class="mm-form-footer">
+                <i class="pi pi-shield" aria-hidden="true"></i>
+                <span class="mm-footer-security-note">Accès strictement réservé aux administrateurs autorisés</span>
             </div>
         </div>
     </div>
-</div>
+</main>

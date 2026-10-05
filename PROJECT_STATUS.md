@@ -1,6 +1,6 @@
 # E-Commerce Project Status
 
-**Current Phase:** Bon de commande V1 (Admin Métier) Completed -> Transition to Dashboard / Mail  
+**Current Phase:** Dashboard Admin V1 Completed -> Transition to Admin Order Confirmation / Mail  
 **Backend:** `ecommerce-api` (Spring Boot 3 / Java 21 / PostgreSQL)  
 **Frontends:** `front-end-admin` & `front-end-client` (Angular 21 / PrimeNG 21 / Tailwind v4)  
 
@@ -792,7 +792,48 @@ Module unifié de gestion des demandes de contact et réclamations clients pour 
 
 ---
 
-## 13. Current Roadmap
+## 13. Dashboard Admin V1 — DONE
+
+Tableau de bord d'accueil premium, réactif et opérationnel pour le Back-Office Maison M (`front-end-admin`) :
+> **Architecture Option A (100% Frontend Orchestration)** : Le composant Dashboard orchestre directement les services Angular existants (`SalesService`, `OrderService`, `StockService`, `AdminContactService`, `NotificationService`).
+> **Zéro modification backend** : 0 nouveau contrôleur, 0 nouveau service, 0 nouvelle entité, 0 nouvelle table, 0 nouvel endpoint.
+> **Règles métier strictement respectées** : Vente = `Order` avec `status === 'CONFIRMED'`. Nombre d'articles = `getTotalArticleCount(items)` (somme des quantités) et jamais `items.length`. Seuil de stock faible = `LOW_STOCK_THRESHOLD = 3`.
+> **Isolation des filtres temporels** : Les filtres de période (`ALL`, `TODAY`, `LAST_7_DAYS`, `LAST_30_DAYS`) ciblent **exclusivement** les métriques et graphiques de Ventes (basées sur `confirmedAt`). Les indicateurs opérationnels restent l'état réel et permanent du magasin.
+
+### Architecture & Composants Clés
+* **Header & Sélecteur de Période** :
+  * Sélecteur segmenté élégant : `Tout`, `Aujourd'hui`, `7 derniers jours`, `30 derniers jours` (défaut : `ALL`).
+  * Rafraîchissement ciblé et instantané : lors d'un changement de filtre, seul le bloc Ventes est recalculé/rechargé sans perturber les données opérationnelles.
+* **Zone 1 — KPI Business** :
+  * *Chiffre d'affaires* : calculé depuis `SalesStats.revenue` (formaté en devise TND/DT).
+  * *Total commandes* : nombre brut de commandes toutes confondues (`orders.length`).
+  * *Ventes confirmées* : volume de commandes validées (`SalesStats.salesCount`).
+  * *Panier moyen* : valeur moyenne par commande confirmée (`SalesStats.averageOrderValue`).
+* **Zone 2 — Indicateurs Opérationnels Permanents** :
+  * *Commandes en attente* : commandes en statut `PENDING` nécessitant un traitement admin.
+  * *Stock faible* : articles dont `stockQuantity > 0 && stockQuantity <= 3` (seuil officiel Maison M).
+  * *Ruptures de stock* : articles dont `stockQuantity === 0`.
+  * *Réclamations non lues* : messages filtrés avec `type === 'COMPLAINT' && !read`.
+* **Zone 3 — Graphique d'Évolution des Ventes** :
+  * Courbe fluide Chart.js 4.4.2 via PrimeNG `p-chart` (`type="line"`).
+  * Palette de prestige : ligne dorée champagne (`#C6A15B`), gradient de remplissage translucide, points d'ancrage avec effet hover.
+  * Agrégation dynamique côté frontend :
+    * `ALL` : regroupement chronologique mensuel par `YYYY-MM`.
+    * `TODAY`, `LAST_7_DAYS`, `LAST_30_DAYS` : regroupement chronologique par jour `YYYY-MM-DD`.
+  * Empty state dédié lorsqu'aucune vente n'est enregistrée sur la période sélectionnée.
+* **Zone 4 — Commandes Récentes (Max 5)** :
+  * Tableau compact avec référence formatée (`formatOrderReference`), date, nom du client, nombre réel d'articles (`getTotalArticleCount`), montant total et tag de statut stylisé (`PENDING`, `CONFIRMED`, `CANCELLED`).
+  * Lien direct vers `/orders` pour gestion détaillée.
+* **Zone 5 — Alertes Stock Prioritaires (Max 5)** :
+  * Filtrage strict des articles à risque (`stockQuantity <= 3`), triés par ordre de criticité croissante (ruptures `0` d'abord, puis `1`, `2`, `3`).
+  * Vignette produit avec gestionnaire de repli (`ProductImageService.getProductMainImageUrl`), badge de stock contrasté, et lien direct vers `/stock`.
+* **Zone 6 — Flux d'Activité Récente (Max 5)** :
+  * Exploitation directe du Signal réactif `NotificationService.notifications()` (zéro intervalle ou polling supplémentaire dupliqué).
+  * Affichage des 5 derniers événements horodatés (commandes, seuils de stock, etc.) avec icône et badge de statut lu/non lu.
+
+---
+
+## 14. Current Roadmap
 
 ### DONE
 - Backend Common (exceptions, responses, file storage)
@@ -822,20 +863,20 @@ Module unifié de gestion des demandes de contact et réclamations clients pour 
 - Bon de commande V1 — Vue imprimable / PDF native basée sur Order (Front Admin)
 - Notifications Admin temps quasi-réel (Polling centralisé 15s silencieux, sans loader, badges & listes réactives) (Front Admin)
 - Messages, Réclamations & Contact V1 (Backend, Front Client & Front Admin)
+- Dashboard Admin V1 (Front Admin - Orchestration multi-services, KPIs, Graphique des ventes, Alertes et flux temps réel)
 
 ### NEXT
 - Admin Order Confirmation & Stock Decrement (validation backend/admin)
 
 ### THEN
 - Mail
-- Dashboard
 - Admin management
 
 *(No artificial deadlines or arbitrary dates)*
 
 ---
 
-## 14. Documentation Update Rule
+## 15. Documentation Update Rule
 
 À partir de maintenant, **après chaque feature ou modification importante** :
 
@@ -851,7 +892,7 @@ Module unifié de gestion des demandes de contact et réclamations clients pour 
 
 ---
 
-## 13. Database Safety & Testing Policy
+## 16. Database Safety & Testing Policy
 
 * **Protection absolue de la base PostgreSQL réelle (`ecommerce_db`)** :
   * **Interdiction formelle** de créer des données fictives ou des commandes de test via des scripts E2E ou des appels API directes sur la base de données réelle locale.

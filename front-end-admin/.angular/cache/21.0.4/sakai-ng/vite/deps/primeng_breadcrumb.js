@@ -1,11 +1,17 @@
 import {
   Tooltip,
   TooltipModule
-} from "./chunk-4MJ776ZA.js";
+} from "./chunk-APW432VJ.js";
+import {
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterModule
+} from "./chunk-LE3POBRR.js";
 import "./chunk-3WXT4SWY.js";
 import {
   Badge
-} from "./chunk-BAJPU2WE.js";
+} from "./chunk-EZ77EUI5.js";
 import "./chunk-4OH4GJDC.js";
 import {
   ChevronRightIcon,
@@ -16,25 +22,19 @@ import {
   PARENT_INSTANCE
 } from "./chunk-GSBB4IYP.js";
 import {
+  Bind
+} from "./chunk-AIMFKFMP.js";
+import {
   BaseStyle
 } from "./chunk-XUHE2GPK.js";
 import "./chunk-FYDGMAIP.js";
-import {
-  Bind
-} from "./chunk-AIMFKFMP.js";
+import "./chunk-KCM7Q3A6.js";
+import "./chunk-NOGV5DEL.js";
 import {
   PrimeTemplate,
   SharedModule
 } from "./chunk-BGJQUKIK.js";
 import "./chunk-XZ5XS2OY.js";
-import {
-  Router,
-  RouterLink,
-  RouterLinkActive,
-  RouterModule
-} from "./chunk-LE3POBRR.js";
-import "./chunk-KCM7Q3A6.js";
-import "./chunk-NOGV5DEL.js";
 import {
   CommonModule,
   NgForOf,

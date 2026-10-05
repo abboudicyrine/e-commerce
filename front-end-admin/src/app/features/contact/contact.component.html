@@ -1,11 +1,275 @@
 <app-page-header
-    title="Messages & Contact"
-    subtitle="Demandes de renseignements et messages clients Maison M"
-    [items]="[{ label: 'Administration' }, { label: 'Messages & Contact' }]">
+    title="Messages & Réclamations"
+    subtitle="Demandes de contact et réclamations clients Maison M"
+    [items]="[{ label: 'Administration' }, { label: 'Messages & Réclamations' }]">
 </app-page-header>
 
-<app-empty-state
-    title="Aucun message reçu"
-    description="Les demandes et messages envoyés via le formulaire de contact apparaîtront ici."
-    icon="pi pi-envelope">
-</app-empty-state>
+<div class="card p-0 overflow-hidden">
+    <!-- Toolbar & Filtres -->
+    <div class="flex items-center justify-between flex-wrap gap-4 p-4 border-b border-[var(--admin-border)] bg-[var(--admin-surface)]">
+        <div class="inline-flex items-center gap-2 bg-[var(--admin-bg)] p-1 rounded-[var(--app-radius-sm)] border border-[var(--admin-border)] flex-wrap">
+            <button
+                type="button"
+                class="filter-tab"
+                [class.active]="selectedFilter() === 'ALL'"
+                (click)="setFilter('ALL')">
+                <span>Tous</span>
+                <span class="count-pill">{{ totalCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-tab"
+                [class.active]="selectedFilter() === 'CONTACT'"
+                (click)="setFilter('CONTACT')">
+                <span>Contacts</span>
+                <span class="count-pill">{{ contactCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-tab"
+                [class.active]="selectedFilter() === 'COMPLAINT'"
+                (click)="setFilter('COMPLAINT')">
+                <span>Réclamations</span>
+                <span class="count-pill">{{ complaintCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-tab"
+                [class.active]="selectedFilter() === 'UNREAD'"
+                (click)="setFilter('UNREAD')">
+                <span>Non lus</span>
+                @if (unreadCount() > 0) {
+                    <span class="count-pill unread">{{ unreadCount() }}</span>
+                }
+            </button>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+            <p-iconfield class="w-full sm:w-auto">
+                <p-inputicon class="pi pi-search" />
+                <input
+                    pInputText
+                    type="text"
+                    [ngModel]="searchQuery()"
+                    (ngModelChange)="searchQuery.set($event)"
+                    placeholder="Rechercher..."
+                    class="w-full sm:w-64" />
+            </p-iconfield>
+
+            <button
+                pButton
+                type="button"
+                icon="pi pi-refresh"
+                label="Actualiser"
+                class="p-button-outlined p-button-secondary whitespace-nowrap"
+                [loading]="loading()"
+                (click)="loadMessages()">
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenu : Liste ou Empty State -->
+    @if (totalCount() === 0 && !loading()) {
+        <app-empty-state
+            title="Aucun message ou réclamation reçu"
+            description="Les demandes de contact et réclamations envoyées depuis la boutique apparaîtront ici."
+            icon="pi pi-envelope">
+        </app-empty-state>
+    } @else {
+        <p-table
+            #dt
+            [value]="displayedMessages()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} éléments"
+            [rowHover]="true"
+            dataKey="id"
+            responsiveLayout="scroll">
+            <ng-template #header>
+                <tr>
+                    <th pSortableColumn="type" style="width: 14%">
+                        Type <p-sortIcon field="type" />
+                    </th>
+                    <th pSortableColumn="fullName" style="width: 18%">
+                        Client <p-sortIcon field="fullName" />
+                    </th>
+                    <th pSortableColumn="subject" style="width: 22%">
+                        Sujet <p-sortIcon field="subject" />
+                    </th>
+                    <th style="width: 18%">
+                        Contact
+                    </th>
+                    <th pSortableColumn="createdAt" style="width: 14%">
+                        Date <p-sortIcon field="createdAt" />
+                    </th>
+                    <th pSortableColumn="read" style="width: 10%; text-align: center">
+                        Statut <p-sortIcon field="read" />
+                    </th>
+                    <th style="width: 8%; text-align: center">Action</th>
+                </tr>
+            </ng-template>
+
+            <ng-template #body let-msg>
+                <tr class="cursor-pointer" [class.unread-row]="!msg.read" (click)="openDetails(msg)">
+                    <!-- Type -->
+                    <td>
+                        <span class="badge-type" [class.complaint]="msg.type === 'COMPLAINT'" [class.contact]="msg.type === 'CONTACT'">
+                            {{ msg.type === 'COMPLAINT' ? 'Réclamation' : 'Contact' }}
+                        </span>
+                    </td>
+
+                    <!-- Client -->
+                    <td>
+                        <span class="font-medium text-surface-900 dark:text-surface-0 block" [class.font-bold]="!msg.read">
+                            {{ msg.fullName }}
+                        </span>
+                    </td>
+
+                    <!-- Sujet -->
+                    <td>
+                        <span class="text-sm text-surface-800 dark:text-surface-100 block truncate max-w-xs" [class.font-semibold]="!msg.read">
+                            {{ msg.subject }}
+                        </span>
+                    </td>
+
+                    <!-- Contact -->
+                    <td>
+                        <div class="flex flex-col text-xs text-surface-600 dark:text-surface-400 gap-0.5">
+                            <span>{{ msg.email }}</span>
+                            @if (msg.phone) {
+                                <span class="text-surface-400 dark:text-surface-500 font-mono">{{ msg.phone }}</span>
+                            }
+                        </div>
+                    </td>
+
+                    <!-- Date -->
+                    <td>
+                        <span class="text-xs text-surface-500 whitespace-nowrap">
+                            {{ msg.createdAt | date:'dd/MM/yyyy · HH:mm' }}
+                        </span>
+                    </td>
+
+                    <!-- Statut -->
+                    <td style="text-align: center">
+                        <span class="badge-status" [class.unread]="!msg.read" [class.read]="msg.read">
+                            @if (!msg.read) {
+                                <span class="status-dot"></span>
+                                <span>Non lu</span>
+                            } @else {
+                                <span>Lu</span>
+                            }
+                        </span>
+                    </td>
+
+                    <!-- Action -->
+                    <td style="text-align: center" (click)="$event.stopPropagation()">
+                        <button
+                            pButton
+                            type="button"
+                            icon="pi pi-eye"
+                            label="Voir"
+                            class="p-button-text p-button-sm font-medium"
+                            (click)="openDetails(msg)">
+                        </button>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="7" class="text-center py-10 text-surface-500">
+                        <i class="pi pi-inbox text-2xl mb-2 block opacity-40"></i>
+                        <span class="font-medium block">Aucun élément ne correspond à ce filtre</span>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    }
+</div>
+
+<!-- Modal Détail du Message / Réclamation -->
+<p-dialog
+    [visible]="detailsDialogVisible()"
+    (visibleChange)="detailsDialogVisible.set($event)"
+    [header]="selectedMessage()?.type === 'COMPLAINT' ? 'Détail de la réclamation' : 'Détail du message'"
+    [modal]="true"
+    [style]="{ width: '640px', maxWidth: '96vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [dismissableMask]="true">
+
+    @if (selectedMessage(); as msg) {
+        <div class="flex flex-col gap-5 py-2">
+            <!-- Header bar with Type and Status -->
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-surface-200 dark:border-surface-800">
+                <div class="flex items-center gap-2">
+                    <span
+                        class="badge-type"
+                        [class.complaint]="msg.type === 'COMPLAINT'"
+                        [class.contact]="msg.type === 'CONTACT'">
+                        {{ msg.type === 'COMPLAINT' ? 'Réclamation' : 'Contact' }}
+                    </span>
+                    <span class="badge-status" [class.unread]="!msg.read" [class.read]="msg.read">
+                        {{ msg.read ? 'Lu' : 'Non lu' }}
+                    </span>
+                </div>
+                <div class="text-xs text-surface-500 flex items-center gap-1.5">
+                    <i class="pi pi-clock text-[11px]"></i>
+                    <span>{{ msg.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+                </div>
+            </div>
+
+            <!-- Client Info Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-3 rounded bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-800">
+                    <span class="text-[0.68rem] uppercase font-semibold text-surface-500 tracking-wider block mb-1">Client</span>
+                    <span class="text-sm font-semibold text-surface-900 dark:text-surface-0 block">{{ msg.fullName }}</span>
+                </div>
+
+                <div class="p-3 rounded bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-800">
+                    <span class="text-[0.68rem] uppercase font-semibold text-surface-500 tracking-wider block mb-1">Coordonnées</span>
+                    <div class="flex flex-col gap-0.5 text-xs text-surface-700 dark:text-surface-200">
+                        <a [href]="'mailto:' + msg.email" class="hover:underline flex items-center gap-1.5 text-[var(--admin-accent,#c5a059)]">
+                            <i class="pi pi-envelope text-[11px]"></i>
+                            <span>{{ msg.email }}</span>
+                        </a>
+                        @if (msg.phone) {
+                            <a [href]="'tel:' + msg.phone" class="hover:underline flex items-center gap-1.5 text-surface-600 dark:text-surface-300">
+                                <i class="pi pi-phone text-[11px]"></i>
+                                <span>{{ msg.phone }}</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject -->
+            <div>
+                <span class="text-[0.68rem] uppercase font-semibold text-surface-500 tracking-wider block mb-1">Sujet</span>
+                <span class="text-sm font-semibold text-surface-900 dark:text-surface-0 block">{{ msg.subject }}</span>
+            </div>
+
+            <!-- Message content -->
+            <div>
+                <span class="text-[0.68rem] uppercase font-semibold text-surface-500 tracking-wider block mb-1.5">Message complet</span>
+                <div class="p-4 rounded bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 text-sm leading-relaxed text-surface-800 dark:text-surface-200 whitespace-pre-wrap font-sans">
+                    {{ msg.message }}
+                </div>
+            </div>
+        </div>
+    }
+
+    <ng-template #footer>
+        <button
+            pButton
+            type="button"
+            label="Fermer"
+            icon="pi pi-times"
+            class="p-button-outlined p-button-secondary"
+            (click)="detailsDialogVisible.set(false)">
+        </button>
+    </ng-template>
+</p-dialog>

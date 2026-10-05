@@ -145,6 +145,23 @@
                 letter-spacing: 0.01em;
             }
 
+            .layout-menuitem-badge {
+                margin-inline-start: auto;
+                background-color: var(--admin-accent, #c5a059);
+                color: #171513;
+                font-size: 0.68rem;
+                font-weight: 700;
+                min-width: 1.25rem;
+                height: 1.25rem;
+                padding: 0 0.4rem;
+                border-radius: 9999px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                line-height: 1;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            }
+
             .layout-submenu-toggler {
                 font-size: 70%;
                 margin-inline-start: auto;

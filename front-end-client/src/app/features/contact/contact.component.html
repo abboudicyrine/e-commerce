@@ -83,11 +83,45 @@
                         </div>
                     } @else {
                         <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,#171513)] m-0 mb-6 pb-3 border-b border-[var(--store-border,#e5e0d8)]">
-                            FORMULAIRE DE CONTACT
+                            FORMULAIRE DE CONTACT & RÉCLAMATION
                         </h2>
 
                         <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" novalidate>
                             <div class="flex flex-col gap-5">
+                                <!-- Type de demande -->
+                                <div>
+                                    <label class="contact-label">Type de demande <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div
+                                            class="type-choice-card cursor-pointer"
+                                            [class.selected]="contactForm.get('type')?.value === 'CONTACT'"
+                                            (click)="setType('CONTACT')">
+                                            <input type="radio" formControlName="type" value="CONTACT" class="sr-only" />
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="type-radio-dot"></span>
+                                                <div class="flex flex-col">
+                                                    <span class="type-title">Renseignement / Contact</span>
+                                                    <span class="type-desc">Question générale ou conseil atelier</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="type-choice-card cursor-pointer"
+                                            [class.selected]="contactForm.get('type')?.value === 'COMPLAINT'"
+                                            (click)="setType('COMPLAINT')">
+                                            <input type="radio" formControlName="type" value="COMPLAINT" class="sr-only" />
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="type-radio-dot"></span>
+                                                <div class="flex flex-col">
+                                                    <span class="type-title">Réclamation</span>
+                                                    <span class="type-desc">Signaler un problème ou litige</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                     <!-- Nom complet -->
                                     <div>
@@ -163,6 +197,14 @@
                                         <span class="contact-error">Veuillez rédiger votre message (min. 10 caractères).</span>
                                     }
                                 </div>
+
+                                <!-- Message d'erreur serveur discret -->
+                                @if (errorMessage()) {
+                                    <div class="contact-alert-error">
+                                        <i class="pi pi-exclamation-circle text-sm shrink-0"></i>
+                                        <span>{{ errorMessage() }}</span>
+                                    </div>
+                                }
 
                                 <!-- Submit Button -->
                                 <div class="mt-2">

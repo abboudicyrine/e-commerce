@@ -5,6 +5,9 @@
     <a [attr.href]="item().url" (click)="itemClick($event)" [ngClass]="item().class" [attr.target]="item().target" tabindex="0" pRipple>
         <i [ngClass]="item().icon" class="layout-menuitem-icon"></i>
         <span class="layout-menuitem-text">{{ item().label }}</span>
+        @if (item().badge) {
+            <span class="layout-menuitem-badge" [ngClass]="item().badgeClass">{{ item().badge }}</span>
+        }
         @if (hasChildren()) {
             <i class="pi pi-fw pi-angle-down layout-submenu-toggler"></i>
         }
@@ -30,6 +33,9 @@
     >
         <i [ngClass]="item().icon" class="layout-menuitem-icon"></i>
         <span class="layout-menuitem-text">{{ item().label }}</span>
+        @if (item().badge) {
+            <span class="layout-menuitem-badge" [ngClass]="item().badgeClass">{{ item().badge }}</span>
+        }
         @if (hasChildren()) {
             <i class="pi pi-fw pi-angle-down layout-submenu-toggler"></i>
         }

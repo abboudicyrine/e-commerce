@@ -725,7 +725,74 @@ Génération et impression d'un bon de commande professionnel Maison M depuis l'
 
 ---
 
-## 12. Current Roadmap
+## 12. Messages, Réclamations & Contact V1 — DONE
+
+Module unifié de gestion des demandes de contact et réclamations clients pour la Maison M :
+> **Module technique et métier unique pour CONTACT et COMPLAINT.**  
+> Stockage direct en base PostgreSQL (`contact_messages`) via JPA/Hibernate (`ddl-auto=update`).  
+> **Module strictement indépendant du système de Notifications** (aucune notification générée, pas d'événement `NEW_CONTACT` ou `NEW_COMPLAINT`).  
+> **Aucun envoi d'email** dans cette V1 (la source de vérité est PostgreSQL / Console Admin).  
+> **Aucune liaison obligatoire avec une commande** (pas de champ `orderId`, pas de pièce jointe ou upload).  
+> **Workflow commande, stock et ventes 100% intact.**
+
+### Backend (`back-end/ecommerce-api`)
+* **Modèle Métier & Persistance** :
+  * Package : `com.ecommerce.contact`
+  * Enum `ContactMessageType` : `CONTACT` (question, renseignement, demande générale), `COMPLAINT` (réclamation client).
+  * Entité JPA `ContactMessage` (table `contact_messages`) : `id`, `type`, `fullName`, `email`, `phone` (optionnel), `subject`, `message` (TEXT), `read` (défaut `false`), `createdAt` (`@CreationTimestamp`).
+  * Repository `ContactMessageRepository` : `findAllByOrderByCreatedAtDesc()`, `findByTypeOrderByCreatedAtDesc()`, `findByReadFalseOrderByCreatedAtDesc()`, `countByReadFalse()`.
+* **DTOs & Validations Jakarta** :
+  * `ContactMessageRequest` : validations strictes backend (`@NotNull type`, `@NotBlank @Size(max=100) fullName`, `@NotBlank @Email @Size(max=150) email`, `@Size(max=20) phone`, `@NotBlank @Size(max=150) subject`, `@NotBlank @Size(min=10, max=1000) message`).
+  * `ContactMessageDto` : restitution complète pour l'administration.
+  * `ContactMessageMapper` : conversion explicite manuelle sans MapStruct.
+* **Service Métier (`ContactService`)** :
+  * `createMessage(ContactMessageRequest)` : persistance d'un nouveau message avec `read = false` et horodatage.
+  * `findAll()` : récupération de la liste triée du plus récent au plus ancien.
+  * `findById(Long)` : consultation du détail d'un message (avec `ResourceNotFoundException`).
+  * `markAsRead(Long)` : passage de l'état `read` à `true`.
+  * `countUnread()` : comptage dynamique des messages non lus.
+* **Endpoints REST** :
+  * `POST /api/public/contact` : PUBLIC (accessible sans JWT), validation et persistance, retourne `201 CREATED` avec `ApiResponse`.
+  * `GET /api/admin/contact-messages` : ADMIN uniquement (JWT + ROLE_ADMIN), liste triée.
+  * `GET /api/admin/contact-messages/{id}` : ADMIN uniquement, détail d'un message.
+  * `PUT /api/admin/contact-messages/{id}/read` : ADMIN uniquement, marquage lu.
+  * `GET /api/admin/contact-messages/unread-count` : ADMIN uniquement, comptage non lus.
+
+### Frontend Client (`front-end-client`)
+* **Page "Contactez l'Atelier" fonctionnelle** :
+  * Modèles TypeScript : `ContactMessageType`, `ContactMessageRequest`, `ContactMessageResponse` dans `models/contact.model.ts`.
+  * Service Angular : `ContactService` dans `services/contact.service.ts` appelant `POST /api/public/contact`.
+  * Formulaire réactif enrichi d'un sélecteur élégant et sobre pour le **Type de demande** :
+    * `Renseignement / Contact` (`CONTACT`)
+    * `Réclamation` (`COMPLAINT`)
+  * Remplacement de la simulation locale `setTimeout` par le véritable appel HTTP asynchrone.
+  * Bouton "Envoyer le message" avec loader PrimeNG `pi pi-spin pi-spinner` actif pendant la transmission.
+  * Gestion du succès : affichage du bloc de confirmation "MESSAGE TRANSMIS" et réinitialisation du formulaire.
+  * Gestion des erreurs : affichage d'un bandeau d'alerte discret en cas d'échec serveur sans écraser les données saisies.
+
+### Frontend Admin (`front-end-admin`)
+* **Page "Messages & Réclamations"** :
+  * Titre officiel : *Messages & Réclamations*, sous-titre : *Demandes de contact et réclamations clients Maison M*.
+  * Service Angular : `AdminContactService` étendant `BaseApiService` avec signaux réactifs (`messages`, `unreadCount`, `loading`).
+  * Toolbar avec onglets de filtrage réactifs :
+    * `Tous` (avec badge total)
+    * `Contacts` (avec badge)
+    * `Réclamations` (avec badge)
+    * `Non lus` (avec badge accentué si > 0)
+  * Champ de recherche en temps réel filtrant sur nom, e-mail, téléphone, sujet et contenu.
+  * Bouton "Actualiser" avec indicateur de chargement.
+  * Tableau PrimeNG (`p-table`) avec colonnes : Type (badges sobres distincts Contact vs Réclamation), Client, Sujet, Contact, Date formatée, Statut (Non lu / Lu), Action ("Voir").
+  * Empty State conditionnel : `<app-empty-state>` affiché uniquement quand la base ne contient aucun message ("Aucun message ou réclamation reçu").
+  * Dialogue de consultation (`p-dialog`) : affichage soigné de tous les détails (client, coordonnées cliquables mailto/tel, sujet, date, message complet).
+  * Marquage lu automatique à l'ouverture d'un message non lu (`PUT /api/admin/contact-messages/{id}/read`) avec mise à jour instantanée de l'UI et du compteur.
+* **Compteur non lu dans le menu latéral** :
+  * Entrée mise à jour : `Messages & Réclamations` (`/contact`).
+  * Badge discret affiché à côté de l'entrée avec le nombre de messages non lus (masqué si 0).
+  * Mise à jour réactive via Angular `effect()` et support du badge dans `app-menuitem.component`.
+
+---
+
+## 13. Current Roadmap
 
 ### DONE
 - Backend Common (exceptions, responses, file storage)
@@ -754,12 +821,13 @@ Génération et impression d'un bon de commande professionnel Maison M depuis l'
 - Sales Module V1 — Vue Métier Commandes Confirmées & KPIs (Backend & Front Admin)
 - Bon de commande V1 — Vue imprimable / PDF native basée sur Order (Front Admin)
 - Notifications Admin temps quasi-réel (Polling centralisé 15s silencieux, sans loader, badges & listes réactives) (Front Admin)
+- Messages, Réclamations & Contact V1 (Backend, Front Client & Front Admin)
 
 ### NEXT
 - Admin Order Confirmation & Stock Decrement (validation backend/admin)
 
 ### THEN
-- Contact / Mail
+- Mail
 - Dashboard
 - Admin management
 
@@ -767,7 +835,7 @@ Génération et impression d'un bon de commande professionnel Maison M depuis l'
 
 ---
 
-## 12. Documentation Update Rule
+## 14. Documentation Update Rule
 
 À partir de maintenant, **après chaque feature ou modification importante** :
 

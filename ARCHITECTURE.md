@@ -64,10 +64,10 @@ com.ecommerce/
 ├── sales/          # [FONCTIONNEL] Vue métier et KPIs des commandes CONFIRMED (lecture seule, pas d'entité Sale)
 ├── mail/           # [PRÉVU] Service d'envoi d'e-mails asynchrones
 ├── dashboard/      # [PRÉVU] Statistiques et métriques pour le back-office
-└── contact/        # [PRÉVU] Formulaire de contact public et notifications
+└── contact/        # Messages, réclamations et formulaire de contact public
 ```
 
-> **Note de statut :** Les modules `common`, `category`, `product`, `productimage`, `order`, `stock`, `security`, `auth`, `notification` et `sales` sont implémentés et opérationnels. Les modules `mail`, `dashboard` et `contact` représentent les prochaines étapes de la feuille de route.
+> **Note de statut :** Les modules `common`, `category`, `product`, `productimage`, `order`, `stock`, `security`, `auth`, `notification`, `sales` et `contact` sont implémentés et opérationnels. Les modules `mail` et `dashboard` représentent les prochaines étapes de la feuille de route.
 
 ---
 
@@ -132,7 +132,7 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
   * Consultation des fichiers images de produits (`GET /api/public/images/products/{productId}/{fileName}`).
   * Création de commande en mode invité (`POST /api/public/orders`).
   * Suivi de commande par numéro de téléphone (`GET /api/public/orders/tracking?phone=...`) avec DTO public confidentiel, prix historiques et stock invariant.
-  * Soumission du formulaire de contact (`POST /api/public/contact`).
+  * Soumission du formulaire de contact et réclamations (`POST /api/public/contact`).
 * **`/api/auth/**`** : Endpoints d'authentification publique.
   * Connexion de l'administrateur (`POST /api/auth/login`).
   * Rafraîchissement éventuel de token (`POST /api/auth/refresh`).
@@ -141,6 +141,7 @@ L'API REST respecte une segmentation stricte de ses chemins d'accès :
   * Consultation et transition d'état des commandes (`confirm`, `cancel`).
   * Ventes (lecture seule) : consultation des ventes CONFIRMED (`GET /api/admin/sales`) et statistiques agrégées (`GET /api/admin/sales/stats`).
   * Notifications persistantes Admin : consultation (`GET /api/admin/notifications`), compteur non lu (`GET /api/admin/notifications/unread-count`), marquage lu (`PUT /api/admin/notifications/{id}/read`), marquer tout lu (`PUT /api/admin/notifications/read-all`).
+  * Messages & Réclamations : consultation (`GET /api/admin/contact-messages`), détail (`GET /api/admin/contact-messages/{id}`), marquage lu (`PUT /api/admin/contact-messages/{id}/read`), compteur non lus (`GET /api/admin/contact-messages/unread-count`).
   * Métriques du tableau de bord et gestion des administrateurs.
 
 ---

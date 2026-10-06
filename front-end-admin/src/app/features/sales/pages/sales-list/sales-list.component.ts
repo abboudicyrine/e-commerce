@@ -10,6 +10,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 import { ToastService } from '@/app/core/ui/toast.service';
 import { SalesService } from '../../services/sales.service';
 import { Sale, SalesStats, PeriodFilterType } from '../../models/sale.model';
@@ -31,7 +32,8 @@ import { Order } from '@/app/features/orders/models/order.model';
         IconFieldModule,
         InputIconModule,
         PageHeaderComponent,
-        OrderDetailsComponent
+        OrderDetailsComponent,
+        MoneyFormatPipe
     ],
     templateUrl: './sales-list.component.html',
     styleUrl: './sales-list.component.scss'

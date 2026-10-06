@@ -4,12 +4,10 @@ import { BaseApiService } from '@/app/core/services/base-api.service';
 import { CatalogProduct } from '../models/catalog-product.model';
 import { Category } from '../models/category.model';
 
-export interface ApiResponse<T> {
-    success: boolean;
-    message?: string;
-    data: T;
-    timestamp?: string;
-}
+import { ApiResponse } from '@/app/core/models/api-response.model';
+import { resolveMediaUrl } from '@/app/shared/pipes/media-url.pipe';
+
+export type { ApiResponse };
 
 @Injectable({
     providedIn: 'root'
@@ -33,14 +31,6 @@ export class CatalogService extends BaseApiService {
     }
 
     getImageUrl(relativePathOrUrl: string | null | undefined): string {
-        if (!relativePathOrUrl) {
-            return '';
-        }
-        if (relativePathOrUrl.startsWith('http://') || relativePathOrUrl.startsWith('https://')) {
-            return relativePathOrUrl;
-        }
-        const backendOrigin = this.baseUrl.replace(/\/api\/?$/, '');
-        const cleanPath = relativePathOrUrl.startsWith('/') ? relativePathOrUrl : `/${relativePathOrUrl}`;
-        return `${backendOrigin}${cleanPath}`;
+        return resolveMediaUrl(relativePathOrUrl, this.baseUrl);
     }
 }

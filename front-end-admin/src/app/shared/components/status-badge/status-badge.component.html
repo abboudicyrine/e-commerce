@@ -1,7 +1,7 @@
 <p-tag 
-    [value]="value()" 
-    [severity]="severity()" 
-    [rounded]="true"
-    [icon]="icon()"
+    [value]="displayLabel()" 
+    [severity]="computedSeverity()" 
+    [rounded]="rounded()" 
+    [icon]="computedIcon()"
     styleClass="status-badge-tag">
 </p-tag>

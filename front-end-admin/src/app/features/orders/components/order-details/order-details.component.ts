@@ -9,6 +9,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService } from 'primeng/api';
 
 import { ToastService } from '@/app/core/ui/toast.service';
+import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 import { Order, OrderStatus, getTotalArticleCount } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
 
@@ -21,7 +23,9 @@ import { OrderService } from '../../services/order.service';
         ButtonModule,
         TagModule,
         TableModule,
-        TooltipModule
+        TooltipModule,
+        MoneyFormatPipe,
+        StatusBadgeComponent
     ],
     templateUrl: './order-details.component.html',
     styleUrl: './order-details.component.scss'

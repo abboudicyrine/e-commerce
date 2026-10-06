@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 import { CartService } from '@/app/features/cart/services/cart.service';
 import { CheckoutService } from './services/checkout.service';
 import { CreateOrderRequest, OrderDto } from './models/checkout.model';
@@ -10,7 +11,7 @@ import { CreateOrderRequest, OrderDto } from './models/checkout.model';
 @Component({
     selector: 'app-checkout',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterModule, EmptyStateComponent],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule, EmptyStateComponent, MoneyFormatPipe],
     templateUrl: './checkout.component.html',
     styleUrl: './checkout.component.scss'
 })

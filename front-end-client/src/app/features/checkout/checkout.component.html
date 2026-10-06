@@ -72,7 +72,7 @@
                                     {{ item.productName }} <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">× {{ item.quantity }}</span>
                                 </span>
                                 <span class="font-medium text-[var(--store-text,var(--app-text))] tracking-wide">
-                                    {{ formatPrice(item.lineTotal) }}
+                                    {{ item.lineTotal | moneyFormat }}
                                 </span>
                             </div>
                         }
@@ -84,7 +84,7 @@
                     <div class="flex items-center justify-between">
                         <span class="text-xs uppercase tracking-[0.16em] text-[var(--store-text-muted,var(--app-text-secondary))] font-medium">Total validé</span>
                         <span class="order-total-val text-xl sm:text-2xl font-light text-[var(--store-text,var(--app-text))] tracking-tight">
-                            {{ formatPrice(order.totalAmount) }}
+                            {{ order.totalAmount | moneyFormat }}
                         </span>
                     </div>
                     <p class="text-xs text-[var(--store-text-muted,var(--app-text-secondary))] mt-3 mb-0 font-light leading-relaxed">
@@ -301,7 +301,7 @@
                                         {{ item.name }} <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">× {{ item.quantity }}</span>
                                     </span>
                                     <span class="font-medium text-[var(--store-text,var(--app-text))] shrink-0 tracking-wide">
-                                        {{ formatPrice(item.price * item.quantity) }}
+                                        {{ (item.price * item.quantity) | moneyFormat }}
                                     </span>
                                 </div>
                             }

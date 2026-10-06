@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
+import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 import { CartService } from './services/cart.service';
 import { CartItem } from './models/cart-item.model';
 import { CatalogService } from '@/app/features/shop/services/catalog.service';
@@ -11,7 +13,7 @@ import { ConfirmationService } from 'primeng/api';
 @Component({
     selector: 'app-cart',
     standalone: true,
-    imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent],
+    imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent, MoneyFormatPipe, MediaUrlPipe],
     templateUrl: './cart.component.html',
     styleUrl: './cart.component.scss'
 })

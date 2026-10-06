@@ -6,11 +6,13 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { CatalogProduct } from '../../models/catalog-product.model';
 import { CatalogService } from '../../services/catalog.service';
+import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pipe';
+import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 
 @Component({
     selector: 'app-product-card',
     standalone: true,
-    imports: [CommonModule, RouterModule, TagModule, ButtonModule, TooltipModule],
+    imports: [CommonModule, RouterModule, TagModule, ButtonModule, TooltipModule, MoneyFormatPipe, MediaUrlPipe],
     templateUrl: './product-card.component.html',
     styleUrl: './product-card.component.scss'
 })
@@ -34,13 +36,7 @@ export class ProductCardComponent {
     }
 
     get formattedPrice(): string {
-        const val = this.product?.price ?? 0;
-        return (
-            new Intl.NumberFormat('fr-TN', {
-                minimumFractionDigits: 3,
-                maximumFractionDigits: 3
-            }).format(val) + ' DT'
-        );
+        return formatMoney(this.product?.price);
     }
 
     get productLink(): string[] {

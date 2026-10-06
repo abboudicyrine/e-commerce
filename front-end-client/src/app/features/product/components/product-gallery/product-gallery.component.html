@@ -11,7 +11,7 @@
                     [attr.aria-label]="'Afficher l\'image ' + img.displayOrder + ' de ' + productName">
                     @if (!isThumbnailFailed(img.id)) {
                         <img
-                            [src]="resolveUrl(img.url)"
+                            [src]="img.url | mediaUrl"
                             [alt]="productName + ' - Vue ' + img.displayOrder"
                             (error)="onThumbnailError(img.id)"
                             loading="lazy"

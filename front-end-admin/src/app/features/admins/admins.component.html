@@ -4,8 +4,10 @@
     [items]="[{ label: 'Administration' }, { label: 'Administrateurs' }]">
 </app-page-header>
 
-<app-empty-state
+<app-under-construction
     title="Module en préparation"
     description="Le module de gestion multi-administrateurs sera disponible lors de la phase dédiée."
-    icon="pi pi-users">
-</app-empty-state>
+    icon="pi pi-users"
+    backRoute="/dashboard"
+    backLabel="Retour au tableau de bord">
+</app-under-construction>

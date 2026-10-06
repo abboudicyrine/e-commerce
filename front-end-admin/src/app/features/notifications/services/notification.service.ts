@@ -1,8 +1,10 @@
 import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { Observable, Subscription, catchError, of, switchMap, tap, timer } from 'rxjs';
+import { HttpContext } from '@angular/common/http';
 import { BaseApiService } from '@/app/core/services/base-api.service';
 import { ApiResponse } from '@/app/core/models/api-response.model';
-import { AuthService } from '@/app/features/auth/services/auth.service';
+import { SKIP_LOADER, NO_TOAST } from '@/app/core/http/context-tokens';
+import { AuthStore } from '@/app/core/auth/auth.store';
 import { Notification } from '../models/notification.model';
 
 @Injectable({
@@ -10,7 +12,7 @@ import { Notification } from '../models/notification.model';
 })
 export class NotificationService extends BaseApiService {
     private readonly endpoint = '/admin/notifications';
-    private readonly authService = inject(AuthService);
+    private readonly authStore = inject(AuthStore);
     private readonly destroyRef = inject(DestroyRef);
 
     private pollingSubscription: Subscription | null = null;
@@ -25,7 +27,7 @@ export class NotificationService extends BaseApiService {
 
         // Réaction automatique à l'état de connexion de l'administrateur
         effect(() => {
-            const authenticated = this.authService.isAuthenticated();
+            const authenticated = this.authStore.isAuthenticated();
             untracked(() => {
                 if (authenticated) {
                     this.startPolling();
@@ -46,7 +48,7 @@ export class NotificationService extends BaseApiService {
      * Idempotent : ne recrée pas de timer s'il est déjà en cours.
      */
     startPolling(): void {
-        if (!this.authService.isAuthenticated()) {
+        if (!this.authStore.isAuthenticated()) {
             return;
         }
 
@@ -58,8 +60,7 @@ export class NotificationService extends BaseApiService {
         this.pollingSubscription = timer(0, this.POLLING_INTERVAL_MS)
             .pipe(
                 switchMap(() => {
-                    const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
-                    if (!token || !this.authService.isAuthenticated()) {
+                    if (!this.authStore.isAuthenticated()) {
                         this.stopPolling();
                         return of(null);
                     }
@@ -86,12 +87,9 @@ export class NotificationService extends BaseApiService {
      * global ni afficher de toasts d'erreur en cas de coupure temporaire du réseau.
      */
     fetchNotificationsSilently(): Observable<ApiResponse<Notification[]> | null> {
-        const headers = {
-            'skip-loader': 'true',
-            'skip-error-toast': 'true'
-        };
+        const context = new HttpContext().set(SKIP_LOADER, true).set(NO_TOAST, true);
 
-        return this.get<ApiResponse<Notification[]>>(this.endpoint, undefined, headers).pipe(
+        return this.get<ApiResponse<Notification[]>>(this.endpoint, undefined, { context }).pipe(
             tap({
                 next: (res) => {
                     if (res?.success && Array.isArray(res.data)) {

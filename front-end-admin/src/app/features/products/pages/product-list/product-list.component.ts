@@ -23,6 +23,7 @@ import { Product } from '../../models/product.model';
 import { CategoryService } from '@/app/features/categories/services/category.service';
 import { Category } from '@/app/features/categories/models/category.model';
 import { ProductImagesComponent } from '../../components/product-images/product-images.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 
 @Component({
     selector: 'app-product-list',
@@ -44,7 +45,8 @@ import { ProductImagesComponent } from '../../components/product-images/product-
         IconFieldModule,
         InputIconModule,
         PageHeaderComponent,
-        ProductImagesComponent
+        ProductImagesComponent,
+        MoneyFormatPipe
     ],
     templateUrl: './product-list.component.html',
     styleUrl: './product-list.component.scss'

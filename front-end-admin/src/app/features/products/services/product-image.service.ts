@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { BaseApiService } from '@/app/core/services/base-api.service';
 import { ApiResponse } from '@/app/core/models/api-response.model';
 import { ProductImage } from '../models/product-image.model';
+import { resolveMediaUrl } from '@/app/shared/pipes/media-url.pipe';
 
 @Injectable({
     providedIn: 'root'
@@ -37,14 +38,6 @@ export class ProductImageService extends BaseApiService {
     }
 
     getImageUrl(relativePathOrUrl: string): string {
-        if (!relativePathOrUrl) {
-            return '';
-        }
-        if (relativePathOrUrl.startsWith('http://') || relativePathOrUrl.startsWith('https://')) {
-            return relativePathOrUrl;
-        }
-        const backendOrigin = this.baseUrl.replace(/\/api\/?$/, '');
-        const cleanPath = relativePathOrUrl.startsWith('/') ? relativePathOrUrl : `/${relativePathOrUrl}`;
-        return `${backendOrigin}${cleanPath}`;
+        return resolveMediaUrl(relativePathOrUrl, this.baseUrl);
     }
 }

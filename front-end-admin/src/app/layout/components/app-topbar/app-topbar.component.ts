@@ -2,7 +2,7 @@ import { Component, ElementRef, HostListener, OnInit, computed, inject, signal }
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { LayoutService } from '@/app/layout/service/layout.service';
-import { AuthService } from '@/app/features/auth/services/auth.service';
+import { AuthStore } from '@/app/core/auth/auth.store';
 import { NotificationService } from '@/app/features/notifications/services/notification.service';
 import { Notification } from '@/app/features/notifications/models/notification.model';
 
@@ -15,7 +15,7 @@ import { Notification } from '@/app/features/notifications/models/notification.m
 })
 export class AppTopbarComponent implements OnInit {
     readonly layoutService = inject(LayoutService);
-    readonly authService = inject(AuthService);
+    readonly authStore = inject(AuthStore);
     readonly notificationService = inject(NotificationService);
     private readonly router = inject(Router);
     private readonly elementRef = inject(ElementRef);
@@ -24,13 +24,7 @@ export class AppTopbarComponent implements OnInit {
     readonly unreadCount = this.notificationService.unreadCount;
     readonly recentNotifications = computed(() => this.notificationService.notifications().slice(0, 5));
 
-    readonly adminDisplayName = computed(() => {
-        const email = this.authService.currentUser()?.email;
-        if (!email) return 'Admin';
-        const namePart = email.split('@')[0];
-        return namePart.charAt(0).toUpperCase() + namePart.slice(1);
-    });
-
+    readonly adminDisplayName = this.authStore.adminDisplayName;
     readonly adminInitial = computed(() => this.adminDisplayName().charAt(0));
 
     ngOnInit(): void {
@@ -89,6 +83,6 @@ export class AppTopbarComponent implements OnInit {
 
     logout(): void {
         this.notificationService.stopPolling();
-        this.authService.logout();
+        this.authStore.logout();
     }
 }

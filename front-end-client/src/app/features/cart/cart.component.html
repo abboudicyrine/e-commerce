@@ -47,10 +47,10 @@
                                 <a [routerLink]="['/products', item.slug]" class="cart-item-thumb" [attr.aria-label]="item.name">
                                     @if (hasValidImage(item)) {
                                         <img 
-                                            [src]="getItemImageUrl(item)" 
+                                            [src]="item.imageUrl | mediaUrl" 
                                             [alt]="item.name" 
                                             (error)="onImageError(item)" 
-                                            class="thumb-img"
+                                            class="thumb-img" 
                                             loading="lazy" />
                                     } @else {
                                         <div class="thumb-fallback">
@@ -66,7 +66,7 @@
                                     <h2 class="cart-item-name">
                                         <a [routerLink]="['/products', item.slug]">{{ item.name }}</a>
                                     </h2>
-                                    <div class="cart-item-unit-price">{{ formatPrice(item.price) }}</div>
+                                    <div class="cart-item-unit-price">{{ item.price | moneyFormat }}</div>
                                 </div>
                             </div>
 
@@ -103,7 +103,7 @@
 
                             <!-- Line Total -->
                             <div class="cart-item-total-col">
-                                <span class="cart-item-total-val">{{ formatPrice(item.price * item.quantity) }}</span>
+                                <span class="cart-item-total-val">{{ (item.price * item.quantity) | moneyFormat }}</span>
                             </div>
                         </article>
                     }

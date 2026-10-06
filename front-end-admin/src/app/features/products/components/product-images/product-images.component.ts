@@ -13,6 +13,7 @@ import { ToastService } from '@/app/core/ui/toast.service';
 import { Product } from '../../models/product.model';
 import { ProductImage } from '../../models/product-image.model';
 import { ProductImageService } from '../../services/product-image.service';
+import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 
 @Component({
     selector: 'app-product-images',
@@ -24,7 +25,8 @@ import { ProductImageService } from '../../services/product-image.service';
         ButtonModule,
         TagModule,
         TooltipModule,
-        ProgressBarModule
+        ProgressBarModule,
+        MediaUrlPipe
     ],
     templateUrl: './product-images.component.html',
     styleUrl: './product-images.component.scss'

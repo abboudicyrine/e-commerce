@@ -85,7 +85,7 @@
                         <div class="image-card" [class.main-card]="img.mainImage">
                             <div class="image-preview-wrapper">
                                 <img
-                                    [src]="getImageUrl(img)"
+                                    [src]="img.url | mediaUrl"
                                     [alt]="img.fileName"
                                     class="image-preview"
                                     loading="lazy" />

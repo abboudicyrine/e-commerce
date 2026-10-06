@@ -7,6 +7,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { OrderService } from '../../services/order.service';
 import { Order, OrderStatus, getTotalArticleCount, formatOrderReference } from '../../models/order.model';
 import { ToastService } from '@/app/core/ui/toast.service';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 
 @Component({
     selector: 'app-order-document',
@@ -14,7 +15,8 @@ import { ToastService } from '@/app/core/ui/toast.service';
     imports: [
         CommonModule,
         ButtonModule,
-        TooltipModule
+        TooltipModule,
+        MoneyFormatPipe
     ],
     templateUrl: './order-document.component.html',
     styleUrl: './order-document.component.scss'

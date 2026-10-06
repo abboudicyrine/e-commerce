@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { BaseApiService } from '@/app/core/services/base-api.service';
 import { OrderTracking } from '../models/order-tracking.model';
-import { ApiResponse } from '@/app/features/shop/services/catalog.service';
+import { ApiResponse } from '@/app/core/models/api-response.model';
 
 @Injectable({
     providedIn: 'root'

@@ -1,0 +1,41 @@
+<div class="under-construction-root">
+    <div class="under-construction-card">
+        <!-- Icon Badge -->
+        <div class="icon-badge-container">
+            <div class="icon-badge">
+                <i [class]="icon()"></i>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <h2 class="construction-title">
+            {{ title() }}
+        </h2>
+
+        <!-- Description -->
+        <p class="construction-desc">
+            {{ description() }}
+        </p>
+
+        <!-- Secondary Info -->
+        @if (secondaryMessage()) {
+            <p class="construction-secondary">
+                {{ secondaryMessage() }}
+            </p>
+        }
+
+        <!-- Back Button -->
+        @if (showBackButton()) {
+            <div class="construction-actions">
+                <button
+                    pButton
+                    type="button"
+                    [label]="backLabel()"
+                    icon="pi pi-arrow-left"
+                    (click)="goBack()"
+                    class="p-button-outlined p-button-primary construction-btn">
+                </button>
+            </div>
+        }
+    </div>
+</div>

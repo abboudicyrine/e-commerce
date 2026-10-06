@@ -13,6 +13,8 @@ import { ConfirmationService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 import { ToastService } from '@/app/core/ui/toast.service';
 import { OrderService } from '../../services/order.service';
 import { Order, OrderStatus, formatArticleCount, getTotalArticleCount } from '../../models/order.model';
@@ -33,7 +35,9 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
         IconFieldModule,
         InputIconModule,
         PageHeaderComponent,
-        OrderDetailsComponent
+        OrderDetailsComponent,
+        MoneyFormatPipe,
+        StatusBadgeComponent
     ],
     templateUrl: './order-list.component.html',
     styleUrl: './order-list.component.scss'

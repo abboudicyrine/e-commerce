@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
-import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
+import { UnderConstructionComponent } from '@/app/shared/components/under-construction/under-construction.component';
 
 @Component({
     selector: 'app-admins',
     standalone: true,
-    imports: [CommonModule, PageHeaderComponent, EmptyStateComponent],
+    imports: [CommonModule, PageHeaderComponent, UnderConstructionComponent],
     templateUrl: './admins.component.html',
     styleUrl: './admins.component.scss'
 })

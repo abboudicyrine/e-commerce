@@ -8,6 +8,9 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
+import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 import { SalesService } from '@/app/features/sales/services/sales.service';
 import { Sale, SalesStats, PeriodFilterType } from '@/app/features/sales/models/sale.model';
 import { OrderService } from '@/app/features/orders/services/order.service';
@@ -39,7 +42,10 @@ import { NotificationService } from '@/app/features/notifications/services/notif
         TagModule,
         ButtonModule,
         TooltipModule,
-        PageHeaderComponent
+        PageHeaderComponent,
+        StatusBadgeComponent,
+        MoneyFormatPipe,
+        MediaUrlPipe
     ],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.scss'

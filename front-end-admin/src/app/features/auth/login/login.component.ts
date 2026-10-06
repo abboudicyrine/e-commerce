@@ -7,7 +7,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { MessageModule } from 'primeng/message';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '@/app/core/auth/auth.service';
+import { AuthStore } from '@/app/core/auth/auth.store';
 import { ToastService } from '@/app/core/ui/toast.service';
 
 @Component({
@@ -29,6 +30,7 @@ import { ToastService } from '@/app/core/ui/toast.service';
 export class LoginComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
     private readonly authService = inject(AuthService);
+    private readonly authStore = inject(AuthStore);
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private readonly toast = inject(ToastService);
@@ -43,7 +45,7 @@ export class LoginComponent implements OnInit {
     ngOnInit(): void {
         this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
 
-        if (this.authService.isAuthenticated()) {
+        if (this.authStore.isAuthenticated()) {
             this.router.navigateByUrl(this.returnUrl);
             return;
         }
@@ -73,8 +75,11 @@ export class LoginComponent implements OnInit {
         this.errorMessage.set(null);
 
         this.authService.login(this.loginForm.value).subscribe({
-            next: () => {
+            next: (res) => {
                 this.loading.set(false);
+                if (res?.data) {
+                    this.authStore.setSession(res.data);
+                }
                 this.toast.success('Connexion réussie', 'Bienvenue dans le panneau d\'administration.');
                 this.router.navigateByUrl(this.returnUrl);
             },

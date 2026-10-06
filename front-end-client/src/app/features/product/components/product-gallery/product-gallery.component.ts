@@ -2,11 +2,12 @@ import { Component, Input, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductImage } from '../../models/product-image.model';
 import { ProductDetailService } from '../../services/product-detail.service';
+import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 
 @Component({
     selector: 'app-product-gallery',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, MediaUrlPipe],
     templateUrl: './product-gallery.component.html',
     styleUrl: './product-gallery.component.scss'
 })

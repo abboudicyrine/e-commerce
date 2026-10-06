@@ -3,13 +3,8 @@ import { Observable } from 'rxjs';
 import { BaseApiService } from '@/app/core/services/base-api.service';
 import { CatalogProduct } from '@/app/features/shop/models/catalog-product.model';
 import { ProductImage } from '../models/product-image.model';
-
-export interface ApiResponse<T> {
-    success: boolean;
-    message?: string;
-    data: T;
-    timestamp?: string;
-}
+import { ApiResponse } from '@/app/core/models/api-response.model';
+import { resolveMediaUrl } from '@/app/shared/pipes/media-url.pipe';
 
 @Injectable({
     providedIn: 'root'
@@ -25,14 +20,6 @@ export class ProductDetailService extends BaseApiService {
     }
 
     getImageUrl(relativePathOrUrl: string | null | undefined): string {
-        if (!relativePathOrUrl) {
-            return '';
-        }
-        if (relativePathOrUrl.startsWith('http://') || relativePathOrUrl.startsWith('https://')) {
-            return relativePathOrUrl;
-        }
-        const backendOrigin = this.baseUrl.replace(/\/api\/?$/, '');
-        const cleanPath = relativePathOrUrl.startsWith('/') ? relativePathOrUrl : `/${relativePathOrUrl}`;
-        return `${backendOrigin}${cleanPath}`;
+        return resolveMediaUrl(relativePathOrUrl, this.baseUrl);
     }
 }

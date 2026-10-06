@@ -3,7 +3,7 @@
     <a [routerLink]="productLink" class="luxury-card-media" [attr.aria-label]="product.name">
         @if (hasValidImage) {
             <img 
-                [src]="resolvedImageUrl" 
+                [src]="product.mainImageUrl | mediaUrl" 
                 [alt]="product.name" 
                 (error)="onImageError()" 
                 loading="lazy" 
@@ -39,7 +39,7 @@
         </h3>
 
         <div class="luxury-card-price">
-            {{ formattedPrice }}
+            {{ product.price | moneyFormat }}
         </div>
     </div>
 </article>

@@ -54,7 +54,7 @@
                     <h1 class="detail-title">{{ prod.name }}</h1>
 
                     <!-- Price -->
-                    <div class="detail-price">{{ formattedPrice }}</div>
+                    <div class="detail-price">{{ prod.price | moneyFormat }}</div>
 
                     <!-- Availability Indicator -->
                     <div class="detail-stock-row">

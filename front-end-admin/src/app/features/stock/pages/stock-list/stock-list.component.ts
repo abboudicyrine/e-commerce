@@ -14,6 +14,8 @@ import { InputIconModule } from 'primeng/inputicon';
 import { ProgressBarModule } from 'primeng/progressbar';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
+import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 import { ToastService } from '@/app/core/ui/toast.service';
 import { ProductImageService } from '@/app/features/products/services/product-image.service';
 import { StockService } from '../../services/stock.service';
@@ -44,7 +46,9 @@ import {
         IconFieldModule,
         InputIconModule,
         ProgressBarModule,
-        PageHeaderComponent
+        PageHeaderComponent,
+        MoneyFormatPipe,
+        MediaUrlPipe
     ],
     templateUrl: './stock-list.component.html',
     styleUrl: './stock-list.component.scss'

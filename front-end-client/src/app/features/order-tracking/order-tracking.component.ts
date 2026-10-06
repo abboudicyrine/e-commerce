@@ -6,11 +6,12 @@ import { finalize } from 'rxjs';
 import { OrderTrackingService } from './services/order-tracking.service';
 import { OrderStatus, OrderStatusConfig, OrderTracking, ORDER_STATUS_MAP } from './models/order-tracking.model';
 import { ToastService } from '@/app/core/ui/toast.service';
+import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pipe';
 
 @Component({
     selector: 'app-order-tracking',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink],
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, MoneyFormatPipe],
     templateUrl: './order-tracking.component.html',
     styleUrl: './order-tracking.component.scss'
 })
@@ -111,9 +112,7 @@ export class OrderTrackingComponent implements OnInit {
     }
 
     formatPrice(price: number | undefined | null): string {
-        if (price === undefined || price === null) return '0,000 DT';
-        const formatted = Number(price).toFixed(3).replace('.', ',');
-        return `${formatted} DT`;
+        return formatMoney(price);
     }
 
     formatDate(dateString: string | undefined | null): string {

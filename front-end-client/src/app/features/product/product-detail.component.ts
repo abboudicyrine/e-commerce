@@ -7,6 +7,7 @@ import { ProductDetailService } from './services/product-detail.service';
 import { CatalogProduct } from '@/app/features/shop/models/catalog-product.model';
 import { ProductImage } from './models/product-image.model';
 import { CartService } from '@/app/features/cart/services/cart.service';
+import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pipe';
 
 @Component({
     selector: 'app-product-detail',
@@ -15,7 +16,8 @@ import { CartService } from '@/app/features/cart/services/cart.service';
         CommonModule,
         RouterModule,
         EmptyStateComponent,
-        ProductGalleryComponent
+        ProductGalleryComponent,
+        MoneyFormatPipe
     ],
     templateUrl: './product-detail.component.html',
     styleUrl: './product-detail.component.scss'
@@ -87,13 +89,7 @@ export class ProductDetailComponent implements OnInit {
     }
 
     get formattedPrice(): string {
-        const val = this.product()?.price ?? 0;
-        return (
-            new Intl.NumberFormat('fr-TN', {
-                minimumFractionDigits: 3,
-                maximumFractionDigits: 3
-            }).format(val) + ' DT'
-        );
+        return formatMoney(this.product()?.price);
     }
 
     increaseQuantity(): void {

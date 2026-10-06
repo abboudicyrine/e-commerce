@@ -16,9 +16,8 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
-import { ToastService } from '@/app/core/ui/toast.service';
 import { ProductImageService } from '@/app/features/products/services/product-image.service';
-import { StockService } from '../../services/stock.service';
+import { StockStore } from '../../store/stock.store';
 import {
     LOW_STOCK_THRESHOLD,
     StockMovement,
@@ -55,25 +54,31 @@ import {
 })
 export class StockListComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
-    private readonly stockService = inject(StockService);
-    private readonly toastService = inject(ToastService);
+    readonly store = inject(StockStore);
     private readonly productImageService = inject(ProductImageService);
 
     readonly LOW_STOCK_THRESHOLD = LOW_STOCK_THRESHOLD;
 
-    // State
-    products = signal<StockProduct[]>([]);
-    loading = signal<boolean>(false);
-    selectedStatus = signal<StockStatus>('ALL');
-    failedImageIds = signal<Set<number>>(new Set<number>());
+    // Readonly signals delegated from StockStore
+    readonly products = this.store.products;
+    readonly loading = this.store.loading;
+    readonly selectedStatus = signal<StockStatus>('ALL');
+    readonly movements = this.store.movements;
+    readonly loadingMovements = this.store.loadingMovements;
+    readonly submittingAction = this.store.submittingAction;
 
-    // Dialog state
-    manageDialogVisible = signal<boolean>(false);
-    selectedProduct = signal<StockProduct | null>(null);
-    movements = signal<StockMovement[]>([]);
-    loadingMovements = signal<boolean>(false);
-    activeAction = signal<'RESTOCK' | 'ADJUST'>('RESTOCK');
-    submittingAction = signal<boolean>(false);
+    // KPIs delegated from StockStore
+    readonly totalProductsCount = this.store.totalProductsCount;
+    readonly inStockCount = this.store.inStockCount;
+    readonly lowStockCount = this.store.lowStockCount;
+    readonly outOfStockCount = this.store.outOfStockCount;
+    readonly filteredProducts = this.store.filteredProducts;
+
+    // Component-local UI/Dialog state
+    readonly failedImageIds = signal<Set<number>>(new Set<number>());
+    readonly manageDialogVisible = signal<boolean>(false);
+    readonly selectedProduct = signal<StockProduct | null>(null);
+    readonly activeAction = signal<'RESTOCK' | 'ADJUST'>('RESTOCK');
 
     // Forms
     restockForm!: FormGroup;
@@ -86,30 +91,7 @@ export class StockListComponent implements OnInit {
         { label: 'En rupture (0)', value: 'OUT_OF_STOCK' }
     ];
 
-    // Computed KPI
-    totalProductsCount = computed(() => this.products().length);
-    inStockCount = computed(() => this.products().filter(p => p.stockQuantity > LOW_STOCK_THRESHOLD).length);
-    lowStockCount = computed(() => this.products().filter(p => p.stockQuantity > 0 && p.stockQuantity <= LOW_STOCK_THRESHOLD).length);
-    outOfStockCount = computed(() => this.products().filter(p => p.stockQuantity === 0).length);
-
-    // Filtered products list
-    filteredProducts = computed(() => {
-        const status = this.selectedStatus();
-        const list = this.products();
-
-        if (status === 'IN_STOCK') {
-            return list.filter(p => p.stockQuantity > LOW_STOCK_THRESHOLD);
-        }
-        if (status === 'LOW_STOCK') {
-            return list.filter(p => p.stockQuantity > 0 && p.stockQuantity <= LOW_STOCK_THRESHOLD);
-        }
-        if (status === 'OUT_OF_STOCK') {
-            return list.filter(p => p.stockQuantity === 0);
-        }
-        return list;
-    });
-
-    // Computed adjustment diff
+    // Computed adjustment diff for preview in dialog
     calculatedDiff = computed(() => {
         const prod = this.selectedProduct();
         if (!prod) return 0;
@@ -117,6 +99,14 @@ export class StockListComponent implements OnInit {
         if (formVal === null || formVal === undefined || isNaN(formVal)) return 0;
         return Number(formVal) - prod.stockQuantity;
     });
+
+    constructor() {
+        const origSet = this.selectedStatus.set.bind(this.selectedStatus);
+        this.selectedStatus.set = (val: StockStatus) => {
+            origSet(val);
+            this.store.setSelectedStatus(val);
+        };
+    }
 
     ngOnInit(): void {
         this.initForms();
@@ -136,17 +126,11 @@ export class StockListComponent implements OnInit {
     }
 
     loadProducts(): void {
-        this.loading.set(true);
-        this.stockService.getStockProducts().subscribe({
-            next: (res) => {
-                this.products.set(res.data || []);
-                this.loading.set(false);
-            },
-            error: () => {
-                this.loading.set(false);
-                this.toastService.error('Erreur', 'Impossible de charger la liste du stock');
-            }
-        });
+        this.store.loadProducts();
+    }
+
+    onStatusChange(status: StockStatus): void {
+        this.store.setSelectedStatus(status);
     }
 
     openManageDialog(product: StockProduct): void {
@@ -171,21 +155,11 @@ export class StockListComponent implements OnInit {
     closeManageDialog(): void {
         this.manageDialogVisible.set(false);
         this.selectedProduct.set(null);
-        this.movements.set([]);
+        this.store.clearMovements();
     }
 
     loadMovements(productId: number): void {
-        this.loadingMovements.set(true);
-        this.stockService.getProductMovements(productId).subscribe({
-            next: (res) => {
-                this.movements.set(res.data || []);
-                this.loadingMovements.set(false);
-            },
-            error: () => {
-                this.loadingMovements.set(false);
-                this.toastService.error('Erreur', 'Impossible de charger l\'historique des mouvements');
-            }
-        });
+        this.store.loadMovements(productId);
     }
 
     submitRestock(): void {
@@ -198,30 +172,24 @@ export class StockListComponent implements OnInit {
         if (!prod) return;
 
         const { quantity, reason } = this.restockForm.value;
-        this.submittingAction.set(true);
 
-        this.stockService.restock(prod.id, {
-            quantity: Number(quantity),
-            reason: reason?.trim() || undefined
-        }).subscribe({
-            next: (res) => {
-                this.submittingAction.set(false);
-                this.toastService.success('Succès', `Stock réapprovisionné (+${quantity}) avec succès`);
-
-                // Update local state
-                const updatedStock = res.data?.stockAfter ?? (prod.stockQuantity + Number(quantity));
-                this.updateProductStockLocal(prod.id, updatedStock);
-
+        this.store.restock(
+            prod.id,
+            {
+                quantity: Number(quantity),
+                reason: reason?.trim() || undefined
+            },
+            (movement) => {
+                // Update local dialog reference
+                this.selectedProduct.set({
+                    ...prod,
+                    stockQuantity: movement.stockAfter
+                });
                 // Reset form & reload movements
                 this.restockForm.reset({ quantity: 1, reason: '' });
                 this.loadMovements(prod.id);
-            },
-            error: (err) => {
-                this.submittingAction.set(false);
-                const msg = err?.error?.message || 'Erreur lors du réapprovisionnement';
-                this.toastService.error('Erreur', msg);
             }
-        });
+        );
     }
 
     submitAdjust(): void {
@@ -234,44 +202,42 @@ export class StockListComponent implements OnInit {
         if (!prod) return;
 
         const { newStock, reason } = this.adjustForm.value;
-        this.submittingAction.set(true);
 
-        this.stockService.adjust(prod.id, {
-            newStock: Number(newStock),
-            reason: reason.trim()
-        }).subscribe({
-            next: (res) => {
-                this.submittingAction.set(false);
-                this.toastService.success('Succès', 'Stock physique ajusté avec succès');
-
-                // Update local state
-                const updatedStock = res.data?.stockAfter ?? Number(newStock);
-                this.updateProductStockLocal(prod.id, updatedStock);
-
-                // Reset form & reload movements
-                this.adjustForm.reset({ newStock: updatedStock, reason: '' });
-                this.loadMovements(prod.id);
+        this.store.adjust(
+            prod.id,
+            {
+                newStock: Number(newStock),
+                reason: reason.trim()
             },
-            error: (err) => {
-                this.submittingAction.set(false);
-                const msg = err?.error?.message || 'Erreur lors de l\'ajustement du stock';
-                this.toastService.error('Erreur', msg);
+            (movement) => {
+                // Update local dialog reference
+                this.selectedProduct.set({
+                    ...prod,
+                    stockQuantity: movement.stockAfter
+                });
+                // Reset form & reload movements
+                this.adjustForm.reset({ newStock: movement.stockAfter, reason: '' });
+                this.loadMovements(prod.id);
             }
+        );
+    }
+
+    getImageUrl(relativePathOrUrl: string | null | undefined): string {
+        return this.productImageService.getImageUrl(relativePathOrUrl || '');
+    }
+
+    hasValidImage(product: StockProduct): boolean {
+        return !!product.mainImageUrl && !this.failedImageIds().has(product.id);
+    }
+
+    onImageError(productId: number): void {
+        this.failedImageIds.update((set) => {
+            const next = new Set(set);
+            next.add(productId);
+            return next;
         });
     }
 
-    private updateProductStockLocal(productId: number, newStock: number): void {
-        this.products.update(items =>
-            items.map(p => p.id === productId ? { ...p, stockQuantity: newStock } : p)
-        );
-        const currentSelected = this.selectedProduct();
-        if (currentSelected && currentSelected.id === productId) {
-            this.selectedProduct.set({ ...currentSelected, stockQuantity: newStock });
-            this.adjustForm.patchValue({ newStock });
-        }
-    }
-
-    // UI helpers
     getStockStatusLabel(qty: number): string {
         if (qty === 0) return 'Rupture';
         if (qty <= LOW_STOCK_THRESHOLD) return 'Stock faible';
@@ -302,27 +268,5 @@ export class StockListComponent implements OnInit {
             case 'ADJUSTMENT': return 'warn';
             default: return 'info';
         }
-    }
-
-    getImageUrl(relativePathOrUrl: string | null | undefined): string {
-        if (!relativePathOrUrl) {
-            return '';
-        }
-        return this.productImageService.getImageUrl(relativePathOrUrl);
-    }
-
-    hasValidImage(product: StockProduct | null | undefined): boolean {
-        if (!product || !product.mainImageUrl) {
-            return false;
-        }
-        return !this.failedImageIds().has(product.id);
-    }
-
-    onImageError(productId: number): void {
-        this.failedImageIds.update((set) => {
-            const next = new Set(set);
-            next.add(productId);
-            return next;
-        });
     }
 }

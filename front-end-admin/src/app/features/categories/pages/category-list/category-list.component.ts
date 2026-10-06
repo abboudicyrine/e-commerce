@@ -14,8 +14,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmationService } from 'primeng/api';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
-import { ToastService } from '@/app/core/ui/toast.service';
-import { CategoryService } from '../../services/category.service';
+import { CategoriesStore } from '../../store/categories.store';
 import { Category } from '../../models/category.model';
 
 @Component({
@@ -41,21 +40,23 @@ import { Category } from '../../models/category.model';
 })
 export class CategoryListComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
-    private readonly categoryService = inject(CategoryService);
+    readonly store = inject(CategoriesStore);
     private readonly confirmationService = inject(ConfirmationService);
-    private readonly toastService = inject(ToastService);
 
-    // Signals for local state
-    categories = signal<Category[]>([]);
-    selectedCategory = signal<Category | null>(null);
-    dialogVisible = signal<boolean>(false);
-    isEditMode = signal<boolean>(false);
+    // Readonly signals delegated from CategoriesStore
+    readonly categories = this.store.categories;
+    readonly loading = this.store.loading;
+
+    // Component-local UI/Dialog state
+    readonly selectedCategory = signal<Category | null>(null);
+    readonly dialogVisible = signal<boolean>(false);
+    readonly isEditMode = signal<boolean>(false);
 
     categoryForm!: FormGroup;
 
     ngOnInit(): void {
         this.initForm();
-        this.loadCategories();
+        this.store.loadCategories();
     }
 
     private initForm(): void {
@@ -63,14 +64,6 @@ export class CategoryListComponent implements OnInit {
             name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
             description: [''],
             active: [true]
-        });
-    }
-
-    loadCategories(): void {
-        this.categoryService.getAll().subscribe({
-            next: (response) => {
-                this.categories.set(response.data || []);
-            }
         });
     }
 
@@ -116,20 +109,12 @@ export class CategoryListComponent implements OnInit {
 
         if (this.isEditMode() && this.selectedCategory()?.id) {
             const id = this.selectedCategory()!.id!;
-            this.categoryService.update(id, payload).subscribe({
-                next: () => {
-                    this.toastService.success('Succès', 'Catégorie modifiée avec succès');
-                    this.closeDialog();
-                    this.loadCategories();
-                }
+            this.store.updateCategory(id, payload, () => {
+                this.closeDialog();
             });
         } else {
-            this.categoryService.create(payload).subscribe({
-                next: () => {
-                    this.toastService.success('Succès', 'Catégorie ajoutée avec succès');
-                    this.closeDialog();
-                    this.loadCategories();
-                }
+            this.store.createCategory(payload, () => {
+                this.closeDialog();
             });
         }
     }
@@ -145,12 +130,7 @@ export class CategoryListComponent implements OnInit {
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
                 if (category.id) {
-                    this.categoryService.delete(category.id).subscribe({
-                        next: () => {
-                            this.toastService.success('Succès', 'Catégorie supprimée avec succès');
-                            this.loadCategories();
-                        }
-                    });
+                    this.store.deleteCategory(category.id);
                 }
             }
         });

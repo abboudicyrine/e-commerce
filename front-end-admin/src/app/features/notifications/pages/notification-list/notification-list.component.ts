@@ -7,7 +7,7 @@ import { TooltipModule } from 'primeng/tooltip';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { ToastService } from '@/app/core/ui/toast.service';
-import { NotificationService } from '../../services/notification.service';
+import { NotificationsStore } from '../../store/notifications.store';
 import { Notification } from '../../models/notification.model';
 
 @Component({
@@ -24,16 +24,16 @@ import { Notification } from '../../models/notification.model';
     styleUrl: './notification-list.component.scss'
 })
 export class NotificationListComponent implements OnInit {
-    private readonly notificationService = inject(NotificationService);
+    private readonly notificationsStore = inject(NotificationsStore);
     private readonly toastService = inject(ToastService);
     private readonly router = inject(Router);
 
-    readonly notifications = this.notificationService.notifications;
-    readonly loading = this.notificationService.loading;
+    readonly notifications = this.notificationsStore.notifications;
+    readonly loading = this.notificationsStore.loading;
     readonly selectedFilter = signal<'ALL' | 'UNREAD'>('ALL');
 
     readonly totalCount = computed(() => this.notifications().length);
-    readonly unreadCount = computed(() => this.notifications().filter((n) => !n.read).length);
+    readonly unreadCount = this.notificationsStore.unreadCount;
 
     readonly displayedNotifications = computed(() => {
         const list = this.notifications();
@@ -47,16 +47,14 @@ export class NotificationListComponent implements OnInit {
         if (this.notifications().length === 0) {
             this.loadNotifications();
         } else {
-            this.notificationService.fetchNotificationsSilently().subscribe();
+            this.notificationsStore.refreshSilently();
         }
     }
 
     loadNotifications(): void {
-        this.notificationService.loadNotifications().subscribe({
-            error: (err) => {
-                const errorMsg = err?.error?.message || 'Erreur lors du chargement des notifications';
-                this.toastService.error('Erreur', errorMsg);
-            }
+        this.notificationsStore.loadNotifications((err) => {
+            const errorMsg = err?.error?.message || 'Erreur lors du chargement des notifications';
+            this.toastService.error('Erreur', errorMsg);
         });
     }
 
@@ -67,20 +65,18 @@ export class NotificationListComponent implements OnInit {
     markAllAsRead(): void {
         if (this.unreadCount() === 0) return;
 
-        this.notificationService.markAllAsRead().subscribe({
-            next: () => {
-                this.toastService.success('Succès', 'Toutes les notifications ont été marquées comme lues');
-            },
-            error: (err) => {
+        this.notificationsStore.markAllAsRead(
+            () => this.toastService.success('Succès', 'Toutes les notifications ont été marquées comme lues'),
+            (err) => {
                 const errorMsg = err?.error?.message || 'Erreur lors de la mise à jour';
                 this.toastService.error('Erreur', errorMsg);
             }
-        });
+        );
     }
 
     onNotificationClick(notification: Notification): void {
         if (!notification.read) {
-            this.notificationService.markAsRead(notification.id).subscribe();
+            this.notificationsStore.markAsRead(notification.id);
         }
 
         if (notification.orderId) {
@@ -94,14 +90,13 @@ export class NotificationListComponent implements OnInit {
         event.stopPropagation();
         if (notification.read) return;
 
-        this.notificationService.markAsRead(notification.id).subscribe({
-            next: () => {
-                this.toastService.success('Succès', 'Notification marquée comme lue');
-            },
-            error: (err) => {
+        this.notificationsStore.markAsRead(
+            notification.id,
+            () => this.toastService.success('Succès', 'Notification marquée comme lue'),
+            (err) => {
                 const errorMsg = err?.error?.message || 'Erreur lors de la mise à jour';
                 this.toastService.error('Erreur', errorMsg);
             }
-        });
+        );
     }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -15,9 +15,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
-import { ToastService } from '@/app/core/ui/toast.service';
-import { OrderService } from '../../services/order.service';
-import { Order, OrderStatus, formatArticleCount, getTotalArticleCount } from '../../models/order.model';
+import { OrdersStore } from '../../store/orders.store';
+import { Order, formatArticleCount, getTotalArticleCount } from '../../models/order.model';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 
 @Component({
@@ -43,18 +42,20 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
     styleUrl: './order-list.component.scss'
 })
 export class OrderListComponent implements OnInit {
-    private readonly orderService = inject(OrderService);
+    readonly store = inject(OrdersStore);
     private readonly confirmationService = inject(ConfirmationService);
-    private readonly toastService = inject(ToastService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
 
-    orders = signal<Order[]>([]);
-    selectedStatus = signal<string>('ALL');
-    loading = signal<boolean>(false);
+    // Readonly signals delegated from OrdersStore
+    readonly orders = this.store.orders;
+    readonly selectedStatus = signal<string>('ALL');
+    readonly loading = this.store.loading;
+    readonly displayedOrders = this.store.displayedOrders;
 
-    selectedOrder = signal<Order | null>(null);
-    detailsDialogVisible = signal<boolean>(false);
+    // Local UI state for details dialog
+    readonly selectedOrder = signal<Order | null>(null);
+    readonly detailsDialogVisible = signal<boolean>(false);
 
     readonly statusOptions = [
         { label: 'Tous les statuts', value: 'ALL' },
@@ -63,14 +64,13 @@ export class OrderListComponent implements OnInit {
         { label: 'Annulée', value: 'CANCELLED' }
     ];
 
-    displayedOrders = computed(() => {
-        const list = this.orders();
-        const status = this.selectedStatus();
-        if (status === 'ALL') {
-            return list;
-        }
-        return list.filter((o) => o.status === status);
-    });
+    constructor() {
+        const origSet = this.selectedStatus.set.bind(this.selectedStatus);
+        this.selectedStatus.set = (val: string) => {
+            origSet(val);
+            this.store.setSelectedStatus(val);
+        };
+    }
 
     ngOnInit(): void {
         this.loadOrders();
@@ -91,28 +91,20 @@ export class OrderListComponent implements OnInit {
     }
 
     loadOrders(): void {
-        this.loading.set(true);
-        this.orderService.getAll().subscribe({
-            next: (response) => {
-                const list = response.data || [];
-                this.orders.set(list);
-                this.loading.set(false);
-
-                const orderIdStr = this.route.snapshot.queryParamMap.get('orderId');
-                if (orderIdStr) {
-                    const targetId = Number(orderIdStr);
-                    const found = list.find((o) => o.id === targetId);
-                    if (found) {
-                        this.openDetails(found);
-                    }
+        this.store.loadOrders((list) => {
+            const orderIdStr = this.route.snapshot.queryParamMap.get('orderId');
+            if (orderIdStr) {
+                const targetId = Number(orderIdStr);
+                const found = list.find((o) => o.id === targetId);
+                if (found) {
+                    this.openDetails(found);
                 }
-            },
-            error: (err) => {
-                this.loading.set(false);
-                const errorMsg = err?.error?.message || 'Erreur lors du chargement des commandes';
-                this.toastService.error('Erreur', errorMsg);
             }
         });
+    }
+
+    onStatusChange(status: string): void {
+        this.store.setSelectedStatus(status);
     }
 
     openDetails(order: Order): void {
@@ -128,9 +120,7 @@ export class OrderListComponent implements OnInit {
     }
 
     onOrderUpdated(updatedOrder: Order): void {
-        this.orders.update((list) =>
-            list.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
-        );
+        this.store.updateOrderLocally(updatedOrder);
         this.selectedOrder.set(updatedOrder);
     }
 
@@ -152,15 +142,8 @@ export class OrderListComponent implements OnInit {
             acceptButtonStyleClass: 'p-button-success',
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
-                this.orderService.confirm(order.id).subscribe({
-                    next: (res) => {
-                        this.toastService.success('Succès', 'Commande confirmée avec succès');
-                        this.onOrderUpdated(res.data);
-                    },
-                    error: (err) => {
-                        const errorMsg = err?.error?.message || 'Erreur lors de la confirmation';
-                        this.toastService.error('Erreur', errorMsg);
-                    }
+                this.store.confirmOrder(order.id, (updated) => {
+                    this.onOrderUpdated(updated);
                 });
             }
         });
@@ -177,68 +160,29 @@ export class OrderListComponent implements OnInit {
 
         this.confirmationService.confirm({
             message: `Voulez-vous vraiment annuler la commande #${order.id} ? Cette action est irréversible.`,
-            header: "Annulation de commande",
+            header: 'Annulation de commande',
             icon: 'pi pi-exclamation-triangle',
             acceptLabel: 'Annuler la commande',
             rejectLabel: 'Retour',
             acceptButtonStyleClass: 'p-button-danger',
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
-                this.orderService.cancel(order.id).subscribe({
-                    next: (res) => {
-                        this.toastService.success('Succès', 'Commande annulée avec succès');
-                        this.onOrderUpdated(res.data);
-                    },
-                    error: (err) => {
-                        const errorMsg = err?.error?.message || "Erreur lors de l'annulation";
-                        this.toastService.error('Erreur', errorMsg);
-                    }
+                this.store.cancelOrder(order.id, (updated) => {
+                    this.onOrderUpdated(updated);
                 });
             }
         });
     }
 
-    getStatusSeverity(status: OrderStatus): 'warn' | 'success' | 'danger' {
-        switch (status) {
-            case 'CONFIRMED':
-                return 'success';
-            case 'CANCELLED':
-                return 'danger';
-            case 'PENDING':
-            default:
-                return 'warn';
-        }
+    getTotalArticles(order?: Order | null): number {
+        return getTotalArticleCount(order?.items);
     }
 
-    getStatusLabel(status: OrderStatus): string {
-        switch (status) {
-            case 'CONFIRMED':
-                return 'Confirmée';
-            case 'CANCELLED':
-                return 'Annulée';
-            case 'PENDING':
-            default:
-                return 'En attente';
-        }
+    formatArticles(order?: Order | null): string {
+        return formatArticleCount(order?.items);
     }
 
-    getStatusIcon(status: OrderStatus): string {
-        switch (status) {
-            case 'CONFIRMED':
-                return 'pi pi-check-circle';
-            case 'CANCELLED':
-                return 'pi pi-times-circle';
-            case 'PENDING':
-            default:
-                return 'pi pi-clock';
-        }
-    }
-
-    formatOrderArticles(order: Order): string {
-        return formatArticleCount(order.items);
-    }
-
-    getTotalArticles(order: Order): number {
-        return getTotalArticleCount(order.items);
+    formatOrderArticles(order?: Order | null): string {
+        return formatArticleCount(order?.items);
     }
 }

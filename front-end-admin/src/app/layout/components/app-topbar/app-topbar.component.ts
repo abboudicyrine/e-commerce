@@ -1,9 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { LayoutService } from '@/app/layout/service/layout.service';
 import { AuthStore } from '@/app/core/auth/auth.store';
-import { NotificationService } from '@/app/features/notifications/services/notification.service';
+import { NotificationsStore } from '@/app/features/notifications/store/notifications.store';
 import { Notification } from '@/app/features/notifications/models/notification.model';
 
 @Component({
@@ -13,43 +13,39 @@ import { Notification } from '@/app/features/notifications/models/notification.m
     templateUrl: './app-topbar.component.html',
     styleUrl: './app-topbar.component.scss'
 })
-export class AppTopbarComponent implements OnInit {
+export class AppTopbarComponent {
     readonly layoutService = inject(LayoutService);
     readonly authStore = inject(AuthStore);
-    readonly notificationService = inject(NotificationService);
+    readonly notificationsStore = inject(NotificationsStore);
     private readonly router = inject(Router);
     private readonly elementRef = inject(ElementRef);
 
     readonly panelOpen = signal<boolean>(false);
-    readonly unreadCount = this.notificationService.unreadCount;
-    readonly recentNotifications = computed(() => this.notificationService.notifications().slice(0, 5));
+    readonly unreadCount = this.notificationsStore.unreadCount;
+    readonly recentNotifications = this.notificationsStore.recentNotifications;
 
     readonly adminDisplayName = this.authStore.adminDisplayName;
     readonly adminInitial = computed(() => this.adminDisplayName().charAt(0));
-
-    ngOnInit(): void {
-        this.notificationService.startPolling();
-    }
 
     toggleNotificationsPanel(event: Event): void {
         event.stopPropagation();
         const nextState = !this.panelOpen();
         this.panelOpen.set(nextState);
         if (nextState) {
-            this.notificationService.fetchNotificationsSilently().subscribe();
+            this.notificationsStore.refreshSilently();
         }
     }
 
     markAllAsRead(event: Event): void {
         event.stopPropagation();
         if (this.unreadCount() === 0) return;
-        this.notificationService.markAllAsRead().subscribe();
+        this.notificationsStore.markAllAsRead();
     }
 
     onNotificationClick(notification: Notification, event: Event): void {
         event.stopPropagation();
         if (!notification.read) {
-            this.notificationService.markAsRead(notification.id).subscribe();
+            this.notificationsStore.markAsRead(notification.id);
         }
         this.panelOpen.set(false);
         if (notification.orderId) {
@@ -82,7 +78,7 @@ export class AppTopbarComponent implements OnInit {
     }
 
     logout(): void {
-        this.notificationService.stopPolling();
+        this.notificationsStore.stopPolling();
         this.authStore.logout();
     }
 }

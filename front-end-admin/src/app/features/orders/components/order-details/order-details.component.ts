@@ -12,7 +12,7 @@ import { ToastService } from '@/app/core/ui/toast.service';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 import { Order, OrderStatus, getTotalArticleCount } from '../../models/order.model';
-import { OrderService } from '../../services/order.service';
+import { OrdersStore } from '../../store/orders.store';
 
 @Component({
     selector: 'app-order-details',
@@ -32,7 +32,7 @@ import { OrderService } from '../../services/order.service';
 })
 export class OrderDetailsComponent {
     private readonly router = inject(Router);
-    private readonly orderService = inject(OrderService);
+    private readonly ordersStore = inject(OrdersStore);
     private readonly confirmationService = inject(ConfirmationService);
     private readonly toastService = inject(ToastService);
 
@@ -100,20 +100,17 @@ export class OrderDetailsComponent {
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
                 this.loading.set(true);
-                this.orderService.confirm(currentOrder.id).subscribe({
-                    next: (res) => {
+                this.ordersStore.confirmOrder(
+                    currentOrder.id,
+                    (updated) => {
                         this.loading.set(false);
-                        const updated = res.data;
                         this.order.set(updated);
                         this.orderUpdated.emit(updated);
-                        this.toastService.success('Succès', 'Commande confirmée avec succès');
                     },
-                    error: (err) => {
+                    () => {
                         this.loading.set(false);
-                        const errorMsg = err?.error?.message || 'Erreur lors de la confirmation de la commande';
-                        this.toastService.error('Erreur', errorMsg);
                     }
-                });
+                );
             }
         });
     }
@@ -134,20 +131,17 @@ export class OrderDetailsComponent {
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
                 this.loading.set(true);
-                this.orderService.cancel(currentOrder.id).subscribe({
-                    next: (res) => {
+                this.ordersStore.cancelOrder(
+                    currentOrder.id,
+                    (updated) => {
                         this.loading.set(false);
-                        const updated = res.data;
                         this.order.set(updated);
                         this.orderUpdated.emit(updated);
-                        this.toastService.success('Succès', 'Commande annulée avec succès');
                     },
-                    error: (err) => {
+                    () => {
                         this.loading.set(false);
-                        const errorMsg = err?.error?.message || "Erreur lors de l'annulation de la commande";
-                        this.toastService.error('Erreur', errorMsg);
                     }
-                });
+                );
             }
         });
     }

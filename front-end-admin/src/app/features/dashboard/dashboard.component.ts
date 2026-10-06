@@ -27,7 +27,7 @@ import { StockProduct, LOW_STOCK_THRESHOLD } from '@/app/features/stock/models/s
 import { ProductImageService } from '@/app/features/products/services/product-image.service';
 import { AdminContactService } from '@/app/features/contact/services/admin-contact.service';
 import { ContactMessage } from '@/app/features/contact/models/contact.model';
-import { NotificationService } from '@/app/features/notifications/services/notification.service';
+import { NotificationsStore } from '@/app/features/notifications/store/notifications.store';
 
 @Component({
     selector: 'app-dashboard',
@@ -57,7 +57,7 @@ export class DashboardComponent implements OnInit {
     private readonly stockService = inject(StockService);
     private readonly productImageService = inject(ProductImageService);
     private readonly contactService = inject(AdminContactService);
-    readonly notificationService = inject(NotificationService);
+    readonly notificationsStore = inject(NotificationsStore);
 
     // Filter state
     selectedPeriod = signal<PeriodFilterType>('ALL');
@@ -125,9 +125,7 @@ export class DashboardComponent implements OnInit {
             .slice(0, 5)
     );
 
-    recentNotifications = computed(() =>
-        this.notificationService.notifications().slice(0, 5)
-    );
+    recentNotifications = this.notificationsStore.recentNotifications;
 
     // Chart Data Computation
     chartData = computed(() => {

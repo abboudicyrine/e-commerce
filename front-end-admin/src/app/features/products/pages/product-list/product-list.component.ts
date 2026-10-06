@@ -17,11 +17,8 @@ import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmationService } from 'primeng/api';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
-import { ToastService } from '@/app/core/ui/toast.service';
-import { ProductService } from '../../services/product.service';
+import { ProductsStore } from '../../store/products.store';
 import { Product } from '../../models/product.model';
-import { CategoryService } from '@/app/features/categories/services/category.service';
-import { Category } from '@/app/features/categories/models/category.model';
 import { ProductImagesComponent } from '../../components/product-images/product-images.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 
@@ -53,28 +50,29 @@ import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 })
 export class ProductListComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
-    private readonly productService = inject(ProductService);
-    private readonly categoryService = inject(CategoryService);
+    readonly store = inject(ProductsStore);
     private readonly confirmationService = inject(ConfirmationService);
-    private readonly toastService = inject(ToastService);
 
-    // Signals for local state
-    products = signal<Product[]>([]);
-    categories = signal<Category[]>([]);
-    selectedProduct = signal<Product | null>(null);
-    dialogVisible = signal<boolean>(false);
-    isEditMode = signal<boolean>(false);
+    // Readonly signals delegated from ProductsStore
+    readonly products = this.store.products;
+    readonly categories = this.store.categories;
+    readonly loading = this.store.loading;
+
+    // Component-local UI/Dialog state
+    readonly selectedProduct = signal<Product | null>(null);
+    readonly dialogVisible = signal<boolean>(false);
+    readonly isEditMode = signal<boolean>(false);
 
     // State for Images Dialog
-    imagesDialogVisible = signal<boolean>(false);
-    selectedProductForImages = signal<Product | null>(null);
+    readonly imagesDialogVisible = signal<boolean>(false);
+    readonly selectedProductForImages = signal<Product | null>(null);
 
     productForm!: FormGroup;
 
     ngOnInit(): void {
         this.initForm();
-        this.loadProducts();
-        this.loadCategories();
+        this.store.loadProducts();
+        this.store.loadCategories();
     }
 
     private initForm(): void {
@@ -85,22 +83,6 @@ export class ProductListComponent implements OnInit {
             stockQuantity: [0, [Validators.required, Validators.min(0)]],
             description: [''],
             active: [true]
-        });
-    }
-
-    loadProducts(): void {
-        this.productService.getAll().subscribe({
-            next: (response) => {
-                this.products.set(response.data || []);
-            }
-        });
-    }
-
-    loadCategories(): void {
-        this.categoryService.getAll().subscribe({
-            next: (response) => {
-                this.categories.set(response.data || []);
-            }
         });
     }
 
@@ -162,20 +144,12 @@ export class ProductListComponent implements OnInit {
 
         if (this.isEditMode() && this.selectedProduct()?.id) {
             const id = this.selectedProduct()!.id!;
-            this.productService.update(id, payload).subscribe({
-                next: () => {
-                    this.toastService.success('Succès', 'Produit modifié avec succès');
-                    this.closeDialog();
-                    this.loadProducts();
-                }
+            this.store.updateProduct(id, payload, () => {
+                this.closeDialog();
             });
         } else {
-            this.productService.create(payload).subscribe({
-                next: () => {
-                    this.toastService.success('Succès', 'Produit créé avec succès');
-                    this.closeDialog();
-                    this.loadProducts();
-                }
+            this.store.createProduct(payload, () => {
+                this.closeDialog();
             });
         }
     }
@@ -191,15 +165,15 @@ export class ProductListComponent implements OnInit {
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
                 if (product.id) {
-                    this.productService.delete(product.id).subscribe({
-                        next: () => {
-                            this.toastService.success('Succès', 'Produit supprimé avec succès');
-                            this.loadProducts();
-                        }
-                    });
+                    this.store.deleteProduct(product.id);
                 }
             }
         });
+    }
+
+    getCategoryName(categoryId: number): string {
+        const cat = this.categories().find((c) => c.id === categoryId);
+        return cat ? cat.name : '—';
     }
 
     get dialogTitle(): string {

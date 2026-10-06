@@ -1,11 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
-import { OrderTrackingService } from './services/order-tracking.service';
+import { OrderTrackingStore } from './store/order-tracking.store';
 import { OrderStatus, OrderStatusConfig, OrderTracking, ORDER_STATUS_MAP } from './models/order-tracking.model';
-import { ToastService } from '@/app/core/ui/toast.service';
 import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pipe';
 
 @Component({
@@ -16,19 +14,18 @@ import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pi
     styleUrl: './order-tracking.component.scss'
 })
 export class OrderTrackingComponent implements OnInit {
-
     private readonly fb = inject(FormBuilder);
     private readonly route = inject(ActivatedRoute);
-    private readonly trackingService = inject(OrderTrackingService);
-    private readonly toastService = inject(ToastService);
+    readonly store = inject(OrderTrackingStore);
 
-    readonly isSearching = signal<boolean>(false);
-    readonly hasSearched = signal<boolean>(false);
-    readonly searchedPhone = signal<string>('');
-    readonly orders = signal<OrderTracking[]>([]);
-    readonly expandedOrderIds = signal<Set<number>>(new Set());
+    // Readonly signals delegated from OrderTrackingStore
+    readonly isSearching = this.store.loading;
+    readonly hasSearched = this.store.hasSearched;
+    readonly searchedPhone = this.store.searchedPhone;
+    readonly orders = this.store.orders;
+    readonly expandedOrderIds = this.store.expandedOrderIds;
 
-    trackingForm: FormGroup = this.fb.group({
+    readonly trackingForm: FormGroup = this.fb.group({
         phone: ['', [Validators.required, Validators.pattern(/^[0-9\s+]{8,15}$/)]]
     });
 
@@ -59,42 +56,15 @@ export class OrderTrackingComponent implements OnInit {
             return;
         }
 
-        this.isSearching.set(true);
-
-        this.trackingService.trackOrdersByPhone(cleanPhone)
-            .pipe(finalize(() => this.isSearching.set(false)))
-            .subscribe({
-                next: (res) => {
-                    const results = res.data || [];
-                    this.orders.set(results);
-                    this.hasSearched.set(true);
-                    this.searchedPhone.set(cleanPhone);
-                    // If exactly 1 order returned, expand it by default for quick view
-                    if (results.length === 1) {
-                        this.expandedOrderIds.set(new Set([results[0].id]));
-                    } else {
-                        this.expandedOrderIds.set(new Set());
-                    }
-                },
-                error: (err: any) => {
-                    const message = err?.error?.message || 'Impossible de rechercher vos commandes pour le moment.';
-                    this.toastService.error('Erreur', message);
-                }
-            });
+        this.store.searchByPhone(cleanPhone);
     }
 
     toggleOrderDetails(orderId: number): void {
-        const currentSet = new Set(this.expandedOrderIds());
-        if (currentSet.has(orderId)) {
-            currentSet.delete(orderId);
-        } else {
-            currentSet.add(orderId);
-        }
-        this.expandedOrderIds.set(currentSet);
+        this.store.toggleOrderDetails(orderId);
     }
 
     isOrderExpanded(orderId: number): boolean {
-        return this.expandedOrderIds().has(orderId);
+        return this.store.isOrderExpanded(orderId);
     }
 
     getStatusConfig(status: OrderStatus): OrderStatusConfig {

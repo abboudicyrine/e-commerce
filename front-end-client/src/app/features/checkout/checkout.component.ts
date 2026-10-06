@@ -1,11 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
-import { CartService } from '@/app/features/cart/services/cart.service';
-import { CheckoutService } from './services/checkout.service';
+import { CartStore } from '@/app/features/cart/store/cart.store';
+import { CheckoutStore } from './store/checkout.store';
 import { CreateOrderRequest, OrderDto } from './models/checkout.model';
 
 @Component({
@@ -17,11 +17,13 @@ import { CreateOrderRequest, OrderDto } from './models/checkout.model';
 })
 export class CheckoutComponent {
     private readonly fb = inject(FormBuilder);
-    readonly cartService = inject(CartService);
-    private readonly checkoutService = inject(CheckoutService);
+    readonly checkoutStore = inject(CheckoutStore);
+    readonly cartStore = inject(CartStore);
 
-    readonly isSubmitting = signal<boolean>(false);
-    readonly confirmedOrder = signal<OrderDto | null>(null);
+    // Readonly aliases for template compatibility
+    readonly cartService = this.cartStore;
+    readonly isSubmitting = this.checkoutStore.submitting;
+    readonly confirmedOrder = this.checkoutStore.confirmedOrder;
 
     readonly governorates: string[] = [
         'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa',
@@ -47,7 +49,7 @@ export class CheckoutComponent {
     }
 
     formatPrice(amount: number): string {
-        return this.cartService.formatPrice(amount);
+        return this.cartStore.formatPrice(amount);
     }
 
     getOrderReference(order: OrderDto): string {
@@ -59,7 +61,7 @@ export class CheckoutComponent {
             return;
         }
 
-        if (this.cartService.isEmpty()) {
+        if (this.cartStore.isEmpty()) {
             return;
         }
 
@@ -67,8 +69,6 @@ export class CheckoutComponent {
             this.checkoutForm.markAllAsTouched();
             return;
         }
-
-        this.isSubmitting.set(true);
 
         const val = this.checkoutForm.value;
         const deliveryAddressParts = [
@@ -83,26 +83,14 @@ export class CheckoutComponent {
             customerEmail: val.email?.trim() || null,
             deliveryAddress: deliveryAddressParts.join(', '),
             notes: val.notes?.trim() || null,
-            items: this.cartService.items().map((item) => ({
+            items: this.cartStore.items().map((item) => ({
                 productId: item.productId,
                 quantity: item.quantity
             }))
         };
 
-        this.checkoutService.createOrder(payload).subscribe({
-            next: (res) => {
-                this.isSubmitting.set(false);
-                if (res.data) {
-                    this.confirmedOrder.set(res.data);
-                    // Clear cart ONLY after HTTP success
-                    this.cartService.clearCart();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-            },
-            error: () => {
-                // Cart is preserved on error!
-                this.isSubmitting.set(false);
-            }
+        this.checkoutStore.submitOrder(payload, () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
 }

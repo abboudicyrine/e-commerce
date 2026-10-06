@@ -3,11 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { ProductGalleryComponent } from './components/product-gallery/product-gallery.component';
-import { ProductDetailService } from './services/product-detail.service';
-import { CatalogProduct } from '@/app/features/shop/models/catalog-product.model';
-import { ProductImage } from './models/product-image.model';
-import { CartService } from '@/app/features/cart/services/cart.service';
-import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pipe';
+import { ProductDetailStore } from './store/product-detail.store';
+import { CartStore } from '@/app/features/cart/store/cart.store';
+import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
 
 @Component({
     selector: 'app-product-detail',
@@ -23,73 +21,38 @@ import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pi
     styleUrl: './product-detail.component.scss'
 })
 export class ProductDetailComponent implements OnInit {
+    readonly store = inject(ProductDetailStore);
+    private readonly cartStore = inject(CartStore);
     private readonly route = inject(ActivatedRoute);
-    private readonly productService = inject(ProductDetailService);
-    private readonly cartService = inject(CartService);
 
-    product = signal<CatalogProduct | null>(null);
-    images = signal<ProductImage[]>([]);
-    isLoading = signal<boolean>(true);
-    hasError = signal<boolean>(false);
+    // Readonly signals delegated from ProductDetailStore
+    readonly product = this.store.product;
+    readonly images = this.store.images;
+    readonly isLoading = this.store.loading;
+    readonly hasError = this.store.hasError;
 
-    // Quantity selector
-    selectedQuantity = signal<number>(1);
+    // Component-local UI state: Quantity selection & Accordions
+    readonly selectedQuantity = signal<number>(1);
+    readonly openAccordions = signal<Set<string>>(new Set(['desc', 'delivery']));
 
-    // Accordions
-    openAccordions = signal<Set<string>>(new Set(['desc', 'delivery']));
+    get isAvailable(): boolean {
+        return this.store.isAvailable();
+    }
+
+    get formattedPrice(): string {
+        return this.store.formattedPrice();
+    }
 
     ngOnInit(): void {
         this.route.paramMap.subscribe((params) => {
             const slug = params.get('slug');
             if (slug) {
-                this.loadProduct(slug);
+                this.selectedQuantity.set(1);
+                this.store.loadProduct(slug);
             } else {
-                this.hasError.set(true);
-                this.isLoading.set(false);
+                this.store.reset();
             }
         });
-    }
-
-    loadProduct(slug: string): void {
-        this.isLoading.set(true);
-        this.hasError.set(false);
-        this.selectedQuantity.set(1);
-
-        this.productService.getProductBySlug(slug).subscribe({
-            next: (res) => {
-                if (res.success && res.data) {
-                    const prod = res.data;
-                    this.product.set(prod);
-
-                    this.productService.getProductImages(prod.id).subscribe({
-                        next: (imgRes) => {
-                            if (imgRes.success && imgRes.data) {
-                                this.images.set(imgRes.data);
-                            }
-                            this.isLoading.set(false);
-                        },
-                        error: () => {
-                            this.isLoading.set(false);
-                        }
-                    });
-                } else {
-                    this.hasError.set(true);
-                    this.isLoading.set(false);
-                }
-            },
-            error: () => {
-                this.hasError.set(true);
-                this.isLoading.set(false);
-            }
-        });
-    }
-
-    get isAvailable(): boolean {
-        return (this.product()?.stockQuantity ?? 0) > 0;
-    }
-
-    get formattedPrice(): string {
-        return formatMoney(this.product()?.price);
     }
 
     increaseQuantity(): void {
@@ -126,7 +89,7 @@ export class ProductDetailComponent implements OnInit {
         if (!prod || !this.isAvailable) {
             return;
         }
-        this.cartService.addItem({
+        this.cartStore.addItem({
             productId: prod.id,
             slug: prod.slug,
             name: prod.name,

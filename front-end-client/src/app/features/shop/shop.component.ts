@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,10 +10,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { TagModule } from 'primeng/tag';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { ProductCardComponent } from './components/product-card/product-card.component';
-import { CatalogService } from './services/catalog.service';
-import { CatalogProduct } from './models/catalog-product.model';
-import { Category } from './models/category.model';
-import { ToastService } from '@/app/core/ui/toast.service';
+import { CatalogStore } from './store/catalog.store';
 
 @Component({
     selector: 'app-shop',
@@ -33,40 +30,21 @@ import { ToastService } from '@/app/core/ui/toast.service';
     styleUrl: './shop.component.scss'
 })
 export class ShopComponent implements OnInit {
-    private readonly catalogService = inject(CatalogService);
-    private readonly toastService = inject(ToastService);
+    readonly store = inject(CatalogStore);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
 
-    categories = signal<Category[]>([]);
-    products = signal<CatalogProduct[]>([]);
-    selectedCategoryId = signal<number | null>(null);
-    searchQuery = signal<string>('');
-    isLoading = signal<boolean>(false);
-
-    private pendingCategorySlug?: string;
-
-    filteredProducts = computed(() => {
-        const catId = this.selectedCategoryId();
-        const query = this.searchQuery().trim().toLowerCase();
-
-        return this.products().filter((product) => {
-            if (catId !== null && product.categoryId !== catId) {
-                return false;
-            }
-            if (query) {
-                const nameMatch = product.name?.toLowerCase().includes(query);
-                const descMatch = product.description?.toLowerCase().includes(query);
-                const catMatch = product.categoryName?.toLowerCase().includes(query);
-                return !!(nameMatch || descMatch || catMatch);
-            }
-            return true;
-        });
-    });
+    // Readonly selectors delegated from CatalogStore
+    readonly categories = this.store.categories;
+    readonly products = this.store.products;
+    readonly selectedCategoryId = this.store.selectedCategoryId;
+    readonly searchQuery = this.store.searchQuery;
+    readonly isLoading = this.store.loading;
+    readonly filteredProducts = this.store.filteredProducts;
 
     ngOnInit(): void {
-        this.loadCatalog();
+        this.store.loadCatalog();
         this.route.queryParams
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((params) => {
@@ -79,74 +57,22 @@ export class ShopComponent implements OnInit {
         const catIdParam = params['categoryId'];
 
         if (!catParam && !catIdParam) {
-            this.selectedCategoryId.set(null);
-            this.pendingCategorySlug = undefined;
+            this.store.selectCategory(null);
             return;
         }
 
         if (catIdParam) {
-            this.selectedCategoryId.set(Number(catIdParam));
+            this.store.selectCategory(Number(catIdParam));
             return;
         }
 
         if (catParam) {
-            const cats = this.categories();
-            if (cats.length > 0) {
-                const found = cats.find(
-                    (c) =>
-                        c.slug?.toLowerCase() === catParam.toLowerCase() ||
-                        c.name?.toLowerCase() === catParam.toLowerCase()
-                );
-                if (found) {
-                    this.selectedCategoryId.set(found.id);
-                }
-            } else {
-                this.pendingCategorySlug = catParam;
-            }
+            this.store.syncCategory(catParam);
         }
     }
 
-    loadCatalog(): void {
-        this.isLoading.set(true);
-
-        this.catalogService.getCategories().subscribe({
-            next: (res) => {
-                if (res.success && res.data) {
-                    this.categories.set(res.data);
-                    if (this.pendingCategorySlug) {
-                        const found = res.data.find(
-                            (c) =>
-                                c.slug?.toLowerCase() === this.pendingCategorySlug?.toLowerCase() ||
-                                c.name?.toLowerCase() === this.pendingCategorySlug?.toLowerCase()
-                        );
-                        if (found) {
-                            this.selectedCategoryId.set(found.id);
-                        }
-                        this.pendingCategorySlug = undefined;
-                    }
-                }
-            },
-            error: () => {
-                this.toastService.error('Erreur', 'Impossible de charger les catégories');
-            }
-        });
-
-        this.catalogService.getProducts().subscribe({
-            next: (res) => {
-                if (res.success && res.data) {
-                    this.products.set(res.data);
-                }
-                this.isLoading.set(false);
-            },
-            error: () => {
-                this.isLoading.set(false);
-                this.toastService.error('Erreur', 'Impossible de charger les produits de la boutique');
-            }
-        });
-    }
-
     selectCategory(categoryId: number | null): void {
-        this.selectedCategoryId.set(categoryId);
+        this.store.selectCategory(categoryId);
         const cat = this.categories().find((c) => c.id === categoryId);
         this.router.navigate([], {
             relativeTo: this.route,
@@ -157,12 +83,15 @@ export class ShopComponent implements OnInit {
 
     onSearchChange(event: Event): void {
         const input = event.target as HTMLInputElement;
-        this.searchQuery.set(input?.value ?? '');
+        this.store.setSearchQuery(input?.value ?? '');
+    }
+
+    clearSearch(): void {
+        this.store.setSearchQuery('');
     }
 
     resetFilters(): void {
-        this.selectedCategoryId.set(null);
-        this.searchQuery.set('');
+        this.store.resetFilters();
         this.router.navigate([], {
             relativeTo: this.route,
             queryParams: {},
@@ -170,4 +99,3 @@ export class ShopComponent implements OnInit {
         });
     }
 }
-

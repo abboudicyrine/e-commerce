@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, input, model, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
@@ -43,14 +43,28 @@ export class ProductImagesComponent implements OnInit {
     loading = signal<boolean>(false);
     uploading = signal<boolean>(false);
 
+    // Guard against duplicate/concurrent loads and untracked lifecycle
+    private loadedProductId: number | null = null;
+    private activeLoadingProductId: number | null = null;
+
     constructor() {
         effect(() => {
             const isVisible = this.visible();
-            const currentProduct = this.product();
-            if (isVisible && currentProduct?.id) {
-                this.loadImages(currentProduct.id);
+            const productId = this.product()?.id;
+
+            if (isVisible && productId) {
+                if (this.loadedProductId !== productId) {
+                    this.loadedProductId = productId;
+                    untracked(() => {
+                        this.loadImages(productId);
+                    });
+                }
             } else if (!isVisible) {
-                this.images.set([]);
+                this.loadedProductId = null;
+                this.activeLoadingProductId = null;
+                untracked(() => {
+                    this.images.set([]);
+                });
             }
         });
     }
@@ -58,14 +72,22 @@ export class ProductImagesComponent implements OnInit {
     ngOnInit(): void {}
 
     loadImages(productId: number): void {
+        if (this.loading() && this.activeLoadingProductId === productId) {
+            return;
+        }
+
         this.loading.set(true);
+        this.activeLoadingProductId = productId;
+
         this.productImageService.getByProduct(productId).subscribe({
             next: (response) => {
                 this.images.set(response.data || []);
                 this.loading.set(false);
+                this.activeLoadingProductId = null;
             },
             error: (err) => {
                 this.loading.set(false);
+                this.activeLoadingProductId = null;
                 const errorMsg = err?.error?.message || 'Erreur lors du chargement des images';
                 this.toastService.error('Erreur', errorMsg);
             }

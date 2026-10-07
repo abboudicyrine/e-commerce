@@ -22,8 +22,13 @@
     }
 
     &:enabled:active {
-        background-color: var(--admin-brand-hover) !important;
-        border-color: var(--admin-brand-hover) !important;
+        background-color: var(--admin-brand-dark) !important;
+        border-color: var(--admin-brand-dark) !important;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-brand) !important;
+        outline-offset: 2px !important;
     }
 }
 
@@ -112,13 +117,27 @@
     color: var(--admin-text) !important;
     border-radius: var(--app-radius-sm) !important;
     font-size: 0.875rem !important;
-    transition: border-color var(--app-transition), box-shadow var(--app-transition);
+    transition: border-color var(--app-transition-fast), box-shadow var(--app-transition-fast) !important;
+
+    &:enabled:hover {
+        border-color: var(--admin-border-strong) !important;
+    }
 
     &:enabled:focus,
     &:not(.p-disabled).p-focus {
         border-color: var(--admin-brand) !important;
-        box-shadow: 0 0 0 2px rgba(24, 21, 23, 0.12) !important;
+        box-shadow: 0 0 0 2px rgba(76, 29, 69, 0.15) !important;
     }
+
+    &.ng-invalid.ng-touched {
+        border-color: var(--admin-danger) !important;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15) !important;
+    }
+}
+
+.p-inputtext:not(.p-inputtext-sm):not(.p-inputtext-lg),
+.p-select:not(.p-select-sm):not(.p-select-lg) {
+    min-height: var(--admin-control-height, 2.375rem) !important;
 }
 
 // ToggleSwitch
@@ -217,7 +236,7 @@
     &.p-tag-primary {
         background-color: var(--admin-brand-soft) !important;
         color: var(--admin-brand) !important;
-        border-color: rgba(24, 21, 23, 0.15) !important;
+        border-color: rgba(76, 29, 69, 0.15) !important;
     }
 }
 

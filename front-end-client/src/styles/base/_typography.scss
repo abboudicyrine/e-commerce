@@ -4,77 +4,102 @@
 // ============================================================================
 @use '../theme/tokens' as *;
 
-.app-page-title,
-.editorial-title {
+.app-display,
+.editorial-display {
     font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
-    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-size: clamp(2rem, 4vw, 3rem);
     font-weight: 400;
+    line-height: 1.15;
     color: var(--storefront-text, var(--app-text));
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.75rem 0;
+}
+
+.app-page-title,
+.editorial-title,
+h1 {
+    font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--storefront-text, var(--app-text));
+    letter-spacing: -0.01em;
     margin: 0 0 0.5rem 0;
 }
 
-.app-section-title {
+.app-section-title,
+h2 {
     font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
     font-size: 1.35rem;
-    font-weight: 400;
+    font-weight: 500;
+    line-height: 1.3;
     color: var(--storefront-text, var(--app-text));
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     margin: 0 0 0.5rem 0;
 }
 
 h3 {
     font-size: 1.1rem;
-    font-weight: 500;
+    font-weight: 600;
+    line-height: 1.35;
     color: var(--storefront-text, var(--app-text));
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     margin: 0 0 0.5rem 0;
 }
 
 .app-body-text,
 p {
-    font-size: 0.92rem;
-    line-height: 1.7;
+    font-size: 0.925rem;
+    line-height: 1.65;
     color: var(--storefront-text, var(--app-text));
     margin: 0 0 1rem 0;
-    font-weight: 300;
+    font-weight: 400;
 }
 
 .app-secondary-text,
 .text-secondary {
     font-size: 0.85rem;
     color: var(--storefront-text-secondary, var(--app-text-secondary));
-    line-height: 1.55;
-    font-weight: 300;
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+.app-small {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--storefront-text-secondary, var(--app-text-secondary));
+}
+
+.app-caption {
+    font-size: 0.725rem;
+    line-height: 1.35;
+    color: var(--storefront-text-muted, var(--app-text-secondary));
 }
 
 .app-label,
 label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--storefront-text-muted, var(--app-text-secondary));
-    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--storefront-text, var(--app-text));
+    margin-bottom: 0.25rem;
     display: inline-block;
 }
 
-// Luxury E-Commerce Typography Tokens
+// Luxury E-Commerce Eyebrow / Tag
 .app-eyebrow {
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.22em;
+    font-size: 0.725rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--storefront-accent, #C6A15B);
 }
 
 .app-price {
     font-size: 1.15rem;
-    font-weight: 500;
-    color: var(--storefront-text, var(--app-text));
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    color: var(--app-primary, #4C1D45);
+    letter-spacing: -0.01em;
 }
 
 // Brand Wordmark Typography

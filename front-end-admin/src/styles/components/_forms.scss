@@ -11,10 +11,102 @@
     margin-bottom: var(--app-spacing-md);
 }
 
-.form-label {
+.form-label,
+label.form-label {
     font-size: 0.825rem;
     font-weight: 500;
     color: var(--admin-text);
+    margin-bottom: 0.25rem;
+}
+
+// Consistent Admin Form Controls Foundation (~38px compact height)
+.form-control,
+.form-input,
+.form-select {
+    width: 100%;
+    min-height: var(--admin-control-height, 2.375rem);
+    padding: 0.45rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--admin-text);
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-sm, 6px);
+    transition: border-color var(--app-transition-fast), box-shadow var(--app-transition-fast);
+
+    &::placeholder {
+        color: var(--admin-text-light, #A39BA1);
+        opacity: 0.85;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: var(--admin-border-strong);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--admin-brand);
+        box-shadow: 0 0 0 2px rgba(76, 29, 69, 0.15);
+    }
+
+    &:disabled {
+        background-color: var(--admin-surface-muted);
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    &.is-invalid,
+    &.ng-invalid.ng-touched {
+        border-color: var(--admin-danger);
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+    }
+
+    &.form-control-sm {
+        min-height: var(--admin-control-height-sm, 2rem);
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+}
+
+.form-textarea {
+    width: 100%;
+    min-height: 5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--admin-text);
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--app-radius-sm, 6px);
+    resize: vertical;
+    transition: border-color var(--app-transition-fast), box-shadow var(--app-transition-fast);
+
+    &::placeholder {
+        color: var(--admin-text-light, #A39BA1);
+        opacity: 0.85;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: var(--admin-border-strong);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--admin-brand);
+        box-shadow: 0 0 0 2px rgba(76, 29, 69, 0.15);
+    }
+
+    &:disabled {
+        background-color: var(--admin-surface-muted);
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    &.is-invalid,
+    &.ng-invalid.ng-touched {
+        border-color: var(--admin-danger);
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+    }
 }
 
 .form-hint {
@@ -26,8 +118,12 @@
     font-size: 0.75rem;
     color: var(--admin-danger);
     margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
 }
 
 .required-indicator {
     color: var(--admin-danger);
+    margin-left: 0.15rem;
 }

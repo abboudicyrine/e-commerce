@@ -17,10 +17,13 @@
 
     --admin-text: #{$admin-text};
     --admin-text-muted: #{$admin-text-muted};
+    --admin-text-light: #{$admin-text-light};
     --admin-border: #{$admin-border};
+    --admin-border-strong: #{$admin-border-strong};
 
     --admin-brand: #{$admin-brand};
     --admin-brand-hover: #{$admin-brand-hover};
+    --admin-brand-dark: #{$admin-brand-dark};
     --admin-brand-soft: #{$admin-brand-soft};
 
     --admin-accent: #{$admin-accent};
@@ -45,6 +48,7 @@
     // Backward-compatible App Tokens
     --app-primary: var(--admin-brand);
     --app-primary-hover: var(--admin-brand-hover);
+    --app-primary-dark: var(--admin-brand-dark);
     --app-primary-soft: var(--admin-brand-soft);
 
     --app-accent: var(--admin-accent);
@@ -53,11 +57,14 @@
     --app-background: var(--admin-bg);
     --app-surface: var(--admin-surface);
     --app-surface-elevated: var(--admin-surface);
+    --app-surface-muted: var(--admin-surface-muted);
 
     --app-text: var(--admin-text);
     --app-text-secondary: var(--admin-text-muted);
+    --app-text-muted: var(--admin-text-light);
 
     --app-border: var(--admin-border);
+    --app-border-strong: var(--admin-border-strong);
 
     --app-success: var(--admin-success);
     --app-warning: var(--admin-warning);
@@ -72,18 +79,38 @@
     --app-radius-xl: #{$radius-xl};
     --app-radius-full: #{$radius-full};
 
+    // Spacing System (4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px)
+    --app-spacing-4: 4px;
+    --app-spacing-8: 8px;
+    --app-spacing-12: 12px;
+    --app-spacing-16: 16px;
+    --app-spacing-24: 24px;
+    --app-spacing-32: 32px;
+    --app-spacing-48: 48px;
+    --app-spacing-64: 64px;
+
     --app-spacing-xs: #{$spacing-xs};
     --app-spacing-sm: #{$spacing-sm};
+    --app-spacing-md-sm: #{$spacing-md-sm};
     --app-spacing-md: #{$spacing-md};
     --app-spacing-lg: #{$spacing-lg};
     --app-spacing-xl: #{$spacing-xl};
     --app-spacing-2xl: #{$spacing-2xl};
+    --app-spacing-3xl: #{$spacing-3xl};
+
+    // Admin Control Sizing Foundation
+    --admin-control-height: #{$admin-control-height};
+    --admin-control-height-sm: #{$admin-control-height-sm};
+    --admin-control-height-lg: #{$admin-control-height-lg};
+    --app-control-height: var(--admin-control-height);
 
     --app-shadow-sm: #{$shadow-sm};
     --app-shadow-card: #{$shadow-card};
     --app-shadow-md: #{$shadow-md};
     --app-shadow-lg: #{$shadow-lg};
+    --app-shadow-modal: #{$shadow-modal};
 
+    --app-transition-fast: #{$transition-fast};
     --app-transition: #{$transition-base};
     --app-transition-smooth: #{$transition-smooth};
 

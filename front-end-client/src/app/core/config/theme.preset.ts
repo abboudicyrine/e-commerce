@@ -3,22 +3,22 @@ import Aura from '@primeuix/themes/aura';
 
 /**
  * PrimeNG Custom Theme Preset
- * Centralized Black (#181517) & Champagne Gold (#C6A15B) brand configuration.
+ * Centralized Maison M Aubergine (#4C1D45) & Champagne Gold (#C6A15B) brand configuration.
  */
 export const AppThemePreset = definePreset(Aura, {
     semantic: {
         primary: {
-            50: '#F0EDEE',
-            100: '#E1DCDE',
-            200: '#C4BCC0',
-            300: '#8E828A',
-            400: '#544A52',
-            500: '#181517',
-            600: '#2E282D',
-            700: '#0F0D0F',
-            800: '#0B090B',
-            900: '#060506',
-            950: '#000000'
+            50: '#F9F5F8',
+            100: '#EADDE7',
+            200: '#D1A4CB',
+            300: '#A8689E',
+            400: '#7D3B73',
+            500: '#4C1D45',
+            600: '#632A59',
+            700: '#361431',
+            800: '#2A0F26',
+            900: '#1F0B1C',
+            950: '#130612'
         },
         colorScheme: {
             light: {
@@ -29,22 +29,22 @@ export const AppThemePreset = definePreset(Aura, {
                     activeColor: '{primary.700}'
                 },
                 highlight: {
-                    background: '{primary.50}',
-                    focusBackground: '{primary.100}',
+                    background: '{primary.100}',
+                    focusBackground: '{primary.200}',
                     color: '{primary.700}',
                     focusColor: '{primary.800}'
                 }
             },
             dark: {
                 primary: {
-                    color: '#F5F3F5',
-                    inverseColor: '#110E11',
+                    color: '#EADDE7',
+                    inverseColor: '#1A0A18',
                     hoverColor: '#FFFFFF',
-                    activeColor: '#E1DCDE'
+                    activeColor: '#D1A4CB'
                 },
                 highlight: {
-                    background: 'rgba(212, 180, 115, 0.16)',
-                    focusBackground: 'rgba(212, 180, 115, 0.24)',
+                    background: 'rgba(198, 161, 91, 0.16)',
+                    focusBackground: 'rgba(198, 161, 91, 0.24)',
                     color: '#D4B473',
                     focusColor: '#E2C78E'
                 }

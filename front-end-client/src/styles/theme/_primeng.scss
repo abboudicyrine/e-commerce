@@ -16,8 +16,13 @@
     }
 
     &:enabled:active {
-        background-color: #0F0D0F !important;
-        border-color: #0F0D0F !important;
+        background-color: var(--app-primary-dark, #361431) !important;
+        border-color: var(--app-primary-dark, #361431) !important;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary) !important;
+        outline-offset: 2px !important;
     }
 }
 
@@ -30,6 +35,11 @@
     &:enabled:hover {
         background-color: var(--app-primary-soft) !important;
     }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary) !important;
+        outline-offset: 2px !important;
+    }
 }
 
 .p-button.p-button-text.p-button-primary {
@@ -39,14 +49,42 @@
     &:enabled:hover {
         background-color: var(--app-primary-soft) !important;
     }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary) !important;
+        outline-offset: 2px !important;
+    }
 }
 
 // Form Controls: InputText, Textarea, Select
-.p-inputtext:enabled:focus,
-.p-textarea:enabled:focus,
-.p-select:not(.p-disabled).p-focus {
-    border-color: var(--app-primary) !important;
-    box-shadow: 0 0 0 0.2rem rgba(24, 21, 23, 0.15) !important;
+.p-inputtext,
+.p-textarea,
+.p-select {
+    border-color: var(--app-border) !important;
+    background-color: var(--app-surface) !important;
+    color: var(--app-text) !important;
+    border-radius: var(--app-radius-sm) !important;
+    transition: border-color var(--app-transition-fast), box-shadow var(--app-transition-fast) !important;
+
+    &:enabled:hover {
+        border-color: var(--app-border-strong, #D4CBD1) !important;
+    }
+
+    &:enabled:focus,
+    &:not(.p-disabled).p-focus {
+        border-color: var(--app-primary) !important;
+        box-shadow: 0 0 0 3px rgba(76, 29, 69, 0.12) !important;
+    }
+
+    &.ng-invalid.ng-touched {
+        border-color: var(--app-danger) !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+    }
+}
+
+.p-inputtext:not(.p-inputtext-sm):not(.p-inputtext-lg),
+.p-select:not(.p-select-sm):not(.p-select-lg) {
+    min-height: var(--app-control-height, 2.75rem) !important;
 }
 
 // ToggleSwitch

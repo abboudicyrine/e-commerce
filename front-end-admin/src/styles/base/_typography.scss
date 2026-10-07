@@ -52,6 +52,18 @@ p {
     color: var(--admin-text-muted);
 }
 
+.app-small {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--admin-text-muted);
+}
+
+.app-caption {
+    font-size: 0.725rem;
+    line-height: 1.35;
+    color: var(--admin-text-light, var(--admin-text-muted));
+}
+
 .app-label,
 label {
     font-size: 0.825rem;
@@ -59,4 +71,12 @@ label {
     color: var(--admin-text);
     margin-bottom: 0.25rem;
     display: inline-block;
+}
+
+// Financial / Tabular Numbers for Admin Data Grids
+.app-price {
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--admin-brand);
 }

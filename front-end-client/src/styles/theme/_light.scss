@@ -5,29 +5,39 @@
 @use 'tokens' as *;
 
 :root {
-    // Brand Tokens
+    // Brand Tokens (Maison M Official Palette)
     --app-primary: #{$primary};
     --app-primary-hover: #{$primary-hover};
+    --app-primary-dark: #{$primary-dark};
     --app-primary-soft: #{$primary-soft};
 
     --app-accent: #{$accent};
+    --app-accent-hover: #{$accent-hover};
     --app-accent-soft: #{$accent-soft};
+    --app-accent-tint: #{$accent-tint};
 
     // Neutrals
     --app-background: #{$background};
     --app-surface: #{$surface};
     --app-surface-elevated: #{$surface-elevated};
+    --app-surface-muted: #{$storefront-surface-muted};
 
     --app-text: #{$text-primary};
     --app-text-secondary: #{$text-secondary};
+    --app-text-muted: #{$text-muted};
 
     --app-border: #{$border};
+    --app-border-strong: #{$border-strong};
 
     // Semantic Colors
     --app-success: #{$success};
+    --app-success-soft: #{$success-soft};
     --app-warning: #{$warning};
+    --app-warning-soft: #{$warning-soft};
     --app-danger: #{$danger};
+    --app-danger-soft: #{$danger-soft};
     --app-info: #{$info};
+    --app-info-soft: #{$info-soft};
 
     // Structural Tokens
     --app-radius-xs: #{$radius-xs};
@@ -37,19 +47,41 @@
     --app-radius-xl: #{$radius-xl};
     --app-radius-full: #{$radius-full};
 
+    // Spacing System (4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px)
+    --app-spacing-4: 4px;
+    --app-spacing-8: 8px;
+    --app-spacing-12: 12px;
+    --app-spacing-16: 16px;
+    --app-spacing-24: 24px;
+    --app-spacing-32: 32px;
+    --app-spacing-48: 48px;
+    --app-spacing-64: 64px;
+
     --app-spacing-xs: #{$spacing-xs};
     --app-spacing-sm: #{$spacing-sm};
+    --app-spacing-md-sm: #{$spacing-md-sm};
     --app-spacing-md: #{$spacing-md};
     --app-spacing-lg: #{$spacing-lg};
     --app-spacing-xl: #{$spacing-xl};
     --app-spacing-2xl: #{$spacing-2xl};
+    --app-spacing-3xl: #{$spacing-3xl};
 
+    // Control Sizing Foundation
+    --app-control-height: #{$control-height};
+    --app-control-height-sm: #{$control-height-sm};
+    --app-control-height-lg: #{$control-height-lg};
+
+    // Elevation & Shadows
+    --app-shadow-sm: #{$shadow-sm};
     --app-shadow-card: #{$shadow-card};
+    --app-shadow-md: #{$shadow-md};
     --app-shadow-lg: #{$shadow-lg};
+    --app-shadow-modal: #{$shadow-modal};
 
     --app-header-height: #{$header-height};
     --app-header-height-scrolled: #{$header-height-scrolled};
 
+    --app-transition-fast: #{$transition-fast};
     --app-transition: #{$transition-base};
     --app-transition-smooth: #{$transition-smooth};
 

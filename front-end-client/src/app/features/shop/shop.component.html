@@ -1,117 +1,161 @@
 <div class="luxury-shop-page">
-    <!-- Editorial Header -->
-    <header class="shop-editorial-header">
-        <span class="shop-eyebrow">MAISON M</span>
-        <h1 class="shop-title">LA COLLECTION</h1>
-        <p class="shop-subtitle">
-            Découvrez les pièces Maison M, pensées pour accompagner le quotidien.
-        </p>
-        <div class="shop-ornament" aria-hidden="true">
-            <span class="line"></span>
-            <span class="diamond">◆</span>
-            <span class="line"></span>
-        </div>
-    </header>
-
     <div class="shop-container">
-        <!-- Minimalist Filters & Search Toolbar -->
-        <section class="shop-toolbar" aria-label="Filtres et recherche">
-            <!-- Minimalist Category Navigation -->
-            <nav class="shop-categories-nav" aria-label="Filtrer par catégorie">
-                <button 
-                    type="button" 
-                    class="category-nav-link" 
-                    [class.active]="selectedCategoryId() === null"
-                    (click)="selectCategory(null)">
-                    <span>TOUS</span>
-                    <span class="active-indicator"></span>
-                </button>
+        <!-- 1. Compact Editorial Page Header -->
+        <header class="shop-intro-header">
+            <span class="shop-eyebrow">MAISON M</span>
+            <h1 class="shop-title">La Collection</h1>
+            <p class="shop-subtitle">
+                Découvrez nos créations de maroquinerie, façonnées avec exigence et distinction.
+            </p>
+        </header>
 
-                @for (cat of categories(); track cat.id) {
+        <!-- 2. Catalog Control Toolbar -->
+        <section class="shop-toolbar" aria-label="Filtres et recherche de produits">
+            <!-- Top Controls Row: Search + Category Chips -->
+            <div class="toolbar-controls-row">
+                <!-- Search Input Box -->
+                <div class="shop-search-box">
+                    <label for="catalog-search" class="sr-only">Rechercher un produit dans la collection</label>
+                    <i class="pi pi-search search-prefix-icon" aria-hidden="true"></i>
+                    <input 
+                        id="catalog-search"
+                        type="search" 
+                        class="shop-search-input" 
+                        placeholder="Rechercher un produit..." 
+                        [value]="searchQuery()"
+                        (input)="onSearchChange($event)"
+                        autocomplete="off" />
+                    
+                    @if (searchQuery().length > 0) {
+                        <button 
+                            type="button" 
+                            class="search-clear-btn" 
+                            (click)="clearSearch()" 
+                            aria-label="Effacer la recherche">
+                            <i class="pi pi-times" aria-hidden="true"></i>
+                        </button>
+                    }
+                </div>
+
+                <!-- Category Filter Chips (Horizontal Scroll on Mobile) -->
+                <nav class="shop-categories-nav" aria-label="Filtrer par catégorie">
                     <button 
                         type="button" 
-                        class="category-nav-link" 
-                        [class.active]="selectedCategoryId() === cat.id"
-                        (click)="selectCategory(cat.id)">
-                        <span>{{ cat.name }}</span>
-                        <span class="active-indicator"></span>
+                        class="category-chip" 
+                        [class.is-selected]="selectedCategoryId() === null"
+                        (click)="selectCategory(null)"
+                        [attr.aria-pressed]="selectedCategoryId() === null">
+                        <span>Tous</span>
                     </button>
-                }
-            </nav>
 
-            <!-- Minimalist Luxury Search Field -->
-            <div class="shop-search-wrapper">
-                <input 
-                    type="text" 
-                    [value]="searchQuery()"
-                    (input)="onSearchChange($event)"
-                    placeholder="Rechercher..."
-                    aria-label="Rechercher dans la collection"
-                    class="luxury-search-input" />
+                    @for (cat of categories(); track cat.id) {
+                        <button 
+                            type="button" 
+                            class="category-chip" 
+                            [class.is-selected]="selectedCategoryId() === cat.id"
+                            (click)="selectCategory(cat.id)"
+                            [attr.aria-pressed]="selectedCategoryId() === cat.id">
+                            <span>{{ cat.name }}</span>
+                        </button>
+                    }
+                </nav>
+            </div>
 
-                @if (searchQuery()) {
+            <!-- Bottom Status Row: Result Count & Active Filters Indicator -->
+            <div class="toolbar-status-row">
+                <div class="result-count-wrap">
+                    @if (!isLoading()) {
+                        <span class="result-count-label">{{ resultCountText() }}</span>
+                    } @else {
+                        <span class="result-count-label">Chargement des créations...</span>
+                    }
+
+                    @if (selectedCategory(); as cat) {
+                        <span class="active-category-badge">
+                            <span>Catégorie : {{ cat.name }}</span>
+                        </span>
+                    }
+
+                    @if (searchQuery().trim()) {
+                        <span class="active-query-badge">
+                            <span>Recherche : « {{ searchQuery() }} »</span>
+                        </span>
+                    }
+                </div>
+
+                @if (isFiltered()) {
                     <button 
                         type="button" 
-                        class="clear-search-btn" 
-                        (click)="clearSearch()"
-                        aria-label="Effacer la recherche">
-                        <i class="pi pi-times"></i>
+                        class="reset-filters-inline-btn" 
+                        (click)="resetFilters()"
+                        aria-label="Réinitialiser tous les filtres">
+                        <i class="pi pi-refresh" aria-hidden="true"></i>
+                        <span>Réinitialiser les filtres</span>
                     </button>
-                } @else {
-                    <i class="pi pi-search search-icon" aria-hidden="true"></i>
                 }
             </div>
         </section>
 
-        <!-- Active Filter Status & Reset -->
-        @if (selectedCategoryId() !== null || searchQuery()) {
-            <div class="shop-active-filters-bar">
-                <span class="active-filter-hint">
-                    @if (searchQuery()) { Recherche : « {{ searchQuery() }} » }
-                </span>
-                <button 
-                    type="button" 
-                    class="reset-filters-btn" 
-                    (click)="resetFilters()">
-                    <i class="pi pi-refresh"></i>
-                    <span>Réinitialiser les filtres</span>
-                </button>
-            </div>
-        }
+        <!-- 3. Catalog Products Stage -->
+        <main class="shop-products-stage" aria-label="Catalogue de produits">
+            <!-- Loading Skeleton Grid -->
+            @if (isLoading()) {
+                <div class="shop-skeleton-grid" aria-live="polite" aria-busy="true">
+                    @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+                        <div class="product-skeleton-card" aria-hidden="true">
+                            <div class="skeleton-media"></div>
+                            <div class="skeleton-body">
+                                <div class="skeleton-line skeleton-meta"></div>
+                                <div class="skeleton-line skeleton-title"></div>
+                                <div class="skeleton-line skeleton-price"></div>
+                                <div class="skeleton-btn"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
 
-        <!-- Products Grid -->
-        @if (filteredProducts().length > 0) {
-            <section class="shop-products-grid" aria-label="Liste des produits">
-                @for (prod of filteredProducts(); track prod.id) {
-                    <app-product-card [product]="prod"></app-product-card>
-                }
-            </section>
-        } @else {
-            <!-- Luxury Empty States -->
-            <div class="shop-empty-state-wrap">
-                @if (products().length === 0 && !isLoading()) {
-                    <app-empty-state
-                        title="Aucun article disponible"
-                        description="Notre catalogue est en cours de réapprovisionnement. Revenez très bientôt découvrir nos nouveautés !"
-                        icon="pi pi-shopping-bag">
-                    </app-empty-state>
-                } @else if (filteredProducts().length === 0) {
-                    <app-empty-state
-                        title="Aucun résultat trouvé"
-                        description="Aucune création ne correspond à vos critères de recherche. Essayez de modifier ou réinitialiser vos filtres."
-                        icon="pi pi-search">
-                    </app-empty-state>
-                    <div class="flex justify-center mt-6">
-                        <button 
-                            type="button" 
-                            class="luxury-reset-cta" 
-                            (click)="resetFilters()">
-                            <span>VOIR TOUTES LES PIÈCES</span>
-                            <i class="pi pi-arrow-right"></i>
-                        </button>
-                    </div>
-                }
-            </div>
-        }
+            <!-- Populated Products Grid -->
+            @else if (filteredProducts().length > 0) {
+                <div class="shop-products-grid">
+                    @for (prod of filteredProducts(); track prod.id) {
+                        <div class="shop-grid-item">
+                            <app-product-card [product]="prod"></app-product-card>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Empty States -->
+            @else {
+                <div class="shop-empty-wrap">
+                    @if (products().length === 0) {
+                        <!-- Catalog genuinely contains no products -->
+                        <app-empty-state
+                            title="Aucun article disponible"
+                            description="Notre boutique est en cours de réapprovisionnement. Revenez très bientôt découvrir nos nouvelles créations."
+                            icon="pi pi-shopping-bag">
+                        </app-empty-state>
+                    } @else {
+                        <!-- Search or Category filter returned no products -->
+                        <app-empty-state
+                            title="Aucun produit ne correspond à votre recherche"
+                            description="Aucune création ne correspond à vos critères actuels. Vous pouvez modifier votre recherche ou réinitialiser les filtres pour afficher l'ensemble de la collection."
+                            icon="pi pi-search">
+                        </app-empty-state>
+                        
+                        <div class="empty-reset-action">
+                            <button 
+                                type="button" 
+                                class="luxury-reset-btn" 
+                                (click)="resetFilters()">
+                                <span>VOIR TOUTES LES CRÉATIONS</span>
+                                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+        </main>
     </div>
 </div>

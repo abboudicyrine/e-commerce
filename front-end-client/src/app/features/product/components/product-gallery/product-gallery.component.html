@@ -1,23 +1,24 @@
 <div class="luxury-gallery-root">
-    <!-- Thumbnails Column / Row -->
+    <!-- Thumbnails Navigation (Only if multiple images) -->
     @if (images && images.length > 1) {
         <nav class="luxury-gallery-thumbs" aria-label="Galerie de miniatures du produit">
             @for (img of images; track img.id) {
                 <button
                     type="button"
                     class="luxury-thumb-btn"
-                    [class.active]="isSelected(img)"
+                    [class.is-active]="isSelected(img)"
+                    [attr.aria-current]="isSelected(img) ? 'true' : null"
                     (click)="selectImage(img)"
-                    [attr.aria-label]="'Afficher l\'image ' + img.displayOrder + ' de ' + productName">
+                    [attr.aria-label]="'Afficher le visuel ' + ($index + 1) + ' pour ' + (productName || 'ce produit')">
                     @if (!isThumbnailFailed(img.id)) {
                         <img
                             [src]="img.url | mediaUrl"
-                            [alt]="productName + ' - Vue ' + img.displayOrder"
+                            [alt]="(productName || 'Produit') + ' - Vue ' + ($index + 1)"
                             (error)="onThumbnailError(img.id)"
                             loading="lazy"
                             class="luxury-thumb-img" />
                     } @else {
-                        <div class="luxury-thumb-fallback">
+                        <div class="luxury-thumb-fallback" aria-hidden="true">
                             <i class="pi pi-image"></i>
                         </div>
                     }
@@ -26,19 +27,19 @@
         </nav>
     }
 
-    <!-- Main Viewport -->
+    <!-- Main Image Viewport -->
     <div class="luxury-gallery-main">
         @if (hasValidMainImage) {
             <img
                 [src]="currentImageUrl"
-                [alt]="productName"
+                [alt]="productName || 'Visuel du produit'"
                 (error)="onMainImageError()"
                 class="luxury-main-img" />
         } @else {
-            <div class="luxury-main-placeholder">
-                <i class="pi pi-shopping-bag placeholder-icon"></i>
+            <div class="luxury-main-placeholder" role="img" [attr.aria-label]="'Visuel non disponible pour ' + (productName || 'ce produit')">
+                <i class="pi pi-image placeholder-icon" aria-hidden="true"></i>
                 <span class="placeholder-brand">MAISON M</span>
-                <span class="placeholder-caption">Collection Exclusive</span>
+                <span class="placeholder-caption">Visuel en cours de préparation</span>
             </div>
         }
     </div>

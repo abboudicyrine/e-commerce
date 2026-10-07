@@ -33,9 +33,8 @@ export class ProductDetailComponent implements OnInit {
     readonly isLoading = this.store.loading;
     readonly hasError = this.store.hasError;
 
-    // Component-local UI state: Quantity selection & Accordions
+    // Component-local UI state: Quantity selection
     readonly selectedQuantity = signal<number>(1);
-    readonly openAccordions = signal<Set<string>>(new Set(['desc', 'delivery']));
 
     get isAvailable(): boolean {
         return this.store.isAvailable();
@@ -70,22 +69,6 @@ export class ProductDetailComponent implements OnInit {
         if (this.selectedQuantity() > 1) {
             this.selectedQuantity.update((q) => q - 1);
         }
-    }
-
-    toggleAccordion(section: string): void {
-        this.openAccordions.update((set) => {
-            const next = new Set(set);
-            if (next.has(section)) {
-                next.delete(section);
-            } else {
-                next.add(section);
-            }
-            return next;
-        });
-    }
-
-    isAccordionOpen(section: string): boolean {
-        return this.openAccordions().has(section);
     }
 
     addToCart(): void {

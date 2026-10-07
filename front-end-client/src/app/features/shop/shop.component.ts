@@ -1,13 +1,8 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { TagModule } from 'primeng/tag';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { ProductCardComponent } from './components/product-card/product-card.component';
 import { CatalogStore } from './store/catalog.store';
@@ -18,11 +13,7 @@ import { CatalogStore } from './store/catalog.store';
     imports: [
         CommonModule,
         FormsModule,
-        ButtonModule,
-        InputTextModule,
-        IconFieldModule,
-        InputIconModule,
-        TagModule,
+        RouterModule,
         EmptyStateComponent,
         ProductCardComponent
     ],
@@ -35,13 +26,25 @@ export class ShopComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
 
-    // Readonly selectors delegated from CatalogStore
+    // Readonly signals delegated directly from CatalogStore
     readonly categories = this.store.categories;
     readonly products = this.store.products;
     readonly selectedCategoryId = this.store.selectedCategoryId;
+    readonly selectedCategory = this.store.selectedCategory;
     readonly searchQuery = this.store.searchQuery;
     readonly isLoading = this.store.loading;
     readonly filteredProducts = this.store.filteredProducts;
+
+    // Derived reactive result count label
+    readonly resultCountText = computed<string>(() => {
+        const count = this.filteredProducts().length;
+        return `${count} ${count > 1 ? 'articles' : 'article'}`;
+    });
+
+    // Check if any filter is currently applied
+    readonly isFiltered = computed<boolean>(() => {
+        return this.selectedCategoryId() !== null || this.searchQuery().trim().length > 0;
+    });
 
     ngOnInit(): void {
         this.store.loadCatalog();

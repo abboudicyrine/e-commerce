@@ -1,45 +1,51 @@
 <article class="luxury-product-card" [class.is-out-of-stock]="!isAvailable">
-    <!-- Image Area with Click to Detail -->
-    <a [routerLink]="productLink" class="luxury-card-media" [attr.aria-label]="product.name">
+    <!-- 1. Product Image Stage -->
+    <a [routerLink]="productLink" class="card-media" [attr.aria-label]="product.name">
         @if (hasValidImage) {
             <img 
                 [src]="product.mainImageUrl | mediaUrl" 
                 [alt]="product.name" 
                 (error)="onImageError()" 
                 loading="lazy" 
-                class="luxury-card-image" />
+                class="card-image" />
         } @else {
-            <div class="luxury-card-placeholder">
+            <div class="card-image-fallback" aria-hidden="true">
                 <i class="pi pi-shopping-bag"></i>
-                <span class="placeholder-tag">MAISON M</span>
+                <span class="fallback-brand">MAISON M</span>
             </div>
         }
 
-        <!-- Discreet Out-of-Stock Overlay Badge -->
+        <!-- Discreet Legitimate Stock Badge -->
         @if (!isAvailable) {
-            <div class="luxury-stock-badge">
-                <span>Rupture de stock</span>
-            </div>
+            <span class="card-stock-badge">Rupture de stock</span>
         }
-
-        <!-- Subtle Hover Discovery Veil -->
-        <div class="luxury-card-hover-veil" aria-hidden="true">
-            <span class="hover-cta-label">DÉCOUVRIR</span>
-        </div>
     </a>
 
-    <!-- Card Information -->
-    <div class="luxury-card-info">
+    <!-- 2. Product Information Stage -->
+    <div class="card-body">
         @if (product.categoryName) {
-            <span class="luxury-card-category">{{ product.categoryName }}</span>
+            <span class="card-category">{{ product.categoryName }}</span>
         }
 
-        <h3 class="luxury-card-title">
+        <h3 class="card-title">
             <a [routerLink]="productLink" [title]="product.name">{{ product.name }}</a>
         </h3>
 
-        <div class="luxury-card-price">
+        <div class="card-price">
             {{ product.price | moneyFormat }}
         </div>
+
+        <!-- 3. Primary Commerce Action -->
+        <a 
+            [routerLink]="isAvailable ? productLink : null" 
+            class="card-action-btn"
+            [class.is-disabled]="!isAvailable"
+            [attr.aria-disabled]="!isAvailable"
+            [attr.aria-label]="isAvailable ? 'Découvrir ' + product.name : product.name + ' - Rupture de stock'">
+            <span>{{ isAvailable ? 'Découvrir' : 'Rupture de stock' }}</span>
+            @if (isAvailable) {
+                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            }
+        </a>
     </div>
 </article>

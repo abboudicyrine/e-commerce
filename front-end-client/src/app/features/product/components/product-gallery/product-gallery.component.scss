@@ -1,5 +1,5 @@
 // ============================================================================
-// LUXURY PRODUCT GALLERY
+// MAISON M — PRODUCT GALLERY COMPONENT
 // ============================================================================
 
 :host {
@@ -15,19 +15,23 @@
 
     @media (min-width: 768px) {
         flex-direction: row;
+        align-items: flex-start;
         gap: 1.25rem;
     }
 }
 
-// Thumbnails
+// ----------------------------------------------------------------------------
+// 1. Thumbnails Strip (Mobile: Horizontal row, Desktop: Vertical column)
+// ----------------------------------------------------------------------------
 .luxury-gallery-thumbs {
     order: 2;
     display: flex;
     flex-direction: row;
     gap: 0.75rem;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
+    padding: 0.25rem 0.125rem;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
 
     &::-webkit-scrollbar {
         display: none;
@@ -38,37 +42,44 @@
         flex-direction: column;
         max-height: 580px;
         overflow-y: auto;
-        padding-bottom: 0;
-        shrink: 0;
+        padding: 0;
+        flex-shrink: 0;
     }
 }
 
 .luxury-thumb-btn {
-    width: 60px;
-    height: 75px;
-    shrink: 0;
+    width: 64px;
+    height: 80px;
+    flex-shrink: 0;
     padding: 0;
-    background: var(--storefront-surface, #FFFFFF);
-    border: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.08));
+    background: var(--app-surface, #FFFFFF);
+    border: 1px solid var(--app-border, #E8E1E6);
+    border-radius: var(--app-radius-xs, 4px);
     cursor: pointer;
     overflow: hidden;
     position: relative;
-    transition: border-color 0.2s ease, opacity 0.2s ease;
     opacity: 0.65;
+    transition: border-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
 
     @media (min-width: 768px) {
-        width: 70px;
-        height: 88px;
+        width: 72px;
+        height: 90px;
     }
 
     &:hover {
-        opacity: 1;
-        border-color: var(--storefront-border, rgba(0, 0, 0, 0.2));
+        opacity: 0.95;
+        border-color: var(--app-border-strong, #D4CBD1);
     }
 
-    &.active {
+    &.is-active,
+    &[aria-current="true"] {
         opacity: 1;
-        border-color: var(--storefront-accent, #C6A15B);
+        border: 2px solid var(--app-primary, #4C1D45);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary, #4C1D45);
+        outline-offset: 2px;
     }
 }
 
@@ -85,11 +96,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--storefront-text-secondary);
-    font-size: 0.75rem;
+    color: var(--app-text-muted, #A39BA1);
+    font-size: 0.85rem;
+    background: var(--app-background, #FAF9F7);
 }
 
-// Main Viewport
+// ----------------------------------------------------------------------------
+// 2. Main Media Viewport (Stable 4:5 Aspect Ratio, CLS safe)
+// ----------------------------------------------------------------------------
 .luxury-gallery-main {
     order: 1;
     position: relative;
@@ -97,13 +111,13 @@
     min-width: 0;
     width: 100%;
     aspect-ratio: 4 / 5;
-    background-color: var(--storefront-surface, #FFFFFF);
-    border: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.05));
+    background-color: var(--app-surface, #FFFFFF);
+    border: 1px solid var(--app-border, #E8E1E6);
+    border-radius: var(--app-radius-sm, 6px);
     overflow: hidden;
 
     @media (min-width: 768px) {
         order: 2;
-        max-width: 600px;
     }
 }
 
@@ -113,7 +127,11 @@
     object-fit: cover;
     object-position: center;
     display: block;
-    transition: opacity 0.25s ease;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+
+    &:hover {
+        transform: scale(1.02);
+    }
 }
 
 .luxury-main-placeholder {
@@ -125,31 +143,80 @@
     justify-content: center;
     gap: 0.75rem;
     padding: 2rem;
-    background: linear-gradient(145deg, #F8F6F2 0%, #EFECE6 100%);
+    background: linear-gradient(145deg, #FAF8F5 0%, #F3EFEA 100%);
     text-align: center;
 
     .placeholder-icon {
         font-size: 2.5rem;
-        color: var(--storefront-accent, #C6A15B);
+        color: var(--app-accent, #C6A15B);
         opacity: 0.7;
     }
 
     .placeholder-brand {
         font-size: 0.85rem;
-        font-weight: 300;
-        letter-spacing: 0.3em;
+        font-weight: 500;
+        letter-spacing: 0.25em;
         text-transform: uppercase;
-        color: var(--storefront-text, #181517);
+        color: var(--app-text, #211820);
     }
 
     .placeholder-caption {
-        font-size: 0.75rem;
-        color: var(--storefront-text-secondary, #6B6369);
-        letter-spacing: 0.1em;
+        font-size: 0.78rem;
+        color: var(--app-text-secondary, #746B72);
+        letter-spacing: 0.05em;
     }
 }
 
-:host-context(.app-dark) .luxury-main-placeholder,
-.app-dark .luxury-main-placeholder {
-    background: linear-gradient(145deg, #1A171A 0%, #141114 100%);
+// ----------------------------------------------------------------------------
+// 3. Dark Theme Adaptations
+// ----------------------------------------------------------------------------
+:host-context(.app-dark) {
+    .luxury-thumb-btn {
+        background: var(--dark-surface, #181518);
+        border-color: var(--dark-border, rgba(255, 255, 255, 0.08));
+
+        &.is-active,
+        &[aria-current="true"] {
+            border-color: var(--dark-accent, #D4B473);
+        }
+
+        &:focus-visible {
+            outline-color: var(--dark-accent, #D4B473);
+        }
+    }
+
+    .luxury-gallery-main {
+        background-color: var(--dark-surface, #181518);
+        border-color: var(--dark-border, rgba(255, 255, 255, 0.08));
+    }
+
+    .luxury-main-placeholder {
+        background: linear-gradient(145deg, #1C181C 0%, #141114 100%);
+
+        .placeholder-brand {
+            color: var(--dark-text-primary, #F6F4F5);
+        }
+
+        .placeholder-caption {
+            color: var(--dark-text-secondary, #ACA4AA);
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 4. Reduced Motion Preferences
+// ----------------------------------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+    .luxury-main-img {
+        transition: none !important;
+        transform: none !important;
+
+        &:hover {
+            transform: none !important;
+        }
+    }
+
+    .luxury-thumb-btn {
+        transition: none !important;
+    }
 }

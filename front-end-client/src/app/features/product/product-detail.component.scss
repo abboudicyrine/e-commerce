@@ -1,86 +1,88 @@
 // ============================================================================
-// LUXURY PRODUCT DETAIL
+// MAISON M — PRODUCT DETAIL 2026 UX/UI
 // ============================================================================
+
+:host {
+    display: block;
+    width: 100%;
+}
 
 .luxury-product-detail-page {
     width: 100%;
-    padding: 2.5rem 0 6rem 0;
+    min-height: 60vh;
+}
+
+.detail-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 5rem 1rem;
 
     @media (min-width: 768px) {
-        padding: 3.5rem 0 8rem 0;
+        padding: 2.5rem 1.5rem 7rem 1.5rem;
+    }
+
+    @media (min-width: 1200px) {
+        padding: 3rem 2rem 8rem 2rem;
     }
 }
 
-// Breadcrumb
+// ----------------------------------------------------------------------------
+// 1. Breadcrumb Context
+// ----------------------------------------------------------------------------
 .detail-breadcrumb {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
     font-size: 0.78rem;
-    color: var(--storefront-text-secondary, #6B6369);
-    margin-bottom: 2.5rem;
+    color: var(--app-text-secondary, #746B72);
+    margin-bottom: 2rem;
 
     .breadcrumb-link {
         color: inherit;
         text-decoration: none;
-        transition: color 0.2s ease;
+        transition: color 0.15s ease;
 
         &:hover {
-            color: var(--storefront-accent, #C6A15B);
+            color: var(--app-primary, #4C1D45);
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--app-primary, #4C1D45);
+            outline-offset: 2px;
         }
     }
 
     .breadcrumb-sep {
-        opacity: 0.4;
+        color: var(--app-text-muted, #A39BA1);
+        font-size: 0.75rem;
     }
 
     .breadcrumb-cat {
         text-transform: uppercase;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.08em;
         font-size: 0.72rem;
     }
 
     .breadcrumb-current {
-        color: var(--storefront-text, #181517);
+        color: var(--app-text, #211820);
         font-weight: 500;
-        max-width: 260px;
+        max-width: 320px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 }
 
-// Error box
-.detail-error-box {
-    padding: 4rem 1.5rem;
-    text-align: center;
-}
-
-.luxury-return-btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.85rem 2rem;
-    border: 1px solid var(--storefront-border, rgba(0, 0, 0, 0.15));
-    color: var(--storefront-text, #181517);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-decoration: none;
-    transition: all 0.25s ease;
-
-    &:hover {
-        border-color: var(--storefront-accent, #C6A15B);
-        color: var(--storefront-accent, #C6A15B);
-    }
-}
-
-// Layout Grid
-.detail-layout {
+// ----------------------------------------------------------------------------
+// 2. Loading Skeleton Layout (CLS Prevention)
+// ----------------------------------------------------------------------------
+.detail-skeleton-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 3rem;
-    align-items: flex-start;
+    gap: 2.5rem;
+    align-items: start;
 
     @media (min-width: 992px) {
         grid-template-columns: 1.15fr 1fr;
@@ -89,7 +91,167 @@
 
     @media (min-width: 1200px) {
         grid-template-columns: 1.25fr 1fr;
-        gap: 6rem;
+        gap: 5.5rem;
+    }
+}
+
+.skeleton-gallery-col {
+    width: 100%;
+}
+
+.skeleton-main-media {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--app-radius-sm, 6px);
+    background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
+    background-size: 200% 100%;
+    animation: detailSkeletonShimmer 1.5s infinite;
+}
+
+.skeleton-thumbs-strip {
+    display: none;
+
+    @media (min-width: 768px) {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+}
+
+.skeleton-thumb {
+    width: 64px;
+    height: 80px;
+    border-radius: var(--app-radius-xs, 4px);
+    background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
+    background-size: 200% 100%;
+    animation: detailSkeletonShimmer 1.5s infinite;
+}
+
+.skeleton-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.skeleton-line {
+    border-radius: 4px;
+    background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
+    background-size: 200% 100%;
+    animation: detailSkeletonShimmer 1.5s infinite;
+}
+
+.skeleton-eyebrow { width: 120px; height: 12px; }
+.skeleton-title { width: 75%; height: 32px; }
+.skeleton-price { width: 35%; height: 26px; }
+.skeleton-stock { width: 110px; height: 18px; }
+
+.skeleton-desc-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+
+    .skeleton-desc-line {
+        width: 100%;
+        height: 14px;
+
+        &.short {
+            width: 60%;
+        }
+    }
+}
+
+.skeleton-actions-row {
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+}
+
+.skeleton-stepper {
+    width: 120px;
+    height: 48px;
+    border-radius: var(--app-radius-sm, 6px);
+    background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
+    background-size: 200% 100%;
+    animation: detailSkeletonShimmer 1.5s infinite;
+    flex-shrink: 0;
+}
+
+.skeleton-cta {
+    flex: 1;
+    height: 48px;
+    border-radius: var(--app-radius-sm, 6px);
+    background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
+    background-size: 200% 100%;
+    animation: detailSkeletonShimmer 1.5s infinite;
+}
+
+@keyframes detailSkeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+// ----------------------------------------------------------------------------
+// 3. Error / Not Found State
+// ----------------------------------------------------------------------------
+.detail-error-box {
+    padding: 4rem 1.5rem;
+    text-align: center;
+}
+
+.empty-return-wrap {
+    margin-top: 1.5rem;
+}
+
+.luxury-return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.75rem;
+    border: 1px solid var(--app-border-strong, #D4CBD1);
+    border-radius: var(--app-radius-sm, 6px);
+    background: var(--app-surface, #FFFFFF);
+    color: var(--app-text, #211820);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s ease;
+
+    i {
+        font-size: 0.75rem;
+    }
+
+    &:hover {
+        border-color: var(--app-primary, #4C1D45);
+        color: var(--app-primary, #4C1D45);
+        background-color: var(--app-primary-soft, #EADDE7);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary, #4C1D45);
+        outline-offset: 2px;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 4. Populated Product Detail Layout (2-Column Desktop, 1-Column Mobile)
+// ----------------------------------------------------------------------------
+.detail-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: start;
+
+    @media (min-width: 992px) {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 4.5rem;
+    }
+
+    @media (min-width: 1200px) {
+        grid-template-columns: 1.25fr 1fr;
+        gap: 5.5rem;
     }
 }
 
@@ -107,262 +269,360 @@
 
     @media (min-width: 992px) {
         position: sticky;
-        top: 5.5rem;
+        top: calc(var(--header-height, 4.25rem) + 1.5rem);
     }
 }
 
-// Typography in Panel
-.detail-category {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--storefront-accent, #C6A15B);
-    margin-bottom: 0.75rem;
+// ----------------------------------------------------------------------------
+// 5. Product Information Hierarchy
+// ----------------------------------------------------------------------------
+.detail-category-wrap {
+    margin-bottom: 0.65rem;
+
+    .detail-category-link,
+    .detail-category {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--app-accent, #C6A15B);
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+
+    .detail-category-link:hover {
+        text-decoration: underline;
+    }
 }
 
 .detail-title {
     font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
-    font-size: clamp(1.85rem, 3.5vw, 2.5rem);
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.2;
-    color: var(--storefront-text, var(--app-text));
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    color: var(--app-text, #211820);
     margin: 0 0 1rem 0;
+    word-break: break-word;
+}
+
+.detail-price-wrap {
+    margin-bottom: 1rem;
 }
 
 .detail-price {
-    font-size: 1.35rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--storefront-text, var(--app-text));
-    margin-bottom: 1.25rem;
+    font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--app-text, #211820);
 }
 
 .detail-stock-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
+}
 
-    .stock-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
+.stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
 
-        &.in-stock {
-            background-color: var(--app-success, #22C55E);
-        }
+    &.in-stock {
+        color: var(--app-success, #15803D);
 
-        &.out-of-stock {
-            background-color: var(--app-danger, #EF4444);
+        .stock-dot {
+            background-color: var(--app-success, #15803D);
         }
     }
 
-    .stock-text {
-        font-size: 0.78rem;
-        letter-spacing: 0.05em;
+    &.out-of-stock {
+        color: var(--app-danger, #DC2626);
 
-        &.in-stock {
-            color: var(--storefront-text-secondary, #6B6369);
-        }
-
-        &.out-of-stock {
-            color: var(--app-danger, #EF4444);
+        .stock-dot {
+            background-color: var(--app-danger, #DC2626);
         }
     }
 }
 
-// Actions Group (Stepper + CTA)
-.detail-actions-group {
+.stock-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.detail-description-wrap {
+    margin-bottom: 1.75rem;
+}
+
+.detail-description-text {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--app-text-secondary, #746B72);
+    margin: 0;
+}
+
+// ----------------------------------------------------------------------------
+// 6. Purchase Decision Controls (Stepper + Add to Cart CTA)
+// ----------------------------------------------------------------------------
+.detail-purchase-controls {
+    margin-bottom: 2rem;
+}
+
+.detail-actions-row {
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    margin-bottom: 2rem;
+    width: 100%;
 
-    @media (min-width: 480px) {
+    @media (min-width: 400px) {
         flex-direction: row;
         align-items: center;
     }
 }
 
-// Minimal Stepper
 .luxury-stepper {
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
     height: 48px;
     width: 120px;
-    border: 1px solid var(--storefront-border, rgba(0, 0, 0, 0.12));
-    border-radius: var(--store-radius-xs, 2px);
-    background: var(--storefront-surface, #FFFFFF);
-    padding: 0 0.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--app-border, #E8E1E6);
+    border-radius: var(--app-radius-sm, 6px);
+    background: var(--app-surface, #FFFFFF);
+    padding: 0 0.25rem;
 
     .stepper-action {
-        width: 32px;
-        height: 32px;
+        width: 44px;
+        height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
         background: transparent;
         border: none;
+        border-radius: 4px;
         cursor: pointer;
-        color: var(--storefront-text, #181517);
-        font-size: 0.75rem;
-        transition: opacity 0.2s ease, color 0.2s ease;
+        color: var(--app-text, #211820);
+        font-size: 0.8rem;
+        transition: color 0.15s ease, background-color 0.15s ease;
 
         &:disabled {
-            opacity: 0.25;
+            opacity: 0.3;
             cursor: not-allowed;
         }
 
         &:not(:disabled):hover {
-            color: var(--storefront-accent, #C6A15B);
+            color: var(--app-primary, #4C1D45);
+            background-color: var(--app-primary-soft, #EADDE7);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--app-primary, #4C1D45);
+            outline-offset: 1px;
         }
     }
 
     .stepper-count {
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: var(--storefront-text, #181517);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--app-text, #211820);
+        min-width: 24px;
+        text-align: center;
     }
 }
 
-// Add to Cart Button
 .luxury-add-btn {
     flex: 1;
     height: 48px;
-    padding: 0 2rem;
-    background-color: var(--storefront-signature, #181517);
+    min-height: 48px;
+    padding: 0 1.75rem;
+    background-color: var(--app-primary, #4C1D45);
     color: #FFFFFF;
     border: none;
-    border-radius: var(--store-radius-xs, 2px);
+    border-radius: var(--app-radius-sm, 6px);
     cursor: pointer;
-    font-size: 0.78rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.25s ease, opacity 0.25s ease;
+    gap: 0.65rem;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+
+    i {
+        font-size: 0.85rem;
+    }
 
     &:hover:not(:disabled) {
-        background-color: var(--storefront-signature-hover, #2E282D);
+        background-color: var(--app-primary-hover, #632A59);
     }
 
     &:active:not(:disabled) {
-        background-color: #0F0D0F;
+        transform: scale(0.99);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary, #4C1D45);
+        outline-offset: 2px;
     }
 
     &.is-disabled,
     &:disabled {
-        background-color: var(--storefront-border, rgba(0, 0, 0, 0.1));
-        color: var(--storefront-text-muted, #8E858C);
+        background-color: var(--app-border, #E8E1E6);
+        color: var(--app-text-muted, #A39BA1);
         cursor: not-allowed;
     }
 }
 
-.detail-assurance {
-    display: flex;
+// ----------------------------------------------------------------------------
+// 7. Back to Collection Navigation
+// ----------------------------------------------------------------------------
+.detail-back-nav {
+    margin-top: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--app-border, #E8E1E6);
+}
+
+.back-collection-link {
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.72rem;
-    color: var(--storefront-text-secondary, #6B6369);
-    margin-bottom: 2.5rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.06));
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--app-text-secondary, #746B72);
+    text-decoration: none;
+    transition: color 0.15s ease;
 
     i {
-        font-size: 0.85rem;
-        color: var(--storefront-accent, #C6A15B);
-    }
-}
-
-// Minimal Accordions
-.detail-accordions {
-    display: flex;
-    flex-direction: column;
-}
-
-.accordion-item {
-    border-bottom: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.06));
-}
-
-.accordion-trigger {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.15rem 0;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    text-align: left;
-    color: var(--storefront-text, #181517);
-    transition: color 0.2s ease;
-
-    .accordion-label {
         font-size: 0.75rem;
-        font-weight: 500;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-    }
-
-    i {
-        font-size: 0.7rem;
-        color: var(--storefront-accent, #C6A15B);
     }
 
     &:hover {
-        color: var(--storefront-accent, #C6A15B);
+        color: var(--app-primary, #4C1D45);
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-primary, #4C1D45);
+        outline-offset: 2px;
     }
 }
 
-.accordion-body {
-    padding-bottom: 1.25rem;
-}
-
-.accordion-text {
-    font-size: 0.875rem;
-    line-height: 1.7;
-    color: var(--storefront-text-secondary, #6B6369);
-    margin: 0;
-}
-
-.accordion-list {
-    margin: 0;
-    padding-left: 1.2rem;
-    font-size: 0.85rem;
-    line-height: 1.8;
-    color: var(--storefront-text-secondary, #6B6369);
-}
-
+// ----------------------------------------------------------------------------
+// 8. Dark Theme Adaptations
+// ----------------------------------------------------------------------------
 :host-context(.app-dark) {
+    .detail-breadcrumb {
+        color: var(--dark-text-secondary, #ACA4AA);
+
+        .breadcrumb-current {
+            color: var(--dark-text-primary, #F6F4F5);
+        }
+
+        .breadcrumb-link:hover {
+            color: var(--dark-accent, #D4B473);
+        }
+    }
+
+    .skeleton-main-media,
+    .skeleton-thumb,
+    .skeleton-line,
+    .skeleton-stepper,
+    .skeleton-cta {
+        background: linear-gradient(90deg, #1C181C 25%, #252025 50%, #1C181C 75%);
+    }
+
+    .luxury-return-btn {
+        background: var(--dark-surface, #181518);
+        border-color: var(--dark-border, rgba(255, 255, 255, 0.08));
+        color: var(--dark-text-primary, #F6F4F5);
+
+        &:hover {
+            border-color: var(--dark-accent, #D4B473);
+            color: var(--dark-accent, #D4B473);
+            background: rgba(212, 180, 115, 0.1);
+        }
+    }
+
+    .detail-title,
+    .detail-price {
+        color: var(--dark-text-primary, #F6F4F5);
+    }
+
+    .detail-description-text {
+        color: var(--dark-text-secondary, #ACA4AA);
+    }
+
     .luxury-stepper {
-        background: var(--storefront-dark-surface, #181518);
-        border-color: var(--storefront-dark-border, rgba(255, 255, 255, 0.08));
+        background: var(--dark-surface, #181518);
+        border-color: var(--dark-border, rgba(255, 255, 255, 0.08));
 
         .stepper-action {
-            color: #FFFFFF;
+            color: var(--dark-text-primary, #F6F4F5);
+
+            &:not(:disabled):hover {
+                color: var(--dark-accent, #D4B473);
+                background-color: rgba(212, 180, 115, 0.12);
+            }
         }
 
         .stepper-count {
-            color: #FFFFFF;
+            color: var(--dark-text-primary, #F6F4F5);
         }
     }
 
     .luxury-add-btn {
-        background-color: var(--storefront-accent, #D4B473);
+        background-color: var(--dark-accent, #D4B473);
         color: #110E11;
 
         &:hover:not(:disabled) {
             background-color: #E2C78E;
         }
 
-        &:active:not(:disabled) {
-            background-color: #C5A059;
+        &.is-disabled,
+        &:disabled {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.3);
         }
+    }
+
+    .detail-back-nav {
+        border-top-color: var(--dark-border, rgba(255, 255, 255, 0.08));
+    }
+
+    .back-collection-link {
+        color: var(--dark-text-secondary, #ACA4AA);
+
+        &:hover {
+            color: var(--dark-accent, #D4B473);
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 9. Reduced Motion Preferences
+// ----------------------------------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-main-media,
+    .skeleton-thumb,
+    .skeleton-line,
+    .skeleton-stepper,
+    .skeleton-cta {
+        animation: none !important;
+        background: #EAE6E2 !important;
+    }
+
+    .luxury-add-btn,
+    .luxury-return-btn,
+    .stepper-action {
+        transition: none !important;
+        transform: none !important;
     }
 }

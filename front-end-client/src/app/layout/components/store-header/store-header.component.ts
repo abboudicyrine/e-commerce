@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DrawerModule } from 'primeng/drawer';
 import { LayoutService } from '@/app/layout/service/layout.service';
-import { CartService } from '@/app/features/cart/services/cart.service';
+import { CartStore } from '@/app/features/cart/store/cart.store';
 import { CatalogService } from '@/app/features/shop/services/catalog.service';
 import { Category } from '@/app/features/shop/models/category.model';
 
@@ -19,9 +19,10 @@ import { Category } from '@/app/features/shop/models/category.model';
 })
 export class StoreHeaderComponent implements OnInit {
     readonly layoutService = inject(LayoutService);
-    readonly cartService = inject(CartService);
+    readonly cartService = inject(CartStore);
     private readonly catalogService = inject(CatalogService);
     private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
 
     readonly isScrolled = signal<boolean>(false);
     readonly isHomePage = signal<boolean>(this.checkIfHome(this.router.url));
@@ -45,6 +46,14 @@ export class StoreHeaderComponent implements OnInit {
                 this.closeMobileMenu();
                 this.isSubmenuOpen.set(false);
             });
+
+        // Lifecycle cleanup for hover timeout
+        this.destroyRef.onDestroy(() => {
+            if (this.hoverTimeout) {
+                clearTimeout(this.hoverTimeout);
+                this.hoverTimeout = null;
+            }
+        });
     }
 
     ngOnInit(): void {

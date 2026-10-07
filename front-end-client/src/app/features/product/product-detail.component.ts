@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EmptyStateComponent } from '@/app/shared/components/empty-state/empty-state.component';
 import { ProductGalleryComponent } from './components/product-gallery/product-gallery.component';
 import { ProductDetailStore } from './store/product-detail.store';
@@ -24,6 +25,7 @@ export class ProductDetailComponent implements OnInit {
     readonly store = inject(ProductDetailStore);
     private readonly cartStore = inject(CartStore);
     private readonly route = inject(ActivatedRoute);
+    private readonly destroyRef = inject(DestroyRef);
 
     // Readonly signals delegated from ProductDetailStore
     readonly product = this.store.product;
@@ -44,15 +46,17 @@ export class ProductDetailComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.route.paramMap.subscribe((params) => {
-            const slug = params.get('slug');
-            if (slug) {
-                this.selectedQuantity.set(1);
-                this.store.loadProduct(slug);
-            } else {
-                this.store.reset();
-            }
-        });
+        this.route.paramMap
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((params) => {
+                const slug = params.get('slug');
+                if (slug) {
+                    this.selectedQuantity.set(1);
+                    this.store.loadProduct(slug);
+                } else {
+                    this.store.reset();
+                }
+            });
     }
 
     increaseQuantity(): void {

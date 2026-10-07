@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RippleModule } from 'primeng/ripple';
 import { LayoutService } from '@/app/layout/service/layout.service';
 import { filter } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: '[app-menuitem]',
@@ -49,11 +50,16 @@ export class AppMenuitemComponent implements OnInit, AfterViewInit {
     initialized = signal<boolean>(false);
 
     constructor() {
-        this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-            if (this.item()?.routerLink) {
-                this.updateActiveStateFromRoute();
-            }
-        });
+        this.router.events
+            .pipe(
+                filter((event) => event instanceof NavigationEnd),
+                takeUntilDestroyed()
+            )
+            .subscribe(() => {
+                if (this.item()?.routerLink) {
+                    this.updateActiveStateFromRoute();
+                }
+            });
     }
 
     ngOnInit() {

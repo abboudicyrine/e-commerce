@@ -1,14 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { ProductCardComponent } from '../shop/components/product-card/product-card.component';
 import { CatalogService } from '../shop/services/catalog.service';
 import { CatalogProduct } from '../shop/models/catalog-product.model';
 
 @Component({
     selector: 'app-home',
     standalone: true,
-    imports: [CommonModule, RouterModule, ProductCardComponent],
+    imports: [CommonModule, RouterModule],
     templateUrl: './home.component.html',
     styleUrl: './home.component.scss'
 })

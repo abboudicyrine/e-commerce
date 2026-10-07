@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -11,6 +11,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ConfirmationService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
@@ -46,6 +47,7 @@ export class OrderListComponent implements OnInit {
     private readonly confirmationService = inject(ConfirmationService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
 
     // Readonly signals delegated from OrdersStore
     readonly orders = this.store.orders;
@@ -78,16 +80,18 @@ export class OrderListComponent implements OnInit {
     }
 
     private listenToQueryParams(): void {
-        this.route.queryParams.subscribe((params) => {
-            const orderIdStr = params['orderId'];
-            if (orderIdStr) {
-                const targetId = Number(orderIdStr);
-                const found = this.orders().find((o) => o.id === targetId);
-                if (found) {
-                    this.openDetails(found);
+        this.route.queryParams
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((params) => {
+                const orderIdStr = params['orderId'];
+                if (orderIdStr) {
+                    const targetId = Number(orderIdStr);
+                    const found = this.orders().find((o) => o.id === targetId);
+                    if (found) {
+                        this.openDetails(found);
+                    }
                 }
-            }
-        });
+            });
     }
 
     loadOrders(): void {

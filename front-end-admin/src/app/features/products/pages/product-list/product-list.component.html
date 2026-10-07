@@ -1,6 +1,7 @@
 <app-page-header
+    eyebrow="CATALOGUE"
     title="Produits"
-    subtitle="Gestion du catalogue de maroquinerie et accessoires Maison M"
+    subtitle="Gestion du catalogue de maroquinerie, des prix et de la visibilité en ligne"
     [items]="[{ label: 'Catalogue' }, { label: 'Produits' }]">
     <div actions>
         <button
@@ -13,6 +14,24 @@
     </div>
 </app-page-header>
 
+<!-- Résumé opérationnel factuel -->
+<div class="mm-catalog-summary-grid">
+    <div class="mm-catalog-summary-card">
+        <span class="mm-summary-label">Total produits</span>
+        <span class="mm-summary-value">{{ store.totalCount() }}</span>
+    </div>
+    <div class="mm-catalog-summary-card">
+        <span class="mm-summary-label">En ligne au catalogue</span>
+        <span class="mm-summary-value text-success">{{ store.activeProducts().length }}</span>
+    </div>
+    <div class="mm-catalog-summary-card">
+        <span class="mm-summary-label">Hors ligne / Masqués</span>
+        <span class="mm-summary-value" [class.text-muted]="store.totalCount() - store.activeProducts().length === 0">
+            {{ store.totalCount() - store.activeProducts().length }}
+        </span>
+    </div>
+</div>
+
 <div class="card p-0 overflow-hidden">
     <div class="table-toolbar">
         <p-iconfield class="w-full sm:w-auto">
@@ -22,13 +41,19 @@
                 type="text"
                 (input)="dt.filterGlobal($any($event.target).value, 'contains')"
                 placeholder="Rechercher un produit..."
-                class="w-full sm:w-72" />
+                class="w-full sm:w-80" />
         </p-iconfield>
+        @if (loading()) {
+            <span class="text-xs text-surface-500 flex items-center gap-2">
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Actualisation...
+            </span>
+        }
     </div>
 
     <p-table
         #dt
         [value]="products()"
+        [loading]="loading()"
         [globalFilterFields]="['name', 'slug', 'categoryName', 'description']"
         [paginator]="true"
         [rows]="10"
@@ -40,10 +65,10 @@
         responsiveLayout="scroll">
         <ng-template #header>
             <tr>
-                <th pSortableColumn="name" style="width: 26%">
+                <th pSortableColumn="name" style="width: 28%">
                     Produit <p-sortIcon field="name" />
                 </th>
-                <th pSortableColumn="categoryName" style="width: 18%">
+                <th pSortableColumn="categoryName" style="width: 16%">
                     Catégorie <p-sortIcon field="categoryName" />
                 </th>
                 <th pSortableColumn="price" style="width: 14%">
@@ -64,30 +89,39 @@
         <ng-template #body let-product>
             <tr>
                 <td>
-                    <div class="flex flex-col">
-                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ product.name }}</span>
-                        <span class="text-xs text-surface-500 font-mono">{{ product.slug }}</span>
+                    <div class="mm-product-cell">
+                        <div class="mm-product-thumb">
+                            <div class="mm-thumb-placeholder">
+                                <i class="pi pi-box" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="mm-product-info">
+                            <span class="mm-product-name">{{ product.name }}</span>
+                            <span class="mm-product-slug">{{ product.slug }}</span>
+                        </div>
                     </div>
                 </td>
                 <td>
                     <span class="text-surface-600 dark:text-surface-400 text-sm">
-                        {{ product.categoryName || '—' }}
+                        {{ product.categoryName || getCategoryName(product.categoryId) }}
                     </span>
                 </td>
                 <td>
-                    <span class="font-medium text-surface-900 dark:text-surface-0">
+                    <span class="font-semibold text-surface-900 dark:text-surface-0">
                         {{ product.price | moneyFormat }}
                     </span>
                 </td>
                 <td>
                     <p-tag
                         [value]="getStockLabel(product.stockQuantity)"
-                        [severity]="getStockSeverity(product.stockQuantity)" />
+                        [severity]="getStockSeverity(product.stockQuantity)"
+                        [icon]="product.stockQuantity === 0 ? 'pi pi-times-circle' : (product.stockQuantity <= LOW_STOCK_THRESHOLD ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle')" />
                 </td>
                 <td>
                     <p-tag
                         [value]="product.active ? 'Actif' : 'Inactif'"
-                        [severity]="product.active ? 'success' : 'danger'" />
+                        [severity]="product.active ? 'success' : 'danger'"
+                        [icon]="product.active ? 'pi pi-check' : 'pi pi-times'" />
                 </td>
                 <td>
                     <span class="text-xs text-surface-500">
@@ -95,29 +129,32 @@
                     </span>
                 </td>
                 <td class="text-center">
-                    <div class="flex items-center justify-center gap-1">
+                    <div class="mm-table-actions">
                         <button
                             pButton
                             icon="pi pi-pencil"
-                            class="p-button-text p-button-rounded"
+                            class="p-button-text p-button-rounded mm-action-btn"
                             pTooltip="Modifier"
                             tooltipPosition="top"
+                            [attr.aria-label]="'Modifier ' + product.name"
                             (click)="openEditDialog(product)">
                         </button>
                         <button
                             pButton
                             icon="pi pi-images"
-                            class="p-button-text p-button-rounded"
+                            class="p-button-text p-button-rounded mm-action-btn"
                             pTooltip="Gérer les images"
                             tooltipPosition="top"
+                            [attr.aria-label]="'Gérer les images de ' + product.name"
                             (click)="openImagesDialog(product)">
                         </button>
                         <button
                             pButton
                             icon="pi pi-trash"
-                            class="p-button-text p-button-rounded p-button-danger"
+                            class="p-button-text p-button-rounded p-button-danger mm-action-btn"
                             pTooltip="Supprimer"
                             tooltipPosition="top"
+                            [attr.aria-label]="'Supprimer ' + product.name"
                             (click)="confirmDelete(product)">
                         </button>
                     </div>
@@ -126,10 +163,12 @@
         </ng-template>
         <ng-template #emptymessage>
             <tr>
-                <td colspan="7" class="text-center py-8 text-surface-500">
-                    <i class="pi pi-box text-2xl mb-2 block"></i>
-                    <span class="font-medium block">Aucun produit trouvé</span>
-                    <span class="text-xs">Commencez par ajouter un produit à la collection.</span>
+                <td colspan="7">
+                    <div class="mm-table-empty">
+                        <i class="pi pi-box mm-empty-icon" aria-hidden="true"></i>
+                        <span class="mm-empty-title">Aucun produit enregistré</span>
+                        <span class="mm-empty-desc">Commencez par ajouter un nouveau produit à la collection Maison M.</span>
+                    </div>
                 </td>
             </tr>
         </ng-template>
@@ -142,41 +181,43 @@
     (visibleChange)="dialogVisible.set($event)"
     [header]="dialogTitle"
     [modal]="true"
-    [style]="{ width: '600px' }"
-    [breakpoints]="{ '960px': '80vw', '640px': '94vw' }"
+    [style]="{ width: '620px' }"
+    [breakpoints]="{ '960px': '82vw', '640px': '95vw' }"
     [draggable]="false"
     [resizable]="false">
     <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="flex flex-col gap-4 mt-2">
-        <!-- Informations Générales -->
-        <div class="form-group">
-            <label for="name" class="form-label">
-                Nom du produit <span class="required-indicator">*</span>
-            </label>
-            <input
-                pInputText
-                id="name"
-                formControlName="name"
-                placeholder="Ex: Sac Cabas Cuir Grainé"
-                class="w-full"
-                [class.ng-invalid]="isFieldInvalid('name')"
-                [class.ng-dirty]="isFieldInvalid('name')" />
-            @if (isFieldInvalid('name')) {
-                <small class="form-error">
-                    @if (productForm.get('name')?.errors?.['required']) {
-                        Le nom est obligatoire.
-                    }
-                    @if (productForm.get('name')?.errors?.['minlength']) {
-                        Le nom doit comporter au moins 2 caractères.
-                    }
-                    @if (productForm.get('name')?.errors?.['maxlength']) {
-                        Le nom ne peut pas dépasser 150 caractères.
-                    }
-                </small>
-            }
-        </div>
+        <!-- 1. INFORMATIONS GÉNÉRALES -->
+        <div class="flex flex-col gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-surface-400">Informations générales</span>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="form-group">
+            <div class="form-group mb-0">
+                <label for="name" class="form-label">
+                    Nom du produit <span class="required-indicator">*</span>
+                </label>
+                <input
+                    pInputText
+                    id="name"
+                    formControlName="name"
+                    placeholder="Ex: Sac Cabas Cuir Grainé"
+                    class="w-full"
+                    [class.ng-invalid]="isFieldInvalid('name')"
+                    [class.ng-dirty]="isFieldInvalid('name')" />
+                @if (isFieldInvalid('name')) {
+                    <small class="form-error">
+                        @if (productForm.get('name')?.errors?.['required']) {
+                            Le nom est obligatoire.
+                        }
+                        @if (productForm.get('name')?.errors?.['minlength']) {
+                            Le nom doit comporter au moins 2 caractères.
+                        }
+                        @if (productForm.get('name')?.errors?.['maxlength']) {
+                            Le nom ne peut pas dépasser 150 caractères.
+                        }
+                    </small>
+                }
+            </div>
+
+            <div class="form-group mb-0">
                 <label for="categoryId" class="form-label">
                     Catégorie <span class="required-indicator">*</span>
                 </label>
@@ -199,85 +240,95 @@
                 }
             </div>
 
-            <div class="form-group">
-                <label for="price" class="form-label">
-                    Prix unitaire (DT) <span class="required-indicator">*</span>
-                </label>
-                <p-inputnumber
-                    id="price"
-                    formControlName="price"
-                    mode="decimal"
-                    [minFractionDigits]="2"
-                    [maxFractionDigits]="3"
-                    [min]="0"
-                    placeholder="0.000"
-                    suffix=" DT"
-                    class="w-full"
-                    styleClass="w-full"
-                    [class.ng-invalid]="isFieldInvalid('price')"
-                    [class.ng-dirty]="isFieldInvalid('price')" />
-                @if (isFieldInvalid('price')) {
-                    <small class="form-error">Le prix doit être valide et positif.</small>
-                }
-            </div>
-        </div>
-
-        <!-- Stock -->
-        <div class="p-3 rounded-lg bg-surface-50 dark:bg-surface-800/50 border border-surface-200 dark:border-surface-700">
             <div class="form-group mb-0">
-                <label for="stockQuantity" class="form-label">
-                    Stock initial @if (!isEditMode()) { <span class="required-indicator">*</span> }
+                <label for="description" class="form-label">
+                    Description détaillée
                 </label>
-                <p-inputnumber
-                    id="stockQuantity"
-                    formControlName="stockQuantity"
-                    [min]="0"
-                    [useGrouping]="false"
-                    placeholder="0"
+                <textarea
+                    pTextarea
+                    id="description"
+                    formControlName="description"
+                    rows="3"
+                    placeholder="Description de la pièce, matières, confection et finitions..."
                     class="w-full"
-                    styleClass="w-full"
-                    [class.ng-invalid]="isFieldInvalid('stockQuantity')"
-                    [class.ng-dirty]="isFieldInvalid('stockQuantity')" />
-                @if (isEditMode()) {
-                    <small class="text-surface-500 text-xs flex items-center justify-between mt-2">
-                        <span>Le stock ne peut être modifié que via Gestion Stock.</span>
-                        <a [routerLink]="['/stock']" (click)="closeDialog()" class="text-primary hover:underline font-medium cursor-pointer">
-                            Gérer le stock &rarr;
-                        </a>
-                    </small>
-                } @else if (isFieldInvalid('stockQuantity')) {
-                    <small class="form-error">Le stock doit être supérieur ou égal à 0.</small>
-                }
+                    [autoResize]="true">
+                </textarea>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="description" class="form-label">
-                Description détaillée
-            </label>
-            <textarea
-                pTextarea
-                id="description"
-                formControlName="description"
-                rows="3"
-                placeholder="Description soignée de la pièce, matières, finitions..."
-                class="w-full"
-                [autoResize]="true">
-            </textarea>
+        <!-- 2. CONDITIONS COMMERCIALES -->
+        <div class="flex flex-col gap-3 pt-3 border-t border-surface-200 dark:border-surface-700">
+            <span class="text-xs font-bold uppercase tracking-wider text-surface-400">Conditions commerciales</span>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="form-group mb-0">
+                    <label for="price" class="form-label">
+                        Prix unitaire (DT) <span class="required-indicator">*</span>
+                    </label>
+                    <p-inputnumber
+                        id="price"
+                        formControlName="price"
+                        mode="decimal"
+                        [minFractionDigits]="2"
+                        [maxFractionDigits]="3"
+                        [min]="0"
+                        placeholder="0.000"
+                        suffix=" DT"
+                        class="w-full"
+                        styleClass="w-full"
+                        [class.ng-invalid]="isFieldInvalid('price')"
+                        [class.ng-dirty]="isFieldInvalid('price')" />
+                    @if (isFieldInvalid('price')) {
+                        <small class="form-error">Le prix doit être valide et supérieur ou égal à 0.</small>
+                    }
+                </div>
+
+                <div class="form-group mb-0">
+                    <label for="stockQuantity" class="form-label">
+                        Stock initial @if (!isEditMode()) { <span class="required-indicator">*</span> }
+                    </label>
+                    <p-inputnumber
+                        id="stockQuantity"
+                        formControlName="stockQuantity"
+                        [min]="0"
+                        [useGrouping]="false"
+                        placeholder="0"
+                        class="w-full"
+                        styleClass="w-full"
+                        [class.ng-invalid]="isFieldInvalid('stockQuantity')"
+                        [class.ng-dirty]="isFieldInvalid('stockQuantity')" />
+                    @if (isFieldInvalid('stockQuantity')) {
+                        <small class="form-error">Le stock doit être supérieur ou égal à 0.</small>
+                    }
+                </div>
+            </div>
+
+            @if (isEditMode()) {
+                <div class="p-2.5 rounded bg-surface-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700 flex items-center justify-between text-xs">
+                    <span class="text-surface-600 dark:text-surface-400">
+                        <i class="pi pi-info-circle mr-1 text-primary"></i>
+                        Les ajustements de stock s'effectuent depuis la gestion dédiée.
+                    </span>
+                    <a [routerLink]="['/stock']" (click)="closeDialog()" class="text-primary hover:underline font-semibold cursor-pointer ml-2 whitespace-nowrap">
+                        Gestion Stock &rarr;
+                    </a>
+                </div>
+            }
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-surface-200 dark:border-surface-700">
+        <!-- 3. VISIBILITÉ BOUTIQUE -->
+        <div class="flex items-center justify-between pt-3 border-t border-surface-200 dark:border-surface-700">
             <div>
                 <label for="active" class="form-label block m-0">
                     Visibilité boutique
                 </label>
                 <span class="form-hint">
-                    Activer la mise en vente du produit au storefront
+                    Activer la mise en vente du produit sur la boutique en ligne
                 </span>
             </div>
             <div class="flex items-center gap-2">
                 <p-toggleswitch id="active" formControlName="active" />
-                <span class="text-xs font-medium">
+                <span class="text-xs font-semibold" [class.text-success]="productForm.get('active')?.value" [class.text-danger]="!productForm.get('active')?.value">
                     {{ productForm.get('active')?.value ? 'Actif' : 'Inactif' }}
                 </span>
             </div>
@@ -296,7 +347,7 @@
         <button
             pButton
             type="button"
-            [label]="isEditMode() ? 'Enregistrer' : 'Créer le produit'"
+            [label]="isEditMode() ? 'Enregistrer les modifications' : 'Créer le produit'"
             icon="pi pi-check"
             class="p-button-primary"
             (click)="saveProduct()">

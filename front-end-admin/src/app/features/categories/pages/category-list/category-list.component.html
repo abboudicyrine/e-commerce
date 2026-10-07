@@ -1,6 +1,7 @@
 <app-page-header
+    eyebrow="CATALOGUE"
     title="Catégories"
-    subtitle="Gestion et organisation des collections et rayons Maison M"
+    subtitle="Organisation des collections et rayons de la maroquinerie Maison M"
     [items]="[{ label: 'Catalogue' }, { label: 'Catégories' }]">
     <div actions>
         <button
@@ -13,6 +14,24 @@
     </div>
 </app-page-header>
 
+<!-- Résumé opérationnel factuel -->
+<div class="mm-catalog-summary-grid">
+    <div class="mm-catalog-summary-card">
+        <span class="mm-summary-label">Total catégories</span>
+        <span class="mm-summary-value">{{ store.totalCount() }}</span>
+    </div>
+    <div class="mm-catalog-summary-card">
+        <span class="mm-summary-label">Actives en boutique</span>
+        <span class="mm-summary-value text-success">{{ store.activeCategories().length }}</span>
+    </div>
+    <div class="mm-catalog-summary-card">
+        <span class="mm-summary-label">Inactives / Masquées</span>
+        <span class="mm-summary-value" [class.text-muted]="store.totalCount() - store.activeCategories().length === 0">
+            {{ store.totalCount() - store.activeCategories().length }}
+        </span>
+    </div>
+</div>
+
 <div class="card p-0 overflow-hidden">
     <div class="table-toolbar">
         <p-iconfield class="w-full sm:w-auto">
@@ -22,13 +41,19 @@
                 type="text"
                 (input)="dt.filterGlobal($any($event.target).value, 'contains')"
                 placeholder="Rechercher une catégorie..."
-                class="w-full sm:w-72" />
+                class="w-full sm:w-80" />
         </p-iconfield>
+        @if (loading()) {
+            <span class="text-xs text-surface-500 flex items-center gap-2">
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Actualisation...
+            </span>
+        }
     </div>
 
     <p-table
         #dt
         [value]="categories()"
+        [loading]="loading()"
         [globalFilterFields]="['name', 'slug', 'description']"
         [paginator]="true"
         [rows]="10"
@@ -62,19 +87,18 @@
                     <span class="font-medium text-surface-900 dark:text-surface-0">{{ category.name }}</span>
                 </td>
                 <td>
-                    <span class="font-mono text-xs text-surface-600 dark:text-surface-400 bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded">
-                        {{ category.slug }}
-                    </span>
+                    <span class="mm-slug-badge">{{ category.slug }}</span>
                 </td>
                 <td>
-                    <span class="text-surface-600 dark:text-surface-400 text-sm">
+                    <span class="text-surface-600 dark:text-surface-400 text-sm" [title]="category.description || ''">
                         {{ category.description || '—' }}
                     </span>
                 </td>
                 <td>
                     <p-tag
                         [value]="category.active ? 'Actif' : 'Inactif'"
-                        [severity]="category.active ? 'success' : 'danger'" />
+                        [severity]="category.active ? 'success' : 'danger'"
+                        [icon]="category.active ? 'pi pi-check' : 'pi pi-times'" />
                 </td>
                 <td>
                     <span class="text-xs text-surface-500">
@@ -82,21 +106,23 @@
                     </span>
                 </td>
                 <td class="text-center">
-                    <div class="flex items-center justify-center gap-1">
+                    <div class="mm-table-actions">
                         <button
                             pButton
                             icon="pi pi-pencil"
-                            class="p-button-text p-button-rounded"
+                            class="p-button-text p-button-rounded mm-action-btn"
                             pTooltip="Modifier"
                             tooltipPosition="top"
+                            [attr.aria-label]="'Modifier la catégorie ' + category.name"
                             (click)="openEditDialog(category)">
                         </button>
                         <button
                             pButton
                             icon="pi pi-trash"
-                            class="p-button-text p-button-rounded p-button-danger"
+                            class="p-button-text p-button-rounded p-button-danger mm-action-btn"
                             pTooltip="Supprimer"
                             tooltipPosition="top"
+                            [attr.aria-label]="'Supprimer la catégorie ' + category.name"
                             (click)="confirmDelete(category)">
                         </button>
                     </div>
@@ -105,10 +131,12 @@
         </ng-template>
         <ng-template #emptymessage>
             <tr>
-                <td colspan="6" class="text-center py-8 text-surface-500">
-                    <i class="pi pi-tags text-2xl mb-2 block"></i>
-                    <span class="font-medium block">Aucune catégorie trouvée</span>
-                    <span class="text-xs">Commencez par ajouter une nouvelle catégorie.</span>
+                <td colspan="6">
+                    <div class="mm-table-empty">
+                        <i class="pi pi-tags mm-empty-icon" aria-hidden="true"></i>
+                        <span class="mm-empty-title">Aucune catégorie enregistrée</span>
+                        <span class="mm-empty-desc">Commencez par ajouter une nouvelle catégorie pour organiser le catalogue.</span>
+                    </div>
                 </td>
             </tr>
         </ng-template>
@@ -165,20 +193,21 @@
                 class="w-full"
                 [autoResize]="true">
             </textarea>
+            <span class="form-hint">Aide les administrateurs et clients à identifier le rayon.</span>
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-surface-200 dark:border-surface-700">
+        <div class="flex items-center justify-between pt-3 border-t border-surface-200 dark:border-surface-700">
             <div>
                 <label for="active" class="form-label block m-0">
                     Visibilité boutique
                 </label>
                 <span class="form-hint">
-                    Activez ou désactivez la catégorie au catalogue
+                    Activez ou désactivez la catégorie au catalogue en ligne
                 </span>
             </div>
             <div class="flex items-center gap-2">
                 <p-toggleswitch id="active" formControlName="active" />
-                <span class="text-xs font-medium">
+                <span class="text-xs font-semibold" [class.text-success]="categoryForm.get('active')?.value" [class.text-danger]="!categoryForm.get('active')?.value">
                     {{ categoryForm.get('active')?.value ? 'Actif' : 'Inactif' }}
                 </span>
             </div>
@@ -197,7 +226,7 @@
         <button
             pButton
             type="button"
-            [label]="isEditMode() ? 'Enregistrer' : 'Créer'"
+            [label]="isEditMode() ? 'Enregistrer les modifications' : 'Créer la catégorie'"
             icon="pi pi-check"
             class="p-button-primary"
             (click)="saveCategory()">

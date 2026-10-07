@@ -14,6 +14,7 @@ import { MenuItem } from 'primeng/api';
 export class PageHeaderComponent {
     title = input.required<string>();
     subtitle = input<string>();
+    eyebrow = input<string>();
     items = input<MenuItem[]>([]);
 
     home: MenuItem = { icon: 'pi pi-home', routerLink: '/dashboard' };

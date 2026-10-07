@@ -137,7 +137,7 @@ export class CategoryListComponent implements OnInit {
     }
 
     get dialogTitle(): string {
-        return this.isEditMode() ? 'Modifier la catégorie' : 'Ajouter une catégorie';
+        return this.isEditMode() ? 'Modifier la catégorie' : 'Nouvelle catégorie';
     }
 
     isFieldInvalid(fieldName: string): boolean {

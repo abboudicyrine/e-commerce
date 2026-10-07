@@ -21,6 +21,7 @@ import { ProductsStore } from '../../store/products.store';
 import { Product } from '../../models/product.model';
 import { ProductImagesComponent } from '../../components/product-images/product-images.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
+import { LOW_STOCK_THRESHOLD } from '@/app/features/stock/models/stock.model';
 
 @Component({
     selector: 'app-product-list',
@@ -176,8 +177,10 @@ export class ProductListComponent implements OnInit {
         return cat ? cat.name : '—';
     }
 
+    readonly LOW_STOCK_THRESHOLD = LOW_STOCK_THRESHOLD;
+
     get dialogTitle(): string {
-        return this.isEditMode() ? 'Modifier le produit' : 'Ajouter un produit';
+        return this.isEditMode() ? 'Modifier le produit' : 'Nouveau produit';
     }
 
     isFieldInvalid(fieldName: string): boolean {
@@ -189,7 +192,7 @@ export class ProductListComponent implements OnInit {
         if (quantity === 0) {
             return 'danger';
         }
-        if (quantity <= 10) {
+        if (quantity <= this.LOW_STOCK_THRESHOLD) {
             return 'warn';
         }
         return 'success';
@@ -199,7 +202,7 @@ export class ProductListComponent implements OnInit {
         if (quantity === 0) {
             return 'Rupture';
         }
-        if (quantity <= 10) {
+        if (quantity <= this.LOW_STOCK_THRESHOLD) {
             return `${quantity} (Faible)`;
         }
         return `${quantity} en stock`;

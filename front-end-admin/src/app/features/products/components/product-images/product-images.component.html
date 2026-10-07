@@ -1,7 +1,7 @@
 <p-dialog
     [visible]="visible()"
     (visibleChange)="visible.set($event)"
-    [header]="'Images — ' + (product()?.name || '')"
+    [header]="'Galerie d\'images — ' + (product()?.name || '')"
     [modal]="true"
     [style]="{ width: '920px', maxWidth: '96vw' }"
     [breakpoints]="{ '960px': '92vw', '640px': '96vw' }"
@@ -14,7 +14,7 @@
         <!-- Section Upload -->
         <div class="upload-section">
             <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-200 mb-2 flex items-center gap-2">
-                <i class="pi pi-cloud-upload text-primary"></i>
+                <i class="pi pi-cloud-upload text-primary" aria-hidden="true"></i>
                 <span>Ajouter de nouvelles images</span>
             </h3>
 
@@ -43,7 +43,7 @@
                 styleClass="w-full">
                 <ng-template pTemplate="empty">
                     <div class="flex flex-col items-center justify-center p-4 text-center">
-                        <i class="pi pi-cloud-upload text-3xl mb-2 text-surface-400"></i>
+                        <i class="pi pi-cloud-upload text-3xl mb-2 text-surface-400" aria-hidden="true"></i>
                         <p class="m-0 text-sm text-surface-600 dark:text-surface-400">
                             Glissez-déposez plusieurs fichiers ici ou cliquez sur <strong>Choisir</strong>
                         </p>
@@ -59,7 +59,7 @@
         <div class="gallery-section">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-sm font-semibold text-surface-700 dark:text-surface-200 m-0 flex items-center gap-2">
-                    <i class="pi pi-images text-primary"></i>
+                    <i class="pi pi-images text-primary" aria-hidden="true"></i>
                     <span>Galerie des images</span>
                     <span class="text-xs font-normal text-surface-500">({{ images().length }} {{ images().length > 1 ? 'images' : 'image' }})</span>
                 </h3>
@@ -68,12 +68,12 @@
             <!-- Empty State -->
             @if (!loading() && images().length === 0) {
                 <div class="empty-state-box text-center py-8 px-4 rounded-lg border border-dashed border-surface-300 dark:border-surface-700 bg-surface-50 dark:bg-surface-900">
-                    <i class="pi pi-image text-4xl text-surface-400 mb-3 block"></i>
+                    <i class="pi pi-image text-4xl text-surface-400 mb-3 block" aria-hidden="true"></i>
                     <h4 class="text-base font-semibold text-surface-800 dark:text-surface-100 m-0">
-                        Aucune image pour ce produit
+                        Aucune image pour cette pièce
                     </h4>
                     <p class="text-sm text-surface-500 dark:text-surface-400 mt-1 mb-0">
-                        Sélectionnez et téléversez des images ci-dessus pour enrichir la fiche produit.
+                        Sélectionnez et téléversez des visuels ci-dessus pour enrichir la fiche produit.
                     </p>
                 </div>
             }
@@ -113,6 +113,7 @@
                                             class="p-button-text p-button-rounded p-button-sm p-button-secondary"
                                             pTooltip="Définir comme principale"
                                             tooltipPosition="top"
+                                            [attr.aria-label]="'Définir comme image principale ' + img.fileName"
                                             (click)="setMainImage(img)">
                                         </button>
                                     }
@@ -123,6 +124,7 @@
                                         [disabled]="first"
                                         pTooltip="Monter"
                                         tooltipPosition="top"
+                                        [attr.aria-label]="'Monter l\'image ' + img.fileName"
                                         (click)="moveUp(img)">
                                     </button>
                                     <button
@@ -132,6 +134,7 @@
                                         [disabled]="last"
                                         pTooltip="Descendre"
                                         tooltipPosition="top"
+                                        [attr.aria-label]="'Descendre l\'image ' + img.fileName"
                                         (click)="moveDown(img)">
                                     </button>
                                 </div>
@@ -142,6 +145,7 @@
                                     class="p-button-text p-button-rounded p-button-sm p-button-danger"
                                     pTooltip="Supprimer cette image"
                                     tooltipPosition="top"
+                                    [attr.aria-label]="'Supprimer l\'image ' + img.fileName"
                                     (click)="confirmDelete(img)">
                                 </button>
                             </div>

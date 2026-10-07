@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ChartModule } from 'primeng/chart';
 import { TableModule } from 'primeng/table';
@@ -7,9 +7,8 @@ import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { PageHeaderComponent } from '@/app/shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
-import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
+import { MoneyFormatPipe, formatMoney } from '@/app/shared/pipes/money-format.pipe';
 import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
 import { SalesService } from '@/app/features/sales/services/sales.service';
 import { Sale, SalesStats, PeriodFilterType } from '@/app/features/sales/models/sale.model';
@@ -34,7 +33,6 @@ import { NotificationsStore } from '@/app/features/notifications/store/notificat
     standalone: true,
     imports: [
         CommonModule,
-        DecimalPipe,
         DatePipe,
         RouterModule,
         ChartModule,
@@ -42,7 +40,6 @@ import { NotificationsStore } from '@/app/features/notifications/store/notificat
         TagModule,
         ButtonModule,
         TooltipModule,
-        PageHeaderComponent,
         StatusBadgeComponent,
         MoneyFormatPipe,
         MediaUrlPipe
@@ -161,11 +158,7 @@ export class DashboardComponent implements OnInit {
                 displayColors: false,
                 callbacks: {
                     label: (context: any) => {
-                        const val = Number(context.parsed.y || 0).toLocaleString('fr-FR', {
-                            minimumFractionDigits: 3,
-                            maximumFractionDigits: 3
-                        });
-                        return `${val} DT`;
+                        return formatMoney(context.parsed.y);
                     }
                 }
             }
@@ -176,19 +169,19 @@ export class DashboardComponent implements OnInit {
                     display: false
                 },
                 ticks: {
-                    color: '#8A8588',
-                    font: { size: 11, family: 'sans-serif' }
+                    color: '#746B72',
+                    font: { size: 11, family: 'inherit' }
                 }
             },
             y: {
                 beginAtZero: true,
                 grid: {
-                    color: 'rgba(255, 255, 255, 0.06)'
+                    color: 'rgba(0, 0, 0, 0.05)'
                 },
                 ticks: {
-                    color: '#8A8588',
-                    font: { size: 11, family: 'sans-serif' },
-                    callback: (val: any) => `${val} DT`
+                    color: '#746B72',
+                    font: { size: 11, family: 'inherit' },
+                    callback: (val: any) => `${Number(val).toLocaleString('fr-TN')} DT`
                 }
             }
         }
@@ -402,12 +395,14 @@ export class DashboardComponent implements OnInit {
                     label: "Chiffre d'affaires (DT)",
                     data: values,
                     fill: true,
-                    borderColor: '#C6A15B',
-                    backgroundColor: 'rgba(198, 161, 91, 0.08)',
+                    borderColor: '#4C1D45',
+                    backgroundColor: 'rgba(76, 29, 69, 0.06)',
                     tension: 0.35,
                     borderWidth: 2,
-                    pointBackgroundColor: '#C6A15B',
-                    pointBorderColor: '#ffffff',
+                    pointBackgroundColor: '#4C1D45',
+                    pointBorderColor: '#FAF9F7',
+                    pointHoverBackgroundColor: '#C6A15B',
+                    pointHoverBorderColor: '#4C1D45',
                     pointRadius: 4,
                     pointHoverRadius: 6
                 }

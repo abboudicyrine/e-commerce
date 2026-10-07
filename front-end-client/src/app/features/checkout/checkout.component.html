@@ -1,372 +1,358 @@
-<div class="checkout-page w-full pt-6 sm:pt-10 pb-20">
-    @if (confirmedOrder(); as order) {
-        <!-- ============================================================== -->
-        <!-- SUCCESS STATE: ORDER CONFIRMED BY BACKEND (PENDING)            -->
-        <!-- ============================================================== -->
-        <header class="checkout-header text-center mb-10 sm:mb-14">
-            <div class="w-12 h-12 rounded-full border border-[var(--store-border,var(--app-border))] text-[var(--store-accent,#C6A15B)] flex items-center justify-center mx-auto mb-4">
-                <i class="pi pi-check text-base"></i>
-            </div>
-            <span class="checkout-kicker">MAISON M</span>
-            <h1 class="checkout-title">MERCI POUR VOTRE COMMANDE</h1>
-            <p class="checkout-subtitle">Votre commande a bien été enregistrée. Notre équipe vous contactera pour la confirmer.</p>
-            <div class="checkout-separator" aria-hidden="true">
-                <span class="sep-line"></span>
-                <span class="sep-diamond">◆</span>
-                <span class="sep-line"></span>
-            </div>
-        </header>
-
-        <div class="max-w-2xl mx-auto px-4">
-            <div class="checkout-box checkout-success-box p-6 sm:p-10">
-                <!-- Status Details -->
-
-                <!-- Order Reference & Status Details -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-6 py-8 border-b border-[var(--store-border,var(--app-border))] text-sm">
-                    <div>
-                        <span class="checkout-field-label">Référence</span>
-                        <span class="order-ref font-medium text-[var(--store-primary,var(--app-primary))] tracking-wider">
-                            {{ getOrderReference(order) }}
-                        </span>
+<div class="checkout-page">
+    <div class="checkout-container">
+        @if (confirmedOrder(); as order) {
+            <!-- ============================================================== -->
+            <!-- 1. SUCCESS STATE: ORDER CONFIRMED BY BACKEND (PENDING)         -->
+            <!-- ============================================================== -->
+            <section class="checkout-success-view" aria-label="Confirmation de commande">
+                <header class="checkout-header success-header">
+                    <div class="success-badge-icon" aria-hidden="true">
+                        <i class="pi pi-check"></i>
                     </div>
+                    <span class="checkout-eyebrow">COMMANDE ENREGISTRÉE</span>
+                    <h1 class="checkout-title">Merci pour votre commande</h1>
+                    <p class="checkout-subtitle">
+                        Votre commande a bien été enregistrée avec succès.
+                    </p>
+                </header>
 
-                    <div>
-                        <span class="checkout-field-label">Statut</span>
-                        <span class="order-status-badge luxury-status-badge">
-                            EN ATTENTE
-                        </span>
-                    </div>
-
-                    <div>
-                        <span class="checkout-field-label">Client</span>
-                        <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ order.customerName }}</span>
-                    </div>
-
-                    <div>
-                        <span class="checkout-field-label">Téléphone</span>
-                        <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ order.customerPhone }}</span>
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <span class="checkout-field-label">Adresse de livraison</span>
-                        <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ order.deliveryAddress }}</span>
-                    </div>
-
-                    @if (order.notes) {
-                        <div class="sm:col-span-2">
-                            <span class="checkout-field-label">Instructions</span>
-                            <span class="font-light italic text-[var(--store-text-muted,var(--app-text-secondary))]">{{ order.notes }}</span>
+                <div class="checkout-box checkout-success-card">
+                    <!-- Order Reference & Details Grid -->
+                    <div class="order-details-grid">
+                        <div class="detail-cell">
+                            <span class="cell-label">Référence commande</span>
+                            <span class="cell-value order-id">#{{ order.id }}</span>
                         </div>
-                    }
-                </div>
 
-                <!-- Validated Items from Backend -->
-                <div class="py-8 border-b border-[var(--store-border,var(--app-border))]">
-                    <h3 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-4">
-                        Articles commandés
-                    </h3>
-                    <div class="flex flex-col gap-3">
-                        @for (item of order.items; track item.id) {
-                            <div class="flex items-center justify-between text-sm py-1">
-                                <span class="text-[var(--store-text,var(--app-text))] font-light">
-                                    {{ item.productName }} <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">× {{ item.quantity }}</span>
-                                </span>
-                                <span class="font-medium text-[var(--store-text,var(--app-text))] tracking-wide">
-                                    {{ item.lineTotal | moneyFormat }}
-                                </span>
+                        <div class="detail-cell">
+                            <span class="cell-label">Statut</span>
+                            <span class="order-status-badge">EN ATTENTE</span>
+                        </div>
+
+                        <div class="detail-cell">
+                            <span class="cell-label">Client</span>
+                            <span class="cell-value">{{ order.customerName }}</span>
+                        </div>
+
+                        <div class="detail-cell">
+                            <span class="cell-label">Téléphone</span>
+                            <span class="cell-value">{{ order.customerPhone }}</span>
+                        </div>
+
+                        <div class="detail-cell full-width">
+                            <span class="cell-label">Adresse de livraison</span>
+                            <span class="cell-value">{{ order.deliveryAddress }}</span>
+                        </div>
+
+                        @if (order.notes) {
+                            <div class="detail-cell full-width">
+                                <span class="cell-label">Instructions de livraison</span>
+                                <span class="cell-value italic-notes">{{ order.notes }}</span>
                             </div>
                         }
                     </div>
-                </div>
 
-                <!-- Backend Total Amount -->
-                <div class="pt-6 pb-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs uppercase tracking-[0.16em] text-[var(--store-text-muted,var(--app-text-secondary))] font-medium">Total validé</span>
-                        <span class="order-total-val text-xl sm:text-2xl font-light text-[var(--store-text,var(--app-text))] tracking-tight">
-                            {{ order.totalAmount | moneyFormat }}
-                        </span>
-                    </div>
-                    <p class="text-xs text-[var(--store-text-muted,var(--app-text-secondary))] mt-3 mb-0 font-light leading-relaxed">
-                        Paiement sécurisé en espèces à la livraison auprès du transporteur.
-                    </p>
-                </div>
-
-                <!-- Actions -->
-                <div class="mt-8 pt-6 border-t border-[var(--store-border,var(--app-border))] flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a [routerLink]="['/order-tracking']" [queryParams]="{ phone: order.customerPhone }" class="checkout-track-order-btn luxury-btn-primary w-full sm:w-auto text-center no-underline">
-                        <span>Suivre ma commande</span>
-                        <i class="pi pi-arrow-right text-xs ml-2"></i>
-                    </a>
-                    <a routerLink="/shop" class="luxury-btn-outline w-full sm:w-auto text-center no-underline">
-                        <span>Continuer mes achats</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    } @else if (cartService.isEmpty()) {
-        <!-- ============================================================== -->
-        <!-- EMPTY CART STATE                                               -->
-        <!-- ============================================================== -->
-        <header class="checkout-header text-center mb-10 sm:mb-14">
-            <span class="checkout-kicker">COMMANDE</span>
-            <h1 class="checkout-title">FINALISER MA COMMANDE</h1>
-            <p class="checkout-subtitle">Votre sélection est actuellement vide.</p>
-        </header>
-
-        <div class="checkout-box max-w-xl mx-auto p-8 sm:p-14 text-center">
-            <app-empty-state
-                title="Votre panier est vide"
-                description="Ajoutez des créations Maison M à votre sélection avant de procéder à la finalisation de votre commande."
-                icon="pi pi-shopping-bag">
-                <div class="mt-6">
-                    <a routerLink="/shop" class="luxury-btn-primary inline-flex items-center gap-2 no-underline">
-                        <span>Découvrir la collection</span>
-                        <i class="pi pi-arrow-right text-xs"></i>
-                    </a>
-                </div>
-            </app-empty-state>
-        </div>
-
-    } @else {
-        <!-- ============================================================== -->
-        <!-- ACTIVE CHECKOUT FORM & SUMMARY                                 -->
-        <!-- ============================================================== -->
-        <header class="checkout-header text-center mb-10 sm:mb-14">
-            <span class="checkout-kicker">COMMANDE</span>
-            <h1 class="checkout-title">FINALISER MA COMMANDE</h1>
-            <p class="checkout-subtitle">Coordonnées de livraison · Règlement en espèces à la réception</p>
-            <div class="checkout-separator" aria-hidden="true">
-                <span class="sep-line"></span>
-                <span class="sep-diamond">◆</span>
-                <span class="sep-line"></span>
-            </div>
-        </header>
-
-        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" novalidate class="max-w-6xl mx-auto px-4">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                
-                <!-- Left Column: Informations Client (8 cols) -->
-                <div class="lg:col-span-8 flex flex-col gap-8">
-                    <section class="checkout-box p-6 sm:p-10" aria-label="Informations client">
-                        <div class="section-title-wrap mb-6 pb-3 border-b border-[var(--store-border,var(--app-border))]">
-                            <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0">
-                                01. INFORMATIONS PERSONNELLES
-                            </h2>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-                            <!-- Prénom -->
-                            <div>
-                                <label for="firstName" class="checkout-label">Prénom <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
-                                <input 
-                                    id="firstName" 
-                                    type="text" 
-                                    formControlName="firstName" 
-                                    placeholder="Votre prénom" 
-                                    class="checkout-input" 
-                                    [class.input-error]="isFieldInvalid('firstName')" />
-                                @if (isFieldInvalid('firstName')) {
-                                    <span class="checkout-error">Le prénom est requis.</span>
-                                }
-                            </div>
-
-                            <!-- Nom -->
-                            <div>
-                                <label for="lastName" class="checkout-label">Nom <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
-                                <input 
-                                    id="lastName" 
-                                    type="text" 
-                                    formControlName="lastName" 
-                                    placeholder="Votre nom" 
-                                    class="checkout-input" 
-                                    [class.input-error]="isFieldInvalid('lastName')" />
-                                @if (isFieldInvalid('lastName')) {
-                                    <span class="checkout-error">Le nom est requis.</span>
-                                }
-                            </div>
-
-                            <!-- Téléphone -->
-                            <div>
-                                <label for="phone" class="checkout-label">Téléphone <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
-                                <input 
-                                    id="phone" 
-                                    type="tel" 
-                                    formControlName="phone" 
-                                    placeholder="ex: 20 123 456" 
-                                    class="checkout-input" 
-                                    [class.input-error]="isFieldInvalid('phone')" />
-                                @if (isFieldInvalid('phone')) {
-                                    <span class="checkout-error">Un numéro de téléphone valide est requis.</span>
-                                }
-                            </div>
-
-                            <!-- Email -->
-                            <div>
-                                <label for="email" class="checkout-label">Email <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">(Optionnel)</span></label>
-                                <input 
-                                    id="email" 
-                                    type="email" 
-                                    formControlName="email" 
-                                    placeholder="adresse@exemple.com" 
-                                    class="checkout-input" 
-                                    [class.input-error]="isFieldInvalid('email')" />
-                                @if (isFieldInvalid('email')) {
-                                    <span class="checkout-error">Veuillez renseigner une adresse email valide.</span>
-                                }
-                            </div>
-                        </div>
-
-                        <div class="section-title-wrap mt-10 mb-6 pb-3 border-b border-[var(--store-border,var(--app-border))]">
-                            <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0">
-                                02. ADRESSE DE LIVRAISON
-                            </h2>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-                            <!-- Gouvernorat -->
-                            <div>
-                                <label for="governorate" class="checkout-label">Gouvernorat <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
-                                <div class="select-wrapper">
-                                    <select 
-                                        id="governorate" 
-                                        formControlName="governorate" 
-                                        class="checkout-select" 
-                                        [class.input-error]="isFieldInvalid('governorate')">
-                                        <option value="" disabled selected>Sélectionner votre gouvernorat</option>
-                                        @for (gov of governorates; track gov) {
-                                            <option [value]="gov">{{ gov }}</option>
-                                        }
-                                    </select>
-                                    <i class="pi pi-chevron-down select-chevron" aria-hidden="true"></i>
-                                </div>
-                                @if (isFieldInvalid('governorate')) {
-                                    <span class="checkout-error">Le gouvernorat est requis.</span>
-                                }
-                            </div>
-
-                            <!-- Code Postal -->
-                            <div>
-                                <label for="postalCode" class="checkout-label">Code postal <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">(Optionnel)</span></label>
-                                <input 
-                                    id="postalCode" 
-                                    type="text" 
-                                    formControlName="postalCode" 
-                                    placeholder="ex: 1000" 
-                                    class="checkout-input" />
-                            </div>
-
-                            <!-- Adresse complète -->
-                            <div class="sm:col-span-2">
-                                <label for="address" class="checkout-label">Adresse de livraison <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
-                                <input 
-                                    id="address" 
-                                    type="text" 
-                                    formControlName="address" 
-                                    placeholder="Rue, numéro, résidence, étage, appartement..." 
-                                    class="checkout-input" 
-                                    [class.input-error]="isFieldInvalid('address')" />
-                                @if (isFieldInvalid('address')) {
-                                    <span class="checkout-error">L'adresse de livraison est requise (min. 5 caractères).</span>
-                                }
-                            </div>
-
-                            <!-- Notes -->
-                            <div class="sm:col-span-2">
-                                <label for="notes" class="checkout-label">Instructions pour la livraison <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">(Optionnel)</span></label>
-                                <textarea 
-                                    id="notes" 
-                                    rows="2" 
-                                    formControlName="notes" 
-                                    placeholder="Instructions particulières, point de repère..." 
-                                    class="checkout-textarea"></textarea>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-
-                <!-- Right Column: Votre Commande / Summary (4 cols) -->
-                <aside class="lg:col-span-4" aria-label="Votre commande">
-                    <div class="checkout-box p-6 sm:p-8 sticky top-28">
-                        <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-5 pb-3 border-b border-[var(--store-border,var(--app-border))]">
-                            VOTRE COMMANDE
-                        </h2>
-
-                        <!-- Articles List -->
-                        <div class="flex flex-col gap-3.5 py-1">
-                            @for (item of cartService.items(); track item.productId) {
-                                <div class="flex items-center justify-between text-sm gap-3">
-                                    <span class="text-[var(--store-text,var(--app-text))] font-light truncate">
-                                        {{ item.name }} <span class="text-[var(--store-text-muted,var(--app-text-secondary))] text-xs font-normal">× {{ item.quantity }}</span>
+                    <!-- Validated Order Items from Backend -->
+                    <div class="order-items-validated">
+                        <h2 class="section-micro-heading">Articles commandés</h2>
+                        <div class="validated-items-list">
+                            @for (item of order.items; track item.id) {
+                                <div class="validated-item-row">
+                                    <span class="item-name-qty">
+                                        {{ item.productName }} <span class="qty-badge">× {{ item.quantity }}</span>
                                     </span>
-                                    <span class="font-medium text-[var(--store-text,var(--app-text))] shrink-0 tracking-wide">
-                                        {{ (item.price * item.quantity) | moneyFormat }}
+                                    <span class="item-line-total">
+                                        {{ item.lineTotal | moneyFormat }}
                                     </span>
                                 </div>
                             }
                         </div>
+                    </div>
 
-                        <hr class="border-0 border-t border-[var(--store-border,var(--app-border))] my-5" />
-
-                        <!-- Totals Breakdown -->
-                        <div class="flex flex-col gap-3 text-sm text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
-                            <div class="flex items-center justify-between">
-                                <span>Sous-total indicatif</span>
-                                <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ cartService.formattedSubtotal() }}</span>
-                            </div>
-
-                            <div class="flex items-center justify-between">
-                                <span>Livraison</span>
-                                <span class="font-medium text-[var(--store-text,var(--app-text))] tracking-wide">Offerte</span>
-                            </div>
-
-                            <hr class="border-0 border-t border-[var(--store-border,var(--app-border))] my-1" />
-
-                            <div class="flex items-center justify-between text-base pt-2">
-                                <span class="text-xs uppercase tracking-[0.14em] text-[var(--store-text,var(--app-text))] font-medium">TOTAL indicatif</span>
-                                <span class="text-xl text-[var(--store-text,var(--app-text))] font-light tracking-tight">{{ cartService.formattedSubtotal() }}</span>
-                            </div>
+                    <!-- Backend Authoritative Total Amount -->
+                    <div class="order-total-validated">
+                        <div class="total-row-wrap">
+                            <span class="total-label">Total validé</span>
+                            <span class="total-amount">{{ order.totalAmount | moneyFormat }}</span>
                         </div>
+                    </div>
 
-                        <!-- Submit Button -->
-                        <div class="mt-8">
-                            <button 
-                                type="submit" 
-                                [disabled]="isSubmitting() || cartService.isEmpty()"
-                                class="luxury-btn-submit w-full">
-                                @if (isSubmitting()) {
-                                    <i class="pi pi-spin pi-spinner"></i>
-                                    <span>ENREGISTREMENT...</span>
-                                } @else {
-                                    <span>CONFIRMER LA COMMANDE</span>
-                                }
-                            </button>
+                    <!-- Next Actions Navigation -->
+                    <div class="success-actions-wrap">
+                        <a [routerLink]="['/order-tracking']" [queryParams]="{ phone: order.customerPhone }" class="luxury-btn-primary">
+                            <i class="pi pi-compass" aria-hidden="true"></i>
+                            <span>Suivre ma commande</span>
+                        </a>
+                        <a routerLink="/shop" class="luxury-btn-outline">
+                            <i class="pi pi-arrow-left" aria-hidden="true"></i>
+                            <span>Retour à la boutique</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        } @else if (cartService.isEmpty()) {
+            <!-- ============================================================== -->
+            <!-- 2. EMPTY CART GUARD                                            -->
+            <!-- ============================================================== -->
+            <section class="checkout-empty-view" aria-label="Panier vide">
+                <header class="checkout-header">
+                    <span class="checkout-eyebrow">FINALISATION</span>
+                    <h1 class="checkout-title">Finaliser votre commande</h1>
+                    <p class="checkout-subtitle">Votre sélection est actuellement vide.</p>
+                </header>
+
+                <div class="checkout-box checkout-empty-card">
+                    <app-empty-state
+                        title="Votre panier est vide"
+                        description="Ajoutez des créations Maison M à votre sélection avant de procéder à la commande."
+                        icon="pi pi-shopping-bag">
+                        <div class="empty-btn-wrap">
+                            <a routerLink="/shop" class="luxury-btn-primary">
+                                <span>Découvrir la boutique</span>
+                                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                            </a>
                         </div>
+                    </app-empty-state>
+                </div>
+            </section>
 
-                        <!-- Indicative Pricing Disclaimer -->
-                        <p class="text-[0.72rem] text-[var(--store-text-muted,var(--app-text-secondary))] text-center mt-4 mb-0 leading-relaxed font-light">
-                            Prix indicatif avant validation de la commande. Paiement en espèces à la livraison.
-                        </p>
+        } @else {
+            <!-- ============================================================== -->
+            <!-- 3. ACTIVE TRANSACTIONAL CHECKOUT FUNNEL                        -->
+            <!-- ============================================================== -->
+            <!-- Breadcrumb Navigation -->
+            <nav class="checkout-breadcrumb" aria-label="Fil d'ariane">
+                <a routerLink="/shop" class="breadcrumb-link">Boutique</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <a routerLink="/cart" class="breadcrumb-link">Panier</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span class="breadcrumb-current" aria-current="page">Finalisation</span>
+            </nav>
 
-                        <!-- Reassurance Points -->
-                        <div class="mt-8 pt-5 border-t border-[var(--store-border,var(--app-border))] flex flex-col gap-3 text-xs text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
-                            <div class="flex items-center gap-3">
-                                <i class="pi pi-check text-[0.7rem] text-[var(--store-accent,#c5a059)]"></i>
-                                <span>Paiement en espèces à la réception</span>
+            <header class="checkout-header">
+                <span class="checkout-eyebrow">FINALISATION</span>
+                <h1 class="checkout-title">Finaliser votre commande</h1>
+                <p class="checkout-subtitle">Coordonnées personnelles et adresse de livraison</p>
+            </header>
+
+            <!-- Server Error Alert (if HTTP creation returned an error) -->
+            @if (error(); as errorMsg) {
+                <div class="checkout-alert-error" role="alert">
+                    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                    <div class="alert-content">
+                        <strong>Impossible de valider la commande</strong>
+                        <span>{{ errorMsg }}</span>
+                    </div>
+                </div>
+            }
+
+            <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" novalidate class="checkout-form-layout">
+                <div class="checkout-grid">
+                    
+                    <!-- Left Column: Customer & Delivery Details Form -->
+                    <div class="checkout-form-column">
+                        <div class="checkout-box form-card">
+                            <!-- Section 1: Customer Personal Details -->
+                            <div class="form-section-header">
+                                <h2 class="section-title">01. Coordonnées personnelles</h2>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <i class="pi pi-check text-[0.7rem] text-[var(--store-accent,#c5a059)]"></i>
-                                <span>Commande directe sans création de compte</span>
+
+                            <div class="form-fields-grid">
+                                <!-- Prénom -->
+                                <div class="form-field">
+                                    <label for="firstName" class="field-label">Prénom <span class="required-star" aria-hidden="true">*</span></label>
+                                    <input 
+                                        id="firstName" 
+                                        type="text" 
+                                        formControlName="firstName" 
+                                        placeholder="Votre prénom" 
+                                        class="field-input" 
+                                        [class.is-invalid]="isFieldInvalid('firstName')"
+                                        autocomplete="given-name" />
+                                    @if (isFieldInvalid('firstName')) {
+                                        <span class="field-error" role="alert">Le prénom est requis (max. 75 caractères).</span>
+                                    }
+                                </div>
+
+                                <!-- Nom -->
+                                <div class="form-field">
+                                    <label for="lastName" class="field-label">Nom <span class="required-star" aria-hidden="true">*</span></label>
+                                    <input 
+                                        id="lastName" 
+                                        type="text" 
+                                        formControlName="lastName" 
+                                        placeholder="Votre nom de famille" 
+                                        class="field-input" 
+                                        [class.is-invalid]="isFieldInvalid('lastName')"
+                                        autocomplete="family-name" />
+                                    @if (isFieldInvalid('lastName')) {
+                                        <span class="field-error" role="alert">Le nom est requis (max. 75 caractères).</span>
+                                    }
+                                </div>
+
+                                <!-- Téléphone (Crucial for Order Tracking) -->
+                                <div class="form-field">
+                                    <label for="phone" class="field-label">
+                                        Numéro de téléphone <span class="required-star" aria-hidden="true">*</span>
+                                    </label>
+                                    <input 
+                                        id="phone" 
+                                        type="tel" 
+                                        formControlName="phone" 
+                                        placeholder="ex: 20 123 456" 
+                                        class="field-input" 
+                                        [class.is-invalid]="isFieldInvalid('phone')"
+                                        autocomplete="tel" />
+                                    <span class="field-hint">Utilisé pour le suivi de votre commande.</span>
+                                    @if (isFieldInvalid('phone')) {
+                                        <span class="field-error" role="alert">Un numéro de téléphone valide est requis (8 à 20 chiffres).</span>
+                                    }
+                                </div>
+
+                                <!-- Email (Optional) -->
+                                <div class="form-field">
+                                    <label for="email" class="field-label">
+                                        Adresse email <span class="optional-tag">(Optionnel)</span>
+                                    </label>
+                                    <input 
+                                        id="email" 
+                                        type="email" 
+                                        formControlName="email" 
+                                        placeholder="adresse@exemple.com" 
+                                        class="field-input" 
+                                        [class.is-invalid]="isFieldInvalid('email')"
+                                        autocomplete="email" />
+                                    @if (isFieldInvalid('email')) {
+                                        <span class="field-error" role="alert">Veuillez renseigner une adresse email valide.</span>
+                                    }
+                                </div>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <i class="pi pi-check text-[0.7rem] text-[var(--store-accent,#c5a059)]"></i>
-                                <span>Livraison suivie sur toute la Tunisie</span>
+
+                            <!-- Section 2: Delivery Address -->
+                            <div class="form-section-header mt-8">
+                                <h2 class="section-title">02. Adresse de livraison</h2>
+                            </div>
+
+                            <div class="form-fields-grid">
+                                <!-- Gouvernorat (from 24 standard governorates) -->
+                                <div class="form-field">
+                                    <label for="governorate" class="field-label">Gouvernorat <span class="required-star" aria-hidden="true">*</span></label>
+                                    <div class="select-wrapper">
+                                        <select 
+                                            id="governorate" 
+                                            formControlName="governorate" 
+                                            class="field-select" 
+                                            [class.is-invalid]="isFieldInvalid('governorate')">
+                                            <option value="" disabled selected>Sélectionner un gouvernorat</option>
+                                            @for (gov of governorates; track gov) {
+                                                <option [value]="gov">{{ gov }}</option>
+                                            }
+                                        </select>
+                                        <i class="pi pi-chevron-down select-chevron" aria-hidden="true"></i>
+                                    </div>
+                                    @if (isFieldInvalid('governorate')) {
+                                        <span class="field-error" role="alert">Veuillez sélectionner un gouvernorat.</span>
+                                    }
+                                </div>
+
+                                <!-- Code Postal (Optional) -->
+                                <div class="form-field">
+                                    <label for="postalCode" class="field-label">
+                                        Code postal <span class="optional-tag">(Optionnel)</span>
+                                    </label>
+                                    <input 
+                                        id="postalCode" 
+                                        type="text" 
+                                        formControlName="postalCode" 
+                                        placeholder="ex: 1000" 
+                                        class="field-input" 
+                                        autocomplete="postal-code" />
+                                </div>
+
+                                <!-- Adresse complète -->
+                                <div class="form-field full-span">
+                                    <label for="address" class="field-label">Adresse de livraison <span class="required-star" aria-hidden="true">*</span></label>
+                                    <input 
+                                        id="address" 
+                                        type="text" 
+                                        formControlName="address" 
+                                        placeholder="Rue, numéro, résidence, appartement, point de repère..." 
+                                        class="field-input" 
+                                        [class.is-invalid]="isFieldInvalid('address')"
+                                        autocomplete="street-address" />
+                                    @if (isFieldInvalid('address')) {
+                                        <span class="field-error" role="alert">L'adresse de livraison est requise (min. 5 caractères).</span>
+                                    }
+                                </div>
+
+                                <!-- Instructions / Notes (Optional) -->
+                                <div class="form-field full-span">
+                                    <label for="notes" class="field-label">
+                                        Instructions pour la livraison <span class="optional-tag">(Optionnel)</span>
+                                    </label>
+                                    <textarea 
+                                        id="notes" 
+                                        rows="2" 
+                                        formControlName="notes" 
+                                        placeholder="Précisions utiles pour la livraison (étage, digicode, point de repère...)" 
+                                        class="field-textarea"></textarea>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </aside>
-            </div>
-        </form>
-    }
+
+                    <!-- Right Column: Order Summary Sidebar -->
+                    <aside class="checkout-summary-column" aria-label="Récapitulatif de la commande">
+                        <div class="checkout-box summary-card">
+                            <h2 class="summary-heading">VOTRE COMMANDE</h2>
+
+                            <!-- Articles Breakdown -->
+                            <div class="summary-items-list">
+                                @for (item of cartService.items(); track item.productId) {
+                                    <div class="summary-item-row">
+                                        <span class="item-title-qty">
+                                            {{ item.name }} <span class="qty-sub">× {{ item.quantity }}</span>
+                                        </span>
+                                        <span class="item-subtotal">
+                                            {{ (item.price * item.quantity) | moneyFormat }}
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="summary-divider" aria-hidden="true"></div>
+
+                            <!-- Estimated Subtotal -->
+                            <div class="summary-totals-group">
+                                <div class="summary-total-row">
+                                    <div class="total-label-wrap">
+                                        <span class="total-main-label">Sous-total estimé</span>
+                                        <span class="total-disclaimer">Montants confirmés lors de la commande</span>
+                                    </div>
+                                    <span class="total-main-amount">{{ cartService.formattedSubtotal() }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Primary Submit CTA Button (Aubergine) -->
+                            <div class="submit-action-wrap">
+                                <button 
+                                    type="submit" 
+                                    [disabled]="isSubmitting() || cartService.isEmpty()"
+                                    class="luxury-btn-submit">
+                                    @if (isSubmitting()) {
+                                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                                        <span>ENREGISTREMENT...</span>
+                                    } @else {
+                                        <span>CONFIRMER LA COMMANDE</span>
+                                        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </form>
+        }
+    </div>
 </div>

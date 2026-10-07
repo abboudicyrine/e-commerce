@@ -20,10 +20,11 @@ export class CheckoutComponent {
     readonly checkoutStore = inject(CheckoutStore);
     readonly cartStore = inject(CartStore);
 
-    // Readonly aliases for template compatibility
+    // Readonly selectors for template
     readonly cartService = this.cartStore;
     readonly isSubmitting = this.checkoutStore.submitting;
     readonly confirmedOrder = this.checkoutStore.confirmedOrder;
+    readonly error = this.checkoutStore.error;
 
     readonly governorates: string[] = [
         'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa',
@@ -50,10 +51,6 @@ export class CheckoutComponent {
 
     formatPrice(amount: number): string {
         return this.cartStore.formatPrice(amount);
-    }
-
-    getOrderReference(order: OrderDto): string {
-        return `CMD-2026-${String(order.id).padStart(4, '0')}`;
     }
 
     onSubmit(): void {

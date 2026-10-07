@@ -1,48 +1,58 @@
 <div class="luxury-cart-page">
-    <!-- Editorial Header -->
-    <header class="cart-editorial-header">
-        <span class="cart-eyebrow">MAISON M</span>
-        <h1 class="cart-title">MON PANIER</h1>
-        <p class="cart-subtitle">Votre sélection de créations d'exception</p>
-        <div class="cart-ornament" aria-hidden="true">
-            <span class="line"></span>
-            <span class="diamond">◆</span>
-            <span class="line"></span>
-        </div>
+    <!-- Breadcrumb Context -->
+    <nav class="cart-breadcrumb" aria-label="Fil d'ariane">
+        <a routerLink="/shop" class="breadcrumb-link">Boutique</a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="breadcrumb-current" aria-current="page">Panier</span>
+    </nav>
+
+    <!-- Transactional Page Header -->
+    <header class="cart-header">
+        <h1 class="cart-title">Votre panier</h1>
+        <p class="cart-subtitle">Vérifiez votre sélection avant de finaliser votre commande.</p>
     </header>
 
     @if (cartService.isEmpty()) {
         <!-- Empty State -->
-        <div class="cart-empty-state-box">
+        <section class="cart-empty-section" aria-label="Panier vide">
             <app-empty-state
-                title="VOTRE PANIER EST VIDE"
-                description="Découvrez la collection Maison M, pensée pour accompagner le quotidien."
+                title="Votre panier est vide"
+                description="Découvrez nos créations et commencez votre sélection."
                 icon="pi pi-shopping-bag">
-                <div class="mt-6">
-                    <a routerLink="/shop" class="luxury-cart-cta-empty">
-                        <span>DÉCOUVRIR LA COLLECTION</span>
-                        <i class="pi pi-arrow-right"></i>
+                <div class="empty-actions-wrap">
+                    <a routerLink="/shop" class="luxury-cta-primary">
+                        <span>DÉCOUVRIR LA BOUTIQUE</span>
+                        <i class="pi pi-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
             </app-empty-state>
-        </div>
+
+            <!-- Approved Order Tracking Entry Point -->
+            <div class="cart-tracking-box">
+                <span class="tracking-prompt">Vous avez déjà passé commande ?</span>
+                <a routerLink="/order-tracking" class="tracking-link">
+                    <span>Suivre ma commande</span>
+                    <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
     } @else {
-        <!-- Active Cart Layout -->
+        <!-- Populated Cart Layout -->
         <div class="cart-layout-grid">
-            <!-- Left: Items Section (No bulky SaaS cards) -->
-            <section class="cart-items-section" aria-label="Articles du panier">
-                <!-- Desktop Table Column Headers -->
+            <!-- Left Column: Selected Items -->
+            <section class="cart-items-section" aria-label="Articles sélectionnés">
+                <!-- Column Headers (Tablet/Desktop) -->
                 <div class="cart-table-headers" aria-hidden="true">
-                    <span class="th-product">PRODUIT</span>
+                    <span class="th-product">ARTICLE</span>
                     <span class="th-qty">QUANTITÉ</span>
-                    <span class="th-total">TOTAL</span>
+                    <span class="th-total">SOUS-TOTAL</span>
                 </div>
 
                 <!-- Items Rows -->
                 <div class="cart-items-list">
                     @for (item of cartService.items(); track item.productId) {
                         <article class="cart-item-row">
-                            <!-- Product Visual & Title -->
+                            <!-- Product Identity -->
                             <div class="cart-item-identity">
                                 <a [routerLink]="['/products', item.slug]" class="cart-item-thumb" [attr.aria-label]="item.name">
                                     @if (hasValidImage(item)) {
@@ -53,7 +63,7 @@
                                             class="thumb-img" 
                                             loading="lazy" />
                                     } @else {
-                                        <div class="thumb-fallback">
+                                        <div class="thumb-fallback" aria-hidden="true">
                                             <i class="pi pi-shopping-bag"></i>
                                         </div>
                                     }
@@ -66,29 +76,34 @@
                                     <h2 class="cart-item-name">
                                         <a [routerLink]="['/products', item.slug]">{{ item.name }}</a>
                                     </h2>
-                                    <div class="cart-item-unit-price">{{ item.price | moneyFormat }}</div>
+                                    <div class="cart-item-unit-price">
+                                        <span class="unit-price-label">Prix unitaire :</span>
+                                        <span class="unit-price-val">{{ item.price | moneyFormat }}</span>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Quantity Stepper -->
+                            <!-- Quantity Stepper & Remove Action -->
                             <div class="cart-item-stepper-wrap">
-                                <div class="luxury-cart-stepper" role="group" [attr.aria-label]="'Quantité ' + item.name">
+                                <div class="luxury-stepper" role="group" [attr.aria-label]="'Quantité pour ' + item.name">
                                     <button 
                                         type="button" 
                                         class="stepper-btn" 
                                         [disabled]="item.quantity <= 1" 
                                         (click)="decreaseQuantity(item)" 
-                                        aria-label="Diminuer la quantité">
-                                        <i class="pi pi-minus"></i>
+                                        [attr.aria-label]="'Diminuer la quantité de ' + item.name"
+                                        [attr.aria-disabled]="item.quantity <= 1">
+                                        <i class="pi pi-minus" aria-hidden="true"></i>
                                     </button>
-                                    <span class="stepper-val" aria-live="polite">{{ item.quantity }}</span>
+                                    <span class="stepper-val" aria-live="polite" aria-atomic="true">{{ item.quantity }}</span>
                                     <button 
                                         type="button" 
                                         class="stepper-btn" 
                                         [disabled]="item.quantity >= item.stockQuantity" 
                                         (click)="increaseQuantity(item)" 
-                                        aria-label="Augmenter la quantité">
-                                        <i class="pi pi-plus"></i>
+                                        [attr.aria-label]="'Augmenter la quantité de ' + item.name"
+                                        [attr.aria-disabled]="item.quantity >= item.stockQuantity">
+                                        <i class="pi pi-plus" aria-hidden="true"></i>
                                     </button>
                                 </div>
 
@@ -96,88 +111,75 @@
                                     type="button" 
                                     class="cart-item-remove-btn" 
                                     (click)="removeItem(item)" 
-                                    [attr.aria-label]="'Supprimer ' + item.name">
+                                    [attr.aria-label]="'Supprimer ' + item.name + ' du panier'">
+                                    <i class="pi pi-trash" aria-hidden="true"></i>
                                     <span>Supprimer</span>
                                 </button>
                             </div>
 
                             <!-- Line Total -->
                             <div class="cart-item-total-col">
+                                <span class="line-total-label">Sous-total :</span>
                                 <span class="cart-item-total-val">{{ (item.price * item.quantity) | moneyFormat }}</span>
                             </div>
                         </article>
                     }
                 </div>
 
-                <!-- Footer Utilities -->
+                <!-- Footer Navigation Utilities -->
                 <div class="cart-utilities-row">
-                    <a routerLink="/shop" class="cart-back-link">
-                        <i class="pi pi-arrow-left"></i>
+                    <a routerLink="/shop" class="cart-continue-link">
+                        <i class="pi pi-arrow-left" aria-hidden="true"></i>
                         <span>Continuer mes achats</span>
                     </a>
 
                     <button 
                         type="button" 
                         class="cart-clear-btn" 
-                        (click)="confirmClearCart()">
-                        <i class="pi pi-trash"></i>
+                        (click)="confirmClearCart()"
+                        aria-label="Vider l'intégralité du panier">
+                        <i class="pi pi-trash" aria-hidden="true"></i>
                         <span>Vider le panier</span>
                     </button>
                 </div>
             </section>
 
-            <!-- Right: Order Summary Sidebar -->
-            <aside class="cart-summary-section" aria-label="Récapitulatif de la sélection">
+            <!-- Right Column: Order Summary Sidebar -->
+            <aside class="cart-summary-section" aria-label="Récapitulatif de votre commande">
                 <div class="cart-summary-panel">
-                    <h2 class="summary-heading">RÉSUMÉ DE LA COMMANDE</h2>
+                    <h2 class="summary-heading">RÉSUMÉ DU PANIER</h2>
 
                     <div class="summary-rows">
                         <div class="summary-row">
                             <span>Articles ({{ cartService.totalItems() }})</span>
                             <span class="row-val">{{ cartService.formattedSubtotal() }}</span>
                         </div>
-                        <div class="summary-row">
-                            <span>Livraison</span>
-                            <span class="row-val highlight-free">Calculée à l'étape suivante</span>
-                        </div>
 
                         <div class="summary-divider" aria-hidden="true"></div>
 
                         <div class="summary-row total-row">
-                            <span>SOUS-TOTAL</span>
+                            <div class="total-label-group">
+                                <span class="total-title">Sous-total estimé</span>
+                                <span class="total-subtext">Montants confirmés lors de la commande</span>
+                            </div>
                             <span class="total-val">{{ cartService.formattedSubtotal() }}</span>
                         </div>
                     </div>
 
+                    <!-- Primary Checkout CTA (Aubergine) -->
                     <div class="summary-cta-box">
-                        <a routerLink="/checkout" class="luxury-checkout-cta">
-                            <span>COMMANDER</span>
-                            <i class="pi pi-arrow-right"></i>
+                        <a routerLink="/checkout" class="luxury-checkout-cta" aria-label="Passer la commande">
+                            <span>PASSER LA COMMANDE</span>
+                            <i class="pi pi-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
 
-                    <p class="summary-disclaimer">
-                        Paiement en espèces à la livraison partout en Tunisie.
-                    </p>
-
-                    <!-- Trust indicators -->
-                    <div class="summary-trust-list">
-                        <div class="trust-item">
-                            <i class="pi pi-shield"></i>
-                            <span>Commande instantanée sans mot de passe</span>
-                        </div>
-                        <div class="trust-item">
-                            <i class="pi pi-truck"></i>
-                            <span>Livraison suivie en 24h/48h</span>
-                        </div>
-                    </div>
-
-                    <!-- Tracking reference -->
+                    <!-- Approved Order Tracking Entry Point -->
                     <div class="summary-tracking-box">
-                        <span>Déjà commandé ?</span>
+                        <span class="tracking-prompt">Vous avez déjà passé commande ?</span>
                         <a routerLink="/order-tracking" class="tracking-link">
                             <span>Suivre ma commande</span>
-                            <i class="pi pi-arrow-right"></i>
+                            <i class="pi pi-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>

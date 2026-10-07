@@ -9,7 +9,7 @@
         </button>
 
         <div class="topbar-context">
-            <span class="context-tag">Back-Office</span>
+            <span class="context-tag">Administration</span>
             <span class="context-separator">/</span>
             <span class="context-brand">Maison M</span>
         </div>
@@ -112,13 +112,14 @@
 
         <!-- Admin Profile -->
         <div class="admin-profile-pill">
-            <div class="admin-avatar">
+            <div class="admin-avatar" [attr.title]="adminEmail()">
                 {{ adminInitial() }}
             </div>
-            <div class="admin-meta">
-                <span class="admin-name">{{ adminDisplayName() }}</span>
-                <span class="admin-role">Administrateur</span>
-            </div>
+            @if (adminEmail()) {
+                <div class="admin-meta">
+                    <span class="admin-email" [title]="adminEmail()">{{ adminEmail() }}</span>
+                </div>
+            }
         </div>
 
         <!-- Logout button -->

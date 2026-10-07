@@ -31,7 +31,7 @@ export class AppMenuComponent implements OnInit {
     private buildMenu(unreadCount: number): void {
         this.model = [
             {
-                label: 'Général',
+                label: 'Tableau de bord',
                 items: [
                     { label: 'Tableau de bord', icon: 'pi pi-fw pi-home', routerLink: ['/dashboard'] }
                 ]
@@ -40,33 +40,33 @@ export class AppMenuComponent implements OnInit {
                 label: 'Catalogue',
                 items: [
                     { label: 'Catégories', icon: 'pi pi-fw pi-tags', routerLink: ['/categories'] },
-                    { label: 'Produits', icon: 'pi pi-fw pi-box', routerLink: ['/products'] },
-                    { label: 'Stock', icon: 'pi pi-fw pi-database', routerLink: ['/stock'] }
+                    { label: 'Produits', icon: 'pi pi-fw pi-box', routerLink: ['/products'] }
                 ]
             },
             {
-                label: 'Ventes',
+                label: 'Commerce',
                 items: [
-                    { label: 'Commandes', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/orders'] },
+                    { label: 'Commandes', icon: 'pi pi-fw pi-shopping-bag', routerLink: ['/orders'] },
+                    { label: 'Stock', icon: 'pi pi-fw pi-database', routerLink: ['/stock'] },
                     { label: 'Ventes', icon: 'pi pi-fw pi-chart-line', routerLink: ['/sales'] }
                 ]
             },
             {
-                label: 'Communication',
+                label: 'Service Client',
                 items: [
-                    { label: 'Notifications', icon: 'pi pi-fw pi-bell', routerLink: ['/notifications'] }
+                    { label: 'Notifications', icon: 'pi pi-fw pi-bell', routerLink: ['/notifications'] },
+                    {
+                        label: 'Contacts',
+                        icon: 'pi pi-fw pi-envelope',
+                        routerLink: ['/contact'],
+                        badge: unreadCount > 0 ? String(unreadCount) : undefined
+                    }
                 ]
             },
             {
                 label: 'Administration',
                 items: [
-                    { label: 'Administrateurs', icon: 'pi pi-fw pi-users', routerLink: ['/admins'] },
-                    {
-                        label: 'Messages & Réclamations',
-                        icon: 'pi pi-fw pi-envelope',
-                        routerLink: ['/contact'],
-                        badge: unreadCount > 0 ? String(unreadCount) : undefined
-                    }
+                    { label: 'Administrateurs', icon: 'pi pi-fw pi-users', routerLink: ['/admins'] }
                 ]
             }
         ];

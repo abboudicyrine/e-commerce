@@ -126,11 +126,17 @@
             color: rgba(255, 255, 255, 0.75);
             cursor: pointer;
             padding: 0.625rem 0.85rem;
+            min-height: 44px;
             border-radius: var(--app-radius-sm);
             transition: all var(--app-transition);
             margin-bottom: 0.2rem;
             border: 1px solid transparent;
             text-align: start;
+
+            &:focus-visible {
+                outline: 2px solid var(--admin-accent, #C6A15B);
+                outline-offset: -2px;
+            }
 
             .layout-menuitem-icon {
                 margin-inline-end: 0.85rem;

@@ -384,11 +384,16 @@
             flex-direction: column;
             text-align: start;
 
-            .admin-name {
-                font-size: 0.825rem;
-                font-weight: 600;
+            .admin-name,
+            .admin-email {
+                font-size: 0.8rem;
+                font-weight: 500;
                 color: var(--admin-text);
-                line-height: 1.15;
+                line-height: 1.2;
+                max-width: 180px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
             .admin-role {

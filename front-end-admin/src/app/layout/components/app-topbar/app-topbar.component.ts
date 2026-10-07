@@ -24,8 +24,12 @@ export class AppTopbarComponent {
     readonly unreadCount = this.notificationsStore.unreadCount;
     readonly recentNotifications = this.notificationsStore.recentNotifications;
 
-    readonly adminDisplayName = this.authStore.adminDisplayName;
-    readonly adminInitial = computed(() => this.adminDisplayName().charAt(0));
+    readonly currentUser = this.authStore.currentUser;
+    readonly adminEmail = computed(() => this.currentUser()?.email ?? '');
+    readonly adminInitial = computed(() => {
+        const email = this.adminEmail();
+        return email ? email.charAt(0).toUpperCase() : '';
+    });
 
     toggleNotificationsPanel(event: Event): void {
         event.stopPropagation();

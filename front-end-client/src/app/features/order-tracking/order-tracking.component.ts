@@ -24,6 +24,7 @@ export class OrderTrackingComponent implements OnInit {
     readonly searchedPhone = this.store.searchedPhone;
     readonly orders = this.store.orders;
     readonly expandedOrderIds = this.store.expandedOrderIds;
+    readonly error = this.store.error;
 
     readonly trackingForm: FormGroup = this.fb.group({
         phone: ['', [Validators.required, Validators.pattern(/^[0-9\s+]{8,15}$/)]]

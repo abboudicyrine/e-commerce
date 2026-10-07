@@ -1,10 +1,10 @@
 <div class="contact-page w-full pt-6 sm:pt-10 pb-20">
-    <div class="max-w-5xl mx-auto px-4">
+    <div class="max-w-4xl mx-auto px-4">
         <!-- Header -->
-        <header class="contact-header text-center mb-10 sm:mb-16">
-            <span class="contact-kicker">MAISON M</span>
-            <h1 class="contact-title">CONTACTEZ L'ATELIER</h1>
-            <p class="contact-subtitle">Une question, un conseil ou une demande particulière ? Notre équipe se tient à votre disposition.</p>
+        <header class="contact-header text-center mb-8 sm:mb-12">
+            <span class="contact-kicker">SERVICE CLIENT</span>
+            <h1 class="contact-title">Nous contacter</h1>
+            <p class="contact-subtitle">Une question, un conseil ou une réclamation ? Transmettez-nous votre demande ci-dessous.</p>
             <div class="contact-separator" aria-hidden="true">
                 <span class="sep-line"></span>
                 <span class="sep-diamond">◆</span>
@@ -12,196 +12,217 @@
             </div>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            <!-- Left Info Panel (5 cols) -->
-            <div class="lg:col-span-5 flex flex-col gap-8">
-                <div>
-                    <span class="contact-subhead">SERVICE CLIENT & BOUTIQUE</span>
-                    <h2 class="contact-section-title">L'ÉCOUTE ET LE CONSEIL</h2>
-                    <p class="contact-text">
-                        Chaque création Maison M est le fruit d’un savoir-faire exigeant. Nos conseillers vous accompagnent dans le choix de vos pièces, le suivi de vos commandes ou l’entretien de vos cuirs.
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <!-- Left Informative Panel (4 cols) -->
+            <aside class="lg:col-span-4 flex flex-col gap-6">
+                <!-- Service Info Card -->
+                <div class="contact-side-card p-6">
+                    <span class="contact-side-kicker">À VOTRE ÉCOUTE</span>
+                    <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-3">
+                        Service Client Maison M
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[var(--store-text-muted,var(--app-text-secondary))] m-0 font-light leading-relaxed">
+                        Notre équipe est à votre disposition pour vous orienter dans vos choix, répondre à vos questions ou traiter toute réclamation liée à vos commandes.
                     </p>
                 </div>
 
-                <div class="contact-details-list flex flex-col gap-6">
-                    <div class="contact-detail-item">
-                        <span class="detail-label">Atelier & Showroom</span>
-                        <span class="detail-value">Tunis, Tunisie</span>
-                    </div>
-
-                    <div class="contact-detail-item">
-                        <span class="detail-label">Service Téléphonique</span>
-                        <a href="tel:+21620123456" class="detail-value detail-link">+216 20 123 456</a>
-                        <span class="detail-subtext">Du Lundi au Samedi, de 9h00 à 19h00</span>
-                    </div>
-
-                    <div class="contact-detail-item">
-                        <span class="detail-label">Courrier Électronique</span>
-                        <a href="mailto:contact@maisonm.tn" class="detail-value detail-link">contact&#64;maisonm.tn</a>
-                    </div>
-
-                    <div class="contact-detail-item">
-                        <span class="detail-label">Commandes & Suivi</span>
-                        <a routerLink="/order-tracking" class="detail-link inline-flex items-center gap-1.5 text-xs tracking-wider uppercase font-medium mt-1">
-                            <span>Suivre une commande en cours</span>
-                            <i class="pi pi-arrow-right text-[0.65rem]"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="contact-concierge-card p-6 border border-[var(--store-border,#e5e0d8)]">
-                    <span class="detail-label">CONCIERGERIE</span>
-                    <h3 class="text-sm font-normal tracking-[0.08em] uppercase text-[var(--store-text,#171513)] m-0 mb-2">
-                        SUR-MESURE & ÉDITIONS SPÉCIALES
-                    </h3>
-                    <p class="text-xs text-[var(--store-text-muted,#767069)] m-0 leading-relaxed font-light">
-                        Pour toute commande personnalisée ou projet corporatif d’exception, contactez directement notre atelier de maroquinerie.
+                <!-- Order Tracking Helper Card -->
+                <div class="contact-side-card p-6">
+                    <span class="contact-side-kicker">COMMANDES & SUIVI</span>
+                    <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-2">
+                        Suivre une commande en cours
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[var(--store-text-muted,var(--app-text-secondary))] m-0 mb-4 font-light leading-relaxed">
+                        Si votre demande concerne une commande déjà effectuée, vous pouvez directement en vérifier le statut avec votre numéro de téléphone.
                     </p>
+                    <a
+                        routerLink="/order-tracking"
+                        class="contact-tracking-link inline-flex items-center gap-2 text-xs font-medium tracking-wider uppercase">
+                        <span>Accéder au suivi</span>
+                        <i class="pi pi-arrow-right text-[0.65rem]" aria-hidden="true"></i>
+                    </a>
                 </div>
-            </div>
+            </aside>
 
-            <!-- Right Form Panel (7 cols) -->
-            <div class="lg:col-span-7">
-                <div class="contact-box p-6 sm:p-10">
+            <!-- Right Form Panel (8 cols) -->
+            <main class="lg:col-span-8">
+                <div class="contact-box p-6 sm:p-8">
                     @if (isSubmitted()) {
-                        <div class="text-center py-10">
-                            <div class="w-12 h-12 rounded-full border border-[var(--store-text,#171513)] text-[var(--store-text,#171513)] flex items-center justify-center mx-auto mb-4">
+                        <!-- Success Confirmation State -->
+                        <div class="text-center py-8 sm:py-12" role="status">
+                            <div class="success-icon-circle mx-auto mb-4" aria-hidden="true">
                                 <i class="pi pi-check text-lg"></i>
                             </div>
-                            <h3 class="text-base sm:text-lg font-normal tracking-[0.08em] uppercase text-[var(--store-text,#171513)] m-0 mb-2">
-                                MESSAGE TRANSMIS
-                            </h3>
-                            <p class="text-xs sm:text-sm text-[var(--store-text-muted,#767069)] max-w-md mx-auto m-0 mb-6 font-light leading-relaxed">
-                                Merci de nous avoir contactés. Nos conseillers prendront connaissance de votre message et vous répondront sous 24 heures ouvrées.
+                            <h2 class="text-base sm:text-lg font-normal tracking-[0.08em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-2">
+                                Message envoyé
+                            </h2>
+                            <p class="text-xs sm:text-sm text-[var(--store-text-muted,var(--app-text-secondary))] max-w-md mx-auto m-0 mb-6 font-light leading-relaxed">
+                                Votre message a bien été envoyé.
                             </p>
-                            <button
-                                type="button"
-                                (click)="resetForm()"
-                                class="luxury-btn-outline text-xs py-2.5 px-6 cursor-pointer">
-                                Envoyer un autre message
-                            </button>
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                                <button
+                                    type="button"
+                                    (click)="resetForm()"
+                                    class="luxury-btn-outline w-full sm:w-auto text-xs py-2.5 px-6 cursor-pointer">
+                                    Envoyer un autre message
+                                </button>
+                                <a
+                                    routerLink="/shop"
+                                    class="luxury-btn-primary w-full sm:w-auto text-xs py-2.5 px-6 no-underline">
+                                    <span>Retour à la boutique</span>
+                                    <i class="pi pi-arrow-right text-[0.65rem] ml-1.5" aria-hidden="true"></i>
+                                </a>
+                            </div>
                         </div>
                     } @else {
-                        <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,#171513)] m-0 mb-6 pb-3 border-b border-[var(--store-border,#e5e0d8)]">
-                            FORMULAIRE DE CONTACT & RÉCLAMATION
+                        <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-6 pb-3 border-b border-[var(--store-border,var(--app-border))]">
+                            Formulaire de contact
                         </h2>
 
                         <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" novalidate>
                             <div class="flex flex-col gap-5">
                                 <!-- Type de demande -->
-                                <div>
-                                    <label class="contact-label">Type de demande <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div
+                                <fieldset class="border-0 p-0 m-0">
+                                    <legend class="contact-label mb-2">
+                                        Type de demande <span class="contact-required" aria-hidden="true">*</span>
+                                    </legend>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Type de demande">
+                                        <label
                                             class="type-choice-card cursor-pointer"
-                                            [class.selected]="contactForm.get('type')?.value === 'CONTACT'"
-                                            (click)="setType('CONTACT')">
-                                            <input type="radio" formControlName="type" value="CONTACT" class="sr-only" />
-                                            <div class="flex items-center gap-2.5">
-                                                <span class="type-radio-dot"></span>
-                                                <div class="flex flex-col">
-                                                    <span class="type-title">Renseignement / Contact</span>
-                                                    <span class="type-desc">Question générale ou conseil atelier</span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                            [class.selected]="contactForm.get('type')?.value === 'CONTACT'">
+                                            <input
+                                                type="radio"
+                                                formControlName="type"
+                                                value="CONTACT"
+                                                class="sr-only" />
+                                            <span class="type-radio-dot" aria-hidden="true"></span>
+                                            <span class="flex flex-col">
+                                                <span class="type-title">Renseignement / Contact</span>
+                                                <span class="type-desc">Question sur un produit ou conseil</span>
+                                            </span>
+                                        </label>
 
-                                        <div
+                                        <label
                                             class="type-choice-card cursor-pointer"
-                                            [class.selected]="contactForm.get('type')?.value === 'COMPLAINT'"
-                                            (click)="setType('COMPLAINT')">
-                                            <input type="radio" formControlName="type" value="COMPLAINT" class="sr-only" />
-                                            <div class="flex items-center gap-2.5">
-                                                <span class="type-radio-dot"></span>
-                                                <div class="flex flex-col">
-                                                    <span class="type-title">Réclamation</span>
-                                                    <span class="type-desc">Signaler un problème ou litige</span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                            [class.selected]="contactForm.get('type')?.value === 'COMPLAINT'">
+                                            <input
+                                                type="radio"
+                                                formControlName="type"
+                                                value="COMPLAINT"
+                                                class="sr-only" />
+                                            <span class="type-radio-dot" aria-hidden="true"></span>
+                                            <span class="flex flex-col">
+                                                <span class="type-title">Réclamation</span>
+                                                <span class="type-desc">Signaler un problème ou litige</span>
+                                            </span>
+                                        </label>
                                     </div>
-                                </div>
+                                </fieldset>
 
+                                <!-- Identity Fields: Nom & Email -->
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    <!-- Nom complet -->
                                     <div>
-                                        <label for="fullName" class="contact-label">Nom complet <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                        <label for="fullName" class="contact-label">
+                                            Nom complet <span class="contact-required" aria-hidden="true">*</span>
+                                        </label>
                                         <input
                                             id="fullName"
                                             type="text"
                                             formControlName="fullName"
                                             placeholder="Votre nom"
                                             class="contact-input"
-                                            [class.input-error]="isFieldInvalid('fullName')" />
+                                            [class.input-error]="isFieldInvalid('fullName')"
+                                            [attr.aria-invalid]="isFieldInvalid('fullName')"
+                                            [attr.aria-describedby]="isFieldInvalid('fullName') ? 'fullName-error' : null"
+                                            autocomplete="name" />
                                         @if (isFieldInvalid('fullName')) {
-                                            <span class="contact-error">Le nom est requis.</span>
+                                            <span id="fullName-error" class="contact-error" role="alert">Le nom est requis.</span>
                                         }
                                     </div>
 
-                                    <!-- Email -->
                                     <div>
-                                        <label for="email" class="contact-label">Email <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                        <label for="email" class="contact-label">
+                                            Email <span class="contact-required" aria-hidden="true">*</span>
+                                        </label>
                                         <input
                                             id="email"
                                             type="email"
                                             formControlName="email"
                                             placeholder="adresse@exemple.com"
                                             class="contact-input"
-                                            [class.input-error]="isFieldInvalid('email')" />
+                                            [class.input-error]="isFieldInvalid('email')"
+                                            [attr.aria-invalid]="isFieldInvalid('email')"
+                                            [attr.aria-describedby]="isFieldInvalid('email') ? 'email-error' : null"
+                                            autocomplete="email" />
                                         @if (isFieldInvalid('email')) {
-                                            <span class="contact-error">Veuillez renseigner un email valide.</span>
+                                            <span id="email-error" class="contact-error" role="alert">Veuillez renseigner un email valide.</span>
                                         }
                                     </div>
                                 </div>
 
+                                <!-- Phone (Optionnel) & Sujet -->
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    <!-- Téléphone -->
                                     <div>
-                                        <label for="phone" class="contact-label">Téléphone <span class="text-[var(--store-text-muted,#767069)] text-xs font-normal">(Optionnel)</span></label>
+                                        <label for="phone" class="contact-label">
+                                            Téléphone <span class="contact-optional">(Optionnel)</span>
+                                        </label>
                                         <input
                                             id="phone"
                                             type="tel"
                                             formControlName="phone"
-                                            placeholder="ex: 20 123 456"
+                                            placeholder="ex : 20 123 456"
                                             class="contact-input"
-                                            [class.input-error]="isFieldInvalid('phone')" />
+                                            [class.input-error]="isFieldInvalid('phone')"
+                                            [attr.aria-invalid]="isFieldInvalid('phone')"
+                                            [attr.aria-describedby]="isFieldInvalid('phone') ? 'phone-error' : null"
+                                            autocomplete="tel" />
+                                        @if (isFieldInvalid('phone')) {
+                                            <span id="phone-error" class="contact-error" role="alert">Format de téléphone invalide.</span>
+                                        }
                                     </div>
 
-                                    <!-- Sujet -->
                                     <div>
-                                        <label for="subject" class="contact-label">Sujet <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                        <label for="subject" class="contact-label">
+                                            Sujet <span class="contact-required" aria-hidden="true">*</span>
+                                        </label>
                                         <input
                                             id="subject"
                                             type="text"
                                             formControlName="subject"
                                             placeholder="Objet de votre demande"
                                             class="contact-input"
-                                            [class.input-error]="isFieldInvalid('subject')" />
+                                            [class.input-error]="isFieldInvalid('subject')"
+                                            [attr.aria-invalid]="isFieldInvalid('subject')"
+                                            [attr.aria-describedby]="isFieldInvalid('subject') ? 'subject-error' : null" />
                                         @if (isFieldInvalid('subject')) {
-                                            <span class="contact-error">Le sujet est requis.</span>
+                                            <span id="subject-error" class="contact-error" role="alert">Le sujet est requis.</span>
                                         }
                                     </div>
                                 </div>
 
                                 <!-- Message -->
                                 <div>
-                                    <label for="message" class="contact-label">Votre message <span class="text-[var(--store-accent,#c5a059)]">*</span></label>
+                                    <label for="message" class="contact-label">
+                                        Votre message <span class="contact-required" aria-hidden="true">*</span>
+                                    </label>
                                     <textarea
                                         id="message"
-                                        rows="4"
+                                        rows="5"
                                         formControlName="message"
-                                        placeholder="Comment pouvons-nous vous accompagner ?"
+                                        placeholder="Comment pouvons-nous vous aider ?"
                                         class="contact-textarea"
-                                        [class.input-error]="isFieldInvalid('message')"></textarea>
+                                        [class.input-error]="isFieldInvalid('message')"
+                                        [attr.aria-invalid]="isFieldInvalid('message')"
+                                        [attr.aria-describedby]="isFieldInvalid('message') ? 'message-error' : null"></textarea>
                                     @if (isFieldInvalid('message')) {
-                                        <span class="contact-error">Veuillez rédiger votre message (min. 10 caractères).</span>
+                                        <span id="message-error" class="contact-error" role="alert">Veuillez rédiger votre message (min. 10 caractères).</span>
                                     }
                                 </div>
 
-                                <!-- Message d'erreur serveur discret -->
+                                <!-- Server Error Banner (preserves entered data) -->
                                 @if (errorMessage()) {
-                                    <div class="contact-alert-error">
-                                        <i class="pi pi-exclamation-circle text-sm shrink-0"></i>
+                                    <div class="contact-alert-error" role="alert">
+                                        <i class="pi pi-exclamation-circle text-base shrink-0" aria-hidden="true"></i>
                                         <span>{{ errorMessage() }}</span>
                                     </div>
                                 }
@@ -213,22 +234,23 @@
                                         [disabled]="isSubmitting()"
                                         class="luxury-btn-submit w-full">
                                         @if (isSubmitting()) {
-                                            <i class="pi pi-spin pi-spinner"></i>
-                                            <span>TRANSMISSION...</span>
+                                            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                                            <span>ENVOI EN COURS...</span>
                                         } @else {
+                                            <i class="pi pi-send" aria-hidden="true"></i>
                                             <span>ENVOYER LE MESSAGE</span>
                                         }
                                     </button>
                                 </div>
 
-                                <p class="text-[0.72rem] text-[var(--store-text-muted,#767069)] text-center mt-2 mb-0 font-light">
-                                    En soumettant ce formulaire, vous acceptez d'être contacté par la Maison M au sujet de votre demande.
+                                <p class="text-[0.72rem] text-[var(--store-text-muted,var(--app-text-secondary))] text-center mt-1 mb-0 font-light">
+                                    En soumettant ce formulaire, vous acceptez d'être contacté au sujet de votre demande.
                                 </p>
                             </div>
                         </form>
                     }
                 </div>
-            </div>
+            </main>
         </div>
     </div>
 </div>

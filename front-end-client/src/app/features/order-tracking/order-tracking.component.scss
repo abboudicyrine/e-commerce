@@ -23,8 +23,7 @@
         font-family: var(--store-font-display, 'Playfair Display', Georgia, serif);
         font-size: clamp(1.8rem, 3.8vw, 2.6rem);
         font-weight: 400;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        letter-spacing: 0.08em;
         color: var(--store-text, #171513);
         margin: 0;
     }
@@ -32,10 +31,11 @@
     .tracking-subtitle {
         font-size: 0.875rem;
         font-weight: 300;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.02em;
         color: var(--store-text-muted, #767069);
         margin-top: 0.5rem;
         margin-bottom: 0;
+        line-height: 1.6;
     }
 
     .tracking-separator {
@@ -76,8 +76,13 @@
     margin-bottom: 0.45rem;
 }
 
+.tracking-required {
+    color: var(--store-accent, #c5a059);
+}
+
 .tracking-input {
     width: 100%;
+    min-height: 48px;
     padding: 0.8rem 1rem;
     font-size: 0.875rem;
     font-weight: 400;
@@ -116,6 +121,27 @@
     font-weight: 400;
 }
 
+.hint-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--store-border, #e5e0d8);
+    color: var(--store-accent, #c5a059);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tracking-alert-error {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: var(--store-radius-xs, 2px);
+    color: #991b1b;
+}
+
 .tracking-count-badge {
     display: inline-flex;
     align-items: center;
@@ -133,6 +159,10 @@
     &:hover {
         border-color: var(--store-border-strong, #ccc5b9);
     }
+
+    &.is-expanded {
+        border-color: var(--store-text, #171513);
+    }
 }
 
 .order-reference {
@@ -147,7 +177,7 @@
     border-radius: 9999px;
     font-size: 0.65rem;
     font-weight: 500;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     border: 1px solid var(--store-border, #e5e0d8);
     background-color: var(--store-surface-muted, #f3efe9);
@@ -155,14 +185,20 @@
 
     &[data-status="CONFIRMED"] {
         border-color: rgba(16, 185, 129, 0.3);
-        background-color: rgba(16, 185, 129, 0.06);
+        background-color: rgba(16, 185, 129, 0.08);
         color: #065f46;
     }
 
     &[data-status="CANCELLED"] {
         border-color: rgba(239, 68, 68, 0.3);
-        background-color: rgba(239, 68, 68, 0.06);
+        background-color: rgba(239, 68, 68, 0.08);
         color: #991b1b;
+    }
+
+    &[data-status="PENDING"] {
+        border-color: rgba(197, 160, 89, 0.35);
+        background-color: rgba(197, 160, 89, 0.08);
+        color: #785a21;
     }
 }
 
@@ -191,6 +227,11 @@
         background-color: var(--store-surface-muted, #f3efe9);
         border-color: var(--store-text, #171513);
     }
+
+    &:focus-visible {
+        outline: 2px solid var(--store-accent, #c5a059);
+        outline-offset: 2px;
+    }
 }
 
 .luxury-btn-submit {
@@ -199,7 +240,8 @@
     justify-content: center;
     gap: 0.5rem;
     width: 100%;
-    padding: 0.95rem 1.5rem;
+    min-height: 48px;
+    padding: 0.85rem 1.5rem;
     font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.16em;
@@ -225,13 +267,19 @@
         opacity: 0.5;
         cursor: not-allowed;
     }
+
+    &:focus-visible {
+        outline: 2px solid var(--store-accent, #c5a059);
+        outline-offset: 2px;
+    }
 }
 
 .luxury-btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.5rem;
+    min-height: 44px;
+    padding: 0.7rem 1.5rem;
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.16em;
@@ -251,20 +299,26 @@
         background-color: #0F0D0F;
         border-color: #0F0D0F;
     }
+
+    &:focus-visible {
+        outline: 2px solid var(--store-accent, #c5a059);
+        outline-offset: 2px;
+    }
 }
 
 .luxury-btn-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.5rem;
+    min-height: 44px;
+    padding: 0.7rem 1.5rem;
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--store-text, #181517) !important;
     background-color: transparent;
-    border: 1px solid rgba(24, 21, 23, 0.25);
+    border: 1px solid var(--store-border, #e5e0d8);
     border-radius: var(--store-radius-xs, 2px);
     transition: all var(--store-transition, 0.25s ease);
 
@@ -278,5 +332,10 @@
         background-color: #0F0D0F;
         border-color: #0F0D0F;
         color: #ffffff !important;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--store-accent, #c5a059);
+        outline-offset: 2px;
     }
 }

@@ -1,10 +1,10 @@
 <div class="order-tracking-page w-full pt-6 sm:pt-10 pb-20">
     <div class="max-w-4xl mx-auto px-4">
         <!-- Header -->
-        <header class="tracking-header text-center mb-10 sm:mb-14">
-            <span class="tracking-kicker">SUIVI</span>
-            <h1 class="tracking-title">SUIVRE MA COMMANDE</h1>
-            <p class="tracking-subtitle">Entrez le numéro utilisé lors de votre commande.</p>
+        <header class="tracking-header text-center mb-8 sm:mb-12">
+            <span class="tracking-kicker">SERVICE CLIENT</span>
+            <h1 class="tracking-title">Suivre ma commande</h1>
+            <p class="tracking-subtitle">Saisissez le numéro de téléphone utilisé lors de votre commande pour consulter son état.</p>
             <div class="tracking-separator" aria-hidden="true">
                 <span class="sep-line"></span>
                 <span class="sep-diamond">◆</span>
@@ -13,26 +13,28 @@
         </header>
 
         <!-- Search Form Card -->
-        <div class="tracking-box max-w-xl mx-auto p-6 sm:p-8 mb-10 sm:mb-14">
+        <div class="tracking-box max-w-xl mx-auto p-6 sm:p-8 mb-8 sm:mb-10">
             <form [formGroup]="trackingForm" (ngSubmit)="search()" novalidate>
                 <div class="flex flex-col gap-5">
                     <div>
                         <label for="phone" class="tracking-label">
-                            Téléphone <span class="text-[var(--store-accent,#c5a059)]">*</span>
+                            Numéro de téléphone <span class="tracking-required" aria-hidden="true">*</span>
                         </label>
                         <div class="relative">
                             <input
                                 id="phone"
                                 type="tel"
                                 formControlName="phone"
-                                placeholder="ex: 20 123 456"
+                                placeholder="ex : 20 123 456"
                                 class="tracking-input w-full"
                                 [class.input-error]="isFieldInvalid('phone')"
+                                [attr.aria-invalid]="isFieldInvalid('phone')"
+                                [attr.aria-describedby]="isFieldInvalid('phone') ? 'phone-error' : null"
                                 autocomplete="tel" />
                         </div>
                         @if (isFieldInvalid('phone')) {
-                            <span class="tracking-error">
-                                Veuillez renseigner un numéro de téléphone valide (ex: 20 123 456).
+                            <span id="phone-error" class="tracking-error" role="alert">
+                                Veuillez renseigner un numéro de téléphone valide (ex : 20 123 456).
                             </span>
                         }
                     </div>
@@ -42,9 +44,10 @@
                         [disabled]="isSearching()"
                         class="tracking-submit-btn luxury-btn-submit">
                         @if (isSearching()) {
-                            <i class="pi pi-spin pi-spinner"></i>
+                            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
                             <span>RECHERCHE EN COURS...</span>
                         } @else {
+                            <i class="pi pi-search" aria-hidden="true"></i>
                             <span>RECHERCHER</span>
                         }
                     </button>
@@ -52,20 +55,45 @@
             </form>
         </div>
 
+        <!-- Inline Server Error Banner (preserves input for retry) -->
+        @if (error()) {
+            <div class="tracking-alert-error max-w-xl mx-auto mb-8 p-4" role="alert">
+                <i class="pi pi-exclamation-circle text-base shrink-0" aria-hidden="true"></i>
+                <div class="text-xs sm:text-sm font-light">
+                    {{ error() }}
+                </div>
+            </div>
+        }
+
+        <!-- Initial Guidance State (before first search) -->
+        @if (!hasSearched() && !error()) {
+            <div class="tracking-initial-hint max-w-xl mx-auto p-6 sm:p-8 text-center tracking-box">
+                <div class="hint-icon-circle mx-auto mb-3" aria-hidden="true">
+                    <i class="pi pi-phone text-base"></i>
+                </div>
+                <h2 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-2">
+                    Accès direct à votre commande
+                </h2>
+                <p class="text-xs sm:text-sm text-[var(--store-text-muted,var(--app-text-secondary))] font-light m-0 leading-relaxed max-w-md mx-auto">
+                    Votre numéro de téléphone vous permet de retrouver vos commandes passées et de consulter leur état de validation en temps réel.
+                </p>
+            </div>
+        }
+
         <!-- Results Section -->
         @if (hasSearched()) {
             @if (orders().length === 0) {
                 <!-- Empty State -->
                 <div class="no-orders-card tracking-box max-w-xl mx-auto p-8 sm:p-12 text-center">
-                    <div class="w-12 h-12 rounded-full border border-[var(--store-border,var(--app-border))] text-[var(--store-text-muted,var(--app-text-secondary))] flex items-center justify-center mx-auto mb-4">
-                        <i class="pi pi-search text-lg"></i>
+                    <div class="hint-icon-circle mx-auto mb-4" aria-hidden="true">
+                        <i class="pi pi-search text-base"></i>
                     </div>
-                    <h2 class="text-base sm:text-lg font-normal tracking-[0.06em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-2">
+                    <h2 class="text-sm sm:text-base font-normal tracking-[0.08em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-2">
                         Aucune commande trouvée
                     </h2>
-                    <p class="text-xs sm:text-sm text-[var(--store-text-muted,var(--app-text-secondary))] m-0 mb-6 font-light leading-relaxed">
+                    <p class="text-xs sm:text-sm text-[var(--store-text-muted,var(--app-text-secondary))] m-0 mb-6 font-light leading-relaxed max-w-md mx-auto">
                         Aucune commande n'est associée au numéro <strong class="text-[var(--store-text,var(--app-text))] font-medium">{{ searchedPhone() }}</strong>.
-                        Veuillez vérifier le numéro ou contacter notre service client.
+                        Veuillez vérifier le numéro saisi ou tenter une nouvelle recherche.
                     </p>
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                         <button
@@ -78,7 +106,7 @@
                             routerLink="/shop"
                             class="luxury-btn-primary w-full sm:w-auto text-xs py-2.5 px-5 no-underline">
                             <span>Découvrir la collection</span>
-                            <i class="pi pi-arrow-right text-[0.65rem] ml-1.5"></i>
+                            <i class="pi pi-arrow-right text-[0.65rem] ml-1.5" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -100,16 +128,16 @@
                             @let statusCfg = getStatusConfig(order.status);
                             @let isExpanded = isOrderExpanded(order.id);
 
-                            <article class="order-card tracking-box transition-all overflow-hidden" [class.border-[var(--store-text,var(--app-text))]]="isExpanded">
+                            <article class="order-card tracking-box transition-all overflow-hidden" [class.is-expanded]="isExpanded">
                                 <!-- Card Header & Summary Bar -->
                                 <div class="p-5 sm:p-6 cursor-pointer select-none" (click)="toggleOrderDetails(order.id)">
                                     <div class="flex items-start sm:items-center justify-between gap-4 flex-wrap">
                                         <div>
                                             <div class="flex items-center gap-2.5 flex-wrap">
                                                 <span class="order-reference font-medium text-sm text-[var(--store-primary,var(--app-primary))] tracking-wider">
-                                                    {{ order.reference }}
+                                                    Commande #{{ order.reference }}
                                                 </span>
-                                                <span class="text-xs text-[var(--store-text-muted,var(--app-text-secondary))]">·</span>
+                                                <span class="text-xs text-[var(--store-text-muted,var(--app-text-secondary))]" aria-hidden="true">·</span>
                                                 <span class="order-date text-xs text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
                                                     {{ formatDate(order.createdAt) }}
                                                 </span>
@@ -128,18 +156,18 @@
                                                 <span
                                                     class="order-status-badge luxury-tracking-badge mt-1"
                                                     [attr.data-status]="order.status">
-                                                    <i [class]="statusCfg.icon" class="text-[0.65rem] mr-1"></i>
+                                                    <i [class]="statusCfg.icon" class="text-[0.65rem] mr-1" aria-hidden="true"></i>
                                                     <span>{{ statusCfg.label }}</span>
                                                 </span>
                                             </div>
 
                                             <button
                                                 type="button"
-                                                class="order-toggle-btn w-8 h-8 rounded-full border border-[var(--store-border,var(--app-border))] hover:border-[var(--store-text,var(--app-text))] flex items-center justify-center text-[var(--store-text,var(--app-text))] bg-transparent transition-all shrink-0 cursor-pointer"
+                                                class="order-toggle-btn w-9 h-9 rounded-full border border-[var(--store-border,var(--app-border))] flex items-center justify-center text-[var(--store-text,var(--app-text))] bg-transparent transition-all shrink-0 cursor-pointer"
                                                 [attr.aria-expanded]="isExpanded"
                                                 (click)="$event.stopPropagation(); toggleOrderDetails(order.id)"
-                                                aria-label="Voir le détail de la commande">
-                                                <i class="pi text-xs transition-transform duration-200" [class.pi-chevron-down]="!isExpanded" [class.pi-chevron-up]="isExpanded"></i>
+                                                aria-label="Afficher ou masquer le détail de la commande">
+                                                <i class="pi text-xs transition-transform duration-200" [class.pi-chevron-down]="!isExpanded" [class.pi-chevron-up]="isExpanded" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -149,9 +177,9 @@
                                 @if (isExpanded) {
                                     <div class="order-details-drawer border-t border-[var(--store-border,var(--app-border))] bg-[var(--store-surface-muted,var(--app-background))] p-5 sm:p-6">
                                         <!-- Status Description Banner -->
-                                        <div class="mb-5 p-4 rounded-none border text-xs luxury-status-callout" [attr.data-status]="order.status">
+                                        <div class="mb-5 p-4 border text-xs luxury-status-callout" [attr.data-status]="order.status">
                                             <div class="flex items-start gap-2.5">
-                                                <i [class]="statusCfg.icon" class="text-sm mt-0.5 shrink-0 text-[var(--store-accent,#c5a059)]"></i>
+                                                <i [class]="statusCfg.icon" class="text-sm mt-0.5 shrink-0 text-[var(--store-accent,#c5a059)]" aria-hidden="true"></i>
                                                 <div>
                                                     <strong class="block mb-0.5 tracking-wider uppercase font-medium">{{ statusCfg.label }}</strong>
                                                     <span class="font-light leading-relaxed">{{ statusCfg.description }}</span>
@@ -159,7 +187,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- Articles List (Snapshotted Historical Prices) -->
+                                        <!-- Articles List (Snapshotted Historical Backend Values) -->
                                         <h3 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 mb-3">
                                             Articles commandés
                                         </h3>
@@ -181,7 +209,7 @@
                                             }
                                         </div>
 
-                                        <!-- Financial Recap -->
+                                        <!-- Financial Recap directly from Order backend snapshot -->
                                         <div class="mt-4 pt-4 border-t border-[var(--store-border,var(--app-border))] flex items-center justify-between text-sm">
                                             <span class="text-xs uppercase tracking-[0.14em] font-medium text-[var(--store-text,var(--app-text))]">Total validé</span>
                                             <span class="text-base font-medium text-[var(--store-text,var(--app-text))] tracking-tight">

@@ -1,51 +1,94 @@
-<footer class="store-footer">
+<footer class="store-footer" role="contentinfo">
     <div class="store-footer-container app-container">
         <div class="footer-grid">
-            <!-- Brand Column -->
+            <!-- 1. Brand Column -->
             <div class="footer-col brand-col">
-                <div class="footer-brand">
+                <a routerLink="/" class="footer-brand" aria-label="Maison M — Accueil">
                     <img src="images/logo.png" alt="Maison M" class="footer-brand-logo" />
                     <span class="footer-brand-sub">HAUTE MAROQUINERIE & ACCESSOIRES</span>
-                </div>
+                </a>
                 <p class="footer-desc">
                     Maroquinerie raffinée et accessoires d'exception, conçus avec l'exigence du savoir-faire artisanal et des matières nobles.
                 </p>
             </div>
 
-            <!-- Navigation Column -->
+            <!-- 2. Navigation Column -->
             <div class="footer-col">
-                <h4 class="footer-title">Navigation</h4>
+                <h3 class="footer-title">Navigation</h3>
                 <ul class="footer-links">
-                    <li><a routerLink="/" class="footer-link">Accueil</a></li>
-                    <li><a routerLink="/shop" class="footer-link">La Collection</a></li>
-                    <li><a routerLink="/order-tracking" class="footer-link">Suivre ma commande</a></li>
-                    <li><a routerLink="/cart" class="footer-link">Panier</a></li>
-                    <li><a routerLink="/contact" class="footer-link">Contact</a></li>
+                    <li>
+                        <a routerLink="/" class="footer-link">
+                            <i class="pi pi-chevron-right link-bullet" aria-hidden="true"></i>
+                            <span>Accueil</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a routerLink="/shop" class="footer-link">
+                            <i class="pi pi-chevron-right link-bullet" aria-hidden="true"></i>
+                            <span>Boutique</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a routerLink="/order-tracking" class="footer-link">
+                            <i class="pi pi-chevron-right link-bullet" aria-hidden="true"></i>
+                            <span>Suivre ma commande</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a routerLink="/cart" class="footer-link">
+                            <i class="pi pi-chevron-right link-bullet" aria-hidden="true"></i>
+                            <span>Panier</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a routerLink="/contact" class="footer-link">
+                            <i class="pi pi-chevron-right link-bullet" aria-hidden="true"></i>
+                            <span>Contact</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
 
-            <!-- Informations & Services (No dead links) -->
+            <!-- 3. Engagements Column (Authentic Project Information) -->
             <div class="footer-col">
-                <h4 class="footer-title">Engagements</h4>
+                <h3 class="footer-title">Engagements</h3>
                 <ul class="footer-info-list">
                     <li class="footer-info-item">
-                        <i class="pi pi-truck"></i>
-                        <span>Livraison soignée partout en Tunisie</span>
+                        <div class="info-icon-wrapper">
+                            <i class="pi pi-truck" aria-hidden="true"></i>
+                        </div>
+                        <div class="info-text-group">
+                            <span class="info-label">Livraison soignée partout en Tunisie</span>
+                        </div>
                     </li>
                     <li class="footer-info-item">
-                        <i class="pi pi-shield"></i>
-                        <span>Commande directe sans compte obligatoire</span>
+                        <div class="info-icon-wrapper">
+                            <i class="pi pi-shield" aria-hidden="true"></i>
+                        </div>
+                        <div class="info-text-group">
+                            <span class="info-label">Commande directe sans compte obligatoire</span>
+                        </div>
                     </li>
                     <li class="footer-info-item">
-                        <i class="pi pi-check-circle"></i>
-                        <span>Sélection exclusive & authenticité garantie</span>
+                        <div class="info-icon-wrapper">
+                            <i class="pi pi-check-circle" aria-hidden="true"></i>
+                        </div>
+                        <div class="info-text-group">
+                            <span class="info-label">Sélection exclusive & authenticité garantie</span>
+                        </div>
                     </li>
                 </ul>
             </div>
         </div>
 
+        <!-- Bottom Copyright Bar -->
         <div class="footer-bottom">
-            <p>© {{ currentYear }} Maison M. Tous droits réservés. Haute Maroquinerie d'Exception.</p>
+            <p class="copyright-text">
+                © {{ currentYear }} Maison M. Tous droits réservés.
+            </p>
+            <p class="footer-tagline">
+                Haute Maroquinerie d'Exception
+            </p>
         </div>
     </div>
 </footer>

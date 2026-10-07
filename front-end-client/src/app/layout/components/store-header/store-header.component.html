@@ -5,11 +5,12 @@
     [class.header-solid]="!isOverlayMode()">
     
     <div class="luxury-header-grid">
-        <!-- 1. LEFT: Minimal Luxury Menu Trigger -->
-        <div class="header-col-left">
+        <!-- 1. LEFT: Brand on Desktop / Hamburger on Mobile -->
+        <div class="header-col-brand">
+            <!-- Mobile Menu Trigger (< 992px) -->
             <button 
                 type="button" 
-                class="header-menu-trigger" 
+                class="mobile-menu-trigger" 
                 (click)="toggleMobileMenu()" 
                 aria-label="Ouvrir le menu de navigation"
                 [attr.aria-expanded]="layoutService.mobileMenuOpen()">
@@ -19,10 +20,8 @@
                 </span>
                 <span class="menu-text-label">MENU</span>
             </button>
-        </div>
 
-        <!-- 2. CENTER: Perfectly Centered Maison M Brand / Logo -->
-        <div class="header-col-center">
+            <!-- Maison M Brand Logo -->
             <a routerLink="/" class="luxury-brand-link" aria-label="Maison M — Accueil">
                 <img 
                     src="images/logo.png" 
@@ -31,8 +30,90 @@
             </a>
         </div>
 
-        <!-- 3. RIGHT: Actions (Dark/Light toggle + Cart with live badge) -->
-        <div class="header-col-right">
+        <!-- 2. CENTER: Desktop Main Navigation (>= 992px) -->
+        <nav class="desktop-main-nav" aria-label="Navigation principale">
+            <a 
+                routerLink="/" 
+                routerLinkActive="active-nav-link" 
+                [routerLinkActiveOptions]="{ exact: true }" 
+                class="desktop-nav-link">
+                Accueil
+            </a>
+
+            <!-- Dropdown: Boutique / Collections -->
+            <div 
+                class="desktop-nav-dropdown"
+                (mouseenter)="onParentMouseEnter()"
+                (mouseleave)="onParentMouseLeave()">
+                <a 
+                    routerLink="/shop" 
+                    routerLinkActive="active-nav-link"
+                    [class.active-nav-link]="isAllCollectionActive() || isAnyCategoryActive()"
+                    class="desktop-nav-link dropdown-trigger"
+                    aria-haspopup="true"
+                    [attr.aria-expanded]="isSubmenuOpen()">
+                    <span>Boutique</span>
+                    @if (categories().length > 0) {
+                        <i class="pi pi-chevron-down nav-chevron" [class.rotated]="isSubmenuOpen()" aria-hidden="true"></i>
+                    }
+                </a>
+
+                @if (categories().length > 0) {
+                    <div class="desktop-dropdown-menu" [class.is-visible]="isSubmenuOpen()" role="menu" aria-label="Sous-menu Boutique">
+                        <div class="dropdown-inner">
+                            <a 
+                                routerLink="/shop" 
+                                (click)="navigateToAllCollection($event)"
+                                class="dropdown-item all-items"
+                                [class.active-dropdown-item]="isAllCollectionActive()"
+                                role="menuitem">
+                                <span class="item-title">Toute la Boutique</span>
+                                <span class="item-desc">Découvrir l'ensemble des créations</span>
+                            </a>
+                            <div class="dropdown-divider" aria-hidden="true"></div>
+                            @for (cat of categories(); track cat.id) {
+                                <a 
+                                    [routerLink]="['/shop']" 
+                                    [queryParams]="{ category: cat.slug }"
+                                    (click)="navigateToCategory(cat, $event)"
+                                    class="dropdown-item"
+                                    [class.active-dropdown-item]="isCategoryActive(cat)"
+                                    role="menuitem">
+                                    <span class="item-title">{{ cat.name }}</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <a 
+                routerLink="/order-tracking" 
+                routerLinkActive="active-nav-link" 
+                class="desktop-nav-link">
+                Suivre ma commande
+            </a>
+
+            <a 
+                routerLink="/contact" 
+                routerLinkActive="active-nav-link" 
+                class="desktop-nav-link">
+                Contact
+            </a>
+        </nav>
+
+        <!-- 3. RIGHT: Utility Actions (Search + Theme + Cart) -->
+        <div class="header-col-actions">
+            <!-- Search Trigger -->
+            <button 
+                type="button" 
+                class="header-action-button search-btn" 
+                (click)="toggleSearch()" 
+                aria-label="Rechercher des créations"
+                [attr.aria-expanded]="isSearchOpen()">
+                <i class="pi pi-search" aria-hidden="true"></i>
+            </button>
+
             <!-- Theme Toggle -->
             <button 
                 type="button" 
@@ -40,24 +121,69 @@
                 (click)="toggleDarkMode()" 
                 [attr.aria-label]="layoutService.isDarkTheme() ? 'Activer le mode clair' : 'Activer le mode sombre'"
                 [title]="layoutService.isDarkTheme() ? 'Mode clair' : 'Mode sombre'">
-                <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
+                <i [ngClass]="{ 'pi': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }" aria-hidden="true"></i>
             </button>
 
-            <!-- Cart Button with Live Badge -->
+            <!-- Cart Trigger with Live Counter -->
             <a 
                 routerLink="/cart" 
                 class="header-action-button cart-btn" 
-                aria-label="Voir le panier">
-                <i class="pi pi-shopping-bag"></i>
+                [attr.aria-label]="'Voir le panier, ' + cartService.totalItems() + ' articles'">
+                <i class="pi pi-shopping-bag" aria-hidden="true"></i>
                 @if (cartService.totalItems() > 0) {
-                    <span class="luxury-cart-badge">{{ cartService.totalItems() }}</span>
+                    <span class="luxury-cart-badge" [class.badge-bump]="cartBump()">
+                        {{ cartService.totalItems() }}
+                    </span>
                 }
             </a>
         </div>
     </div>
+
+    <!-- Search Overlay Presentation (Direct Slide-Down) -->
+    @if (isSearchOpen()) {
+        <div class="header-search-overlay" role="search" aria-label="Recherche de produits">
+            <div class="search-overlay-container">
+                <form class="search-form" (submit)="onSearchSubmit($event)">
+                    <i class="pi pi-search search-form-icon" aria-hidden="true"></i>
+                    <input 
+                        type="search" 
+                        class="search-input" 
+                        placeholder="Rechercher..." 
+                        [ngModel]="searchQuery()"
+                        (ngModelChange)="searchQuery.set($event)"
+                        name="search" 
+                        aria-label="Recherche dans la boutique" 
+                        autocomplete="off"
+                        autofocus />
+                    @if (searchQuery().length > 0) {
+                        <button 
+                            type="button" 
+                            class="search-clear-btn" 
+                            (click)="clearSearchInput()" 
+                            aria-label="Effacer le texte">
+                            <i class="pi pi-times" aria-hidden="true"></i>
+                        </button>
+                    }
+                    <button 
+                        type="submit" 
+                        class="search-submit-btn" 
+                        aria-label="Lancer la recherche">
+                        Rechercher
+                    </button>
+                    <button 
+                        type="button" 
+                        class="search-close-btn" 
+                        (click)="closeSearch()" 
+                        aria-label="Fermer la barre de recherche">
+                        <i class="pi pi-times" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
 </header>
 
-<!-- Luxury Navigation Drawer (Left Drawer for desktop & mobile) -->
+<!-- Luxury Navigation Drawer (Off-Canvas Menu for Mobile & Tablet) -->
 <p-drawer 
     [(visible)]="layoutService.mobileMenuOpen" 
     position="left" 
@@ -77,32 +203,29 @@
 
     <div class="luxury-drawer-body">
         <!-- Main Editorial Navigation -->
-        <nav class="drawer-primary-nav" aria-label="Navigation principale">
+        <nav class="drawer-primary-nav" aria-label="Navigation principale mobile">
             <a 
                 routerLink="/" 
                 (click)="closeMobileMenu()" 
                 routerLinkActive="active-drawer-link" 
                 [routerLinkActiveOptions]="{ exact: true }" 
                 class="drawer-link">
-                ACCUEIL
+                Accueil
             </a>
 
-            <!-- LA COLLECTION: Interactive Parent Item with Categories Submenu -->
+            <!-- Boutique with Expandable Category Accordion -->
             <div 
                 class="drawer-collection-group"
                 [class.has-categories]="categories().length > 0"
-                [class.is-expanded]="isSubmenuOpen()"
-                (mouseenter)="onParentMouseEnter()"
-                (mouseleave)="onParentMouseLeave()">
+                [class.is-expanded]="isSubmenuOpen()">
                 
                 <div class="drawer-collection-row">
                     <a 
                         routerLink="/shop" 
                         (click)="onCollectionClick($event)" 
                         class="drawer-link drawer-collection-link"
-                        [class.active-drawer-link]="isAllCollectionActive()"
-                        [attr.aria-expanded]="categories().length > 0 ? isSubmenuOpen() : null">
-                        <span>LA COLLECTION</span>
+                        [class.active-drawer-link]="isAllCollectionActive() || isAnyCategoryActive()">
+                        <span>Boutique</span>
                     </a>
 
                     @if (categories().length > 0) {
@@ -111,18 +234,15 @@
                             class="drawer-collection-toggle" 
                             (click)="toggleSubmenu($event)"
                             [attr.aria-expanded]="isSubmenuOpen()"
-                            [attr.aria-label]="isSubmenuOpen() ? 'Replier le sous-menu de La Collection' : 'Déplier le sous-menu de La Collection'">
-                            <span class="toggle-glyph" [class.is-open]="isSubmenuOpen()">
-                                <i class="pi pi-plus" [class.rotated]="isSubmenuOpen()"></i>
-                            </span>
+                            [attr.aria-label]="isSubmenuOpen() ? 'Replier les catégories' : 'Déplier les catégories'">
+                            <i class="pi" [ngClass]="isSubmenuOpen() ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
                         </button>
                     }
                 </div>
 
                 <!-- Interactive Categories Sub-Menu -->
-                @if (categories().length > 0) {
+                @if (categories().length > 0 && isSubmenuOpen()) {
                     <ul class="drawer-submenu-list" role="menu" aria-label="Catégories disponibles">
-                        <!-- Direct access to full collection for mobile clarity & convenience -->
                         <li class="drawer-submenu-item" role="none">
                             <a 
                                 routerLink="/shop" 
@@ -130,7 +250,7 @@
                                 class="drawer-submenu-link all-collection-link"
                                 [class.active-sublink]="isAllCollectionActive()"
                                 role="menuitem">
-                                <span class="sublink-text">VOIR TOUTE LA COLLECTION</span>
+                                <span class="sublink-text">Toute la Boutique</span>
                             </a>
                         </li>
 
@@ -144,52 +264,46 @@
                                     [class.active-sublink]="isCategoryActive(cat)"
                                     role="menuitem">
                                     <span class="sublink-text">{{ cat.name }}</span>
-                                    @if (isCategoryActive(cat)) {
-                                        <span class="active-indicator-mark" aria-hidden="true"></span>
-                                    }
                                 </a>
                             </li>
                         }
                     </ul>
                 }
             </div>
+
+            <a 
+                routerLink="/order-tracking" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-drawer-link" 
+                class="drawer-link">
+                Suivre ma commande
+            </a>
+
+            <a 
+                routerLink="/contact" 
+                (click)="closeMobileMenu()" 
+                routerLinkActive="active-drawer-link" 
+                class="drawer-link">
+                Contact
+            </a>
         </nav>
 
         <!-- Elegant Separator Line -->
         <div class="drawer-divider" aria-hidden="true"></div>
 
         <!-- Secondary Information Links -->
-        <nav class="drawer-secondary-nav" aria-label="Services et contact">
-            <a 
-                routerLink="/order-tracking" 
-                (click)="closeMobileMenu()" 
-                routerLinkActive="active-secondary-link" 
-                class="drawer-sublink">
-                Suivre ma commande
-            </a>
-            <a 
-                routerLink="/contact" 
-                (click)="closeMobileMenu()" 
-                routerLinkActive="active-secondary-link" 
-                class="drawer-sublink">
-                Nous contacter
-            </a>
+        <nav class="drawer-secondary-nav" aria-label="Services et panier">
             <a 
                 routerLink="/cart" 
                 (click)="closeMobileMenu()" 
                 routerLinkActive="active-secondary-link" 
                 class="drawer-sublink drawer-cart-sublink">
-                <span>Panier</span>
+                <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+                <span>Mon Panier</span>
                 @if (cartService.totalItems() > 0) {
                     <span class="drawer-cart-count">({{ cartService.totalItems() }})</span>
                 }
             </a>
         </nav>
-
-        <!-- Drawer Footer -->
-        <div class="drawer-footer">
-            <div class="drawer-locale-badge">FR</div>
-            <p class="drawer-tagline">Maison M · Maroquinerie d'Exception</p>
-        </div>
     </div>
 </p-drawer>

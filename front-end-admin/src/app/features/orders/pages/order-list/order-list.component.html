@@ -1,42 +1,161 @@
 <app-page-header
+    eyebrow="COMMERCE"
     title="Commandes"
-    subtitle="Gestion, suivi et confirmation des commandes Maison M"
-    [items]="[{ label: 'Ventes' }, { label: 'Commandes' }]">
+    subtitle="Gestion opérationnelle et suivi du cycle de vie des commandes Maison M."
+    [items]="[{ label: 'Commandes' }]">
 </app-page-header>
 
-<div class="card p-0 overflow-hidden">
-    <!-- Toolbar & Filtres -->
-    <div class="table-toolbar">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-            <p-select
-                [options]="statusOptions"
-                [ngModel]="selectedStatus()"
-                (ngModelChange)="selectedStatus.set($event)"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Statut"
-                class="w-full sm:w-48"
-                styleClass="w-full">
-            </p-select>
+<!-- Operational KPI Summary -->
+<div class="orders-kpi-grid mb-4">
+    <!-- Card 1: Total -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedStatus() === 'ALL'"
+        (click)="onStatusChange('ALL')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="onStatusChange('ALL')"
+        aria-label="Filtrer toutes les commandes">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
+            <i class="pi pi-shopping-bag"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Total commandes</span>
+            <span class="text-xl font-bold font-mono mt-0.5">{{ totalCount() }}</span>
+        </div>
+    </div>
 
-            <p-iconfield class="w-full sm:w-auto">
-                <p-inputicon class="pi pi-search" />
+    <!-- Card 2: En attente -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedStatus() === 'PENDING'"
+        [class.kpi-card-alert]="pendingCount() > 0"
+        (click)="onStatusChange('PENDING')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="onStatusChange('PENDING')"
+        aria-label="Filtrer les commandes en attente">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
+            <i class="pi pi-clock"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">En attente</span>
+                @if (pendingCount() > 0) {
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 uppercase tracking-wider">Action</span>
+                }
+            </div>
+            <span class="text-xl font-bold font-mono text-amber-700 dark:text-amber-400 mt-0.5">{{ pendingCount() }}</span>
+        </div>
+    </div>
+
+    <!-- Card 3: Confirmées -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedStatus() === 'CONFIRMED'"
+        (click)="onStatusChange('CONFIRMED')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="onStatusChange('CONFIRMED')"
+        aria-label="Filtrer les commandes confirmées">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+            <i class="pi pi-check-circle"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Confirmées</span>
+            <span class="text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">{{ confirmedCount() }}</span>
+        </div>
+    </div>
+
+    <!-- Card 4: Annulées -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedStatus() === 'CANCELLED'"
+        (click)="onStatusChange('CANCELLED')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="onStatusChange('CANCELLED')"
+        aria-label="Filtrer les commandes annulées">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">
+            <i class="pi pi-times-circle"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Annulées</span>
+            <span class="text-xl font-bold font-mono text-rose-700 dark:text-rose-400 mt-0.5">{{ cancelledCount() }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="card p-0 overflow-hidden">
+    <!-- Toolbar with filter chips, search input & refresh -->
+    <div class="table-toolbar flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-4 border-b border-surface-200 dark:border-surface-800">
+        <!-- Status Filter Tabs / Chips -->
+        <div class="status-filters flex items-center flex-wrap gap-1.5" role="tablist" aria-label="Filtres par statut">
+            <button
+                type="button"
+                class="filter-pill"
+                [class.active]="selectedStatus() === 'ALL'"
+                (click)="onStatusChange('ALL')"
+                aria-label="Afficher toutes les commandes">
+                <span>Toutes</span>
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ totalCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-pill"
+                [class.active]="selectedStatus() === 'PENDING'"
+                (click)="onStatusChange('PENDING')"
+                aria-label="Afficher les commandes en attente">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span>En attente</span>
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ pendingCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-pill"
+                [class.active]="selectedStatus() === 'CONFIRMED'"
+                (click)="onStatusChange('CONFIRMED')"
+                aria-label="Afficher les commandes confirmées">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Confirmées</span>
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ confirmedCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-pill"
+                [class.active]="selectedStatus() === 'CANCELLED'"
+                (click)="onStatusChange('CANCELLED')"
+                aria-label="Afficher les commandes annulées">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                <span>Annulées</span>
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ cancelledCount() }}</span>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2.5 w-full md:w-auto">
+            <!-- Global Search -->
+            <p-iconfield class="w-full md:w-auto flex-1 md:flex-initial">
+                <p-inputicon class="pi pi-search text-surface-400" />
                 <input
                     pInputText
                     type="text"
                     (input)="dt.filterGlobal($any($event.target).value, 'contains')"
                     placeholder="Rechercher une commande..."
-                    class="w-full sm:w-64" />
+                    class="w-full md:w-64"
+                    aria-label="Rechercher une commande par référence, client ou coordonnées" />
             </p-iconfield>
-        </div>
 
-        <button
-            pButton
-            icon="pi pi-refresh"
-            label="Actualiser"
-            class="p-button-outlined p-button-secondary whitespace-nowrap"
-            (click)="loadOrders()">
-        </button>
+            <!-- Refresh button -->
+            <button
+                pButton
+                icon="pi pi-refresh"
+                label="Actualiser"
+                class="p-button-outlined p-button-secondary whitespace-nowrap"
+                [loading]="loading()"
+                aria-label="Actualiser la liste des commandes"
+                (click)="loadOrders()">
+            </button>
+        </div>
     </div>
 
     <!-- Tableau des commandes -->
@@ -50,26 +169,27 @@
         [showCurrentPageReport]="true"
         currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} commandes"
         [rowHover]="true"
+        [loading]="loading()"
         dataKey="id"
         responsiveLayout="scroll">
         <ng-template #header>
             <tr>
-                <th pSortableColumn="id" style="width: 14%">
+                <th pSortableColumn="id" style="width: 13%">
                     N° Commande <p-sortIcon field="id" />
                 </th>
-                <th pSortableColumn="customerName" style="width: 24%">
-                    Client <p-sortIcon field="customerName" />
-                </th>
-                <th pSortableColumn="createdAt" style="width: 16%">
+                <th pSortableColumn="createdAt" style="width: 15%">
                     Date <p-sortIcon field="createdAt" />
                 </th>
-                <th style="width: 10%; text-align: center">
+                <th pSortableColumn="customerName" style="width: 25%">
+                    Client <p-sortIcon field="customerName" />
+                </th>
+                <th style="width: 12%; text-align: center">
                     Articles
                 </th>
-                <th pSortableColumn="totalAmount" style="width: 14%; text-align: right">
+                <th pSortableColumn="totalAmount" style="width: 15%; text-align: right">
                     Total <p-sortIcon field="totalAmount" />
                 </th>
-                <th pSortableColumn="status" style="width: 12%; text-align: center">
+                <th pSortableColumn="status" style="width: 10%; text-align: center">
                     Statut <p-sortIcon field="status" />
                 </th>
                 <th style="width: 10%; text-align: center">Actions</th>
@@ -79,24 +199,24 @@
         <ng-template #body let-order>
             <tr class="cursor-pointer" (click)="openDetails(order)">
                 <td>
-                    <span class="font-mono font-medium text-primary">#{{ order.id }}</span>
+                    <span class="font-mono font-semibold text-primary">#{{ order.id }}</span>
                 </td>
                 <td>
                     <div class="flex flex-col">
-                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ order.customerName }}</span>
-                        <span class="text-xs text-surface-500 font-mono flex items-center gap-1 mt-0.5">
-                            <i class="pi pi-phone text-[10px]"></i>
-                            {{ order.customerPhone }}
+                        <span class="text-surface-900 dark:text-surface-0 text-sm font-medium">
+                            {{ order.createdAt | date:'dd/MM/yyyy' }}
+                        </span>
+                        <span class="text-xs text-surface-500 font-mono">
+                            {{ order.createdAt | date:'HH:mm' }}
                         </span>
                     </div>
                 </td>
                 <td>
                     <div class="flex flex-col">
-                        <span class="text-surface-900 dark:text-surface-0 text-sm">
-                            {{ order.createdAt | date:'dd/MM/yyyy' }}
-                        </span>
-                        <span class="text-xs text-surface-500">
-                            {{ order.createdAt | date:'HH:mm' }}
+                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ order.customerName }}</span>
+                        <span class="text-xs text-surface-500 font-mono flex items-center gap-1.5 mt-0.5">
+                            <i class="pi pi-phone text-[10px] text-surface-400"></i>
+                            {{ order.customerPhone }}
                         </span>
                     </div>
                 </td>
@@ -106,7 +226,7 @@
                     </span>
                 </td>
                 <td class="text-right">
-                    <span class="font-semibold text-surface-900 dark:text-surface-0">
+                    <span class="font-semibold text-surface-900 dark:text-surface-0 font-mono">
                         {{ order.totalAmount | moneyFormat }}
                     </span>
                 </td>
@@ -118,17 +238,19 @@
                         <button
                             pButton
                             icon="pi pi-eye"
-                            class="p-button-text p-button-rounded"
+                            class="p-button-text p-button-rounded table-action-btn"
                             pTooltip="Voir les détails"
                             tooltipPosition="top"
+                            aria-label="Voir les détails de la commande"
                             (click)="openDetails(order)">
                         </button>
                         <button
                             pButton
                             icon="pi pi-print"
-                            class="p-button-text p-button-rounded text-surface-600 dark:text-surface-400"
+                            class="p-button-text p-button-rounded text-surface-600 dark:text-surface-400 table-action-btn"
                             pTooltip="Bon de commande"
                             tooltipPosition="top"
+                            aria-label="Imprimer le bon de commande"
                             (click)="openDocument(order, $event)">
                         </button>
 
@@ -136,17 +258,19 @@
                             <button
                                 pButton
                                 icon="pi pi-check"
-                                class="p-button-text p-button-rounded p-button-success"
+                                class="p-button-text p-button-rounded p-button-success table-action-btn"
                                 pTooltip="Confirmer la commande"
                                 tooltipPosition="top"
+                                aria-label="Confirmer la commande"
                                 (click)="confirmOrder(order, $event)">
                             </button>
                             <button
                                 pButton
                                 icon="pi pi-times"
-                                class="p-button-text p-button-rounded p-button-danger"
+                                class="p-button-text p-button-rounded p-button-danger table-action-btn"
                                 pTooltip="Annuler la commande"
                                 tooltipPosition="top"
+                                aria-label="Annuler la commande"
                                 (click)="cancelOrder(order, $event)">
                             </button>
                         }
@@ -157,10 +281,19 @@
 
         <ng-template #emptymessage>
             <tr>
-                <td colspan="7" class="text-center py-8 text-surface-500">
-                    <i class="pi pi-shopping-cart text-2xl mb-2 block"></i>
-                    <span class="font-medium block">Aucune commande trouvée</span>
-                    <span class="text-xs">Les commandes passées par les clients apparaîtront ici.</span>
+                <td colspan="7" class="text-center py-12 text-surface-500">
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center mb-3 text-surface-400">
+                            <i class="pi pi-inbox text-xl"></i>
+                        </div>
+                        @if (totalCount() === 0) {
+                            <span class="font-semibold text-surface-800 dark:text-surface-200 block text-base">Aucune commande enregistrée</span>
+                            <span class="text-xs text-surface-500 mt-1">Les commandes passées par les clients apparaîtront ici.</span>
+                        } @else {
+                            <span class="font-semibold text-surface-800 dark:text-surface-200 block text-base">Aucune commande pour ce statut</span>
+                            <span class="text-xs text-surface-500 mt-1">Modifiez le filtre de statut ou ajustez votre recherche.</span>
+                        }
+                    </div>
                 </td>
             </tr>
         </ng-template>

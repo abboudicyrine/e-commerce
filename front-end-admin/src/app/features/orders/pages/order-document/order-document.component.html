@@ -8,6 +8,7 @@
                 icon="pi pi-arrow-left"
                 label="Retour aux commandes"
                 class="p-button-outlined p-button-secondary p-button-sm"
+                aria-label="Retourner à la liste des commandes"
                 (click)="goBack()">
             </button>
             @if (order(); as ord) {
@@ -25,6 +26,7 @@
                 label="Imprimer / Enregistrer PDF"
                 class="p-button-sm print-action-btn"
                 [disabled]="loading() || !!errorMessage()"
+                aria-label="Imprimer le bon de commande"
                 (click)="print()">
             </button>
         </div>
@@ -60,14 +62,14 @@
     <div class="document-wrapper">
         <article class="order-sheet">
             <!-- Header Brand & Title -->
-            <header class="sheet-header">
-                <div class="brand-block">
-                    <h1 class="brand-title">MAISON M</h1>
-                    <p class="brand-subtitle">HAUTE MAROQUINERIE</p>
+            <header class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-widest text-neutral-900 m-0">MAISON M</h1>
+                    <p class="text-xs font-semibold tracking-widest text-[#C6A15B] mt-1 mb-0 uppercase">Gestion Commerciale</p>
                 </div>
-                <div class="title-block">
-                    <h2 class="document-title">BON DE COMMANDE</h2>
-                    <span class="document-ref">{{ reference() }}</span>
+                <div class="text-right">
+                    <h2 class="text-lg font-semibold tracking-wide text-neutral-900 m-0">BON DE COMMANDE</h2>
+                    <span class="block text-sm font-semibold text-neutral-600 font-mono mt-1">{{ reference() }}</span>
                 </div>
             </header>
 
@@ -75,18 +77,18 @@
             <div class="sheet-divider"></div>
 
             <!-- Meta Information Grid -->
-            <section class="sheet-meta-grid">
-                <div class="meta-item">
-                    <span class="meta-label">RÉFÉRENCE</span>
-                    <span class="meta-value font-mono">{{ reference() }}</span>
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3.5 bg-neutral-50 rounded border border-neutral-200 mb-6 text-sm">
+                <div class="flex flex-col gap-1">
+                    <span class="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">RÉFÉRENCE</span>
+                    <span class="text-sm font-semibold font-mono text-neutral-900">{{ reference() }}</span>
                 </div>
-                <div class="meta-item">
-                    <span class="meta-label">DATE DE COMMANDE</span>
-                    <span class="meta-value">{{ ord.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
+                <div class="flex flex-col gap-1">
+                    <span class="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">DATE DE COMMANDE</span>
+                    <span class="text-sm font-medium text-neutral-900">{{ ord.createdAt | date:'dd/MM/yyyy à HH:mm' }}</span>
                 </div>
-                <div class="meta-item">
-                    <span class="meta-label">STATUT</span>
-                    <span class="meta-value status-tag" [ngClass]="'status-' + ord.status.toLowerCase()">
+                <div class="flex flex-col gap-1">
+                    <span class="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">STATUT</span>
+                    <span class="status-tag" [ngClass]="'status-' + ord.status.toLowerCase()">
                         {{ getStatusLabel(ord.status) }}
                     </span>
                 </div>
@@ -94,69 +96,73 @@
 
             <!-- Prominent Banner for CANCELLED orders -->
             @if (ord.status === 'CANCELLED') {
-                <div class="cancelled-banner">
-                    <i class="pi pi-exclamation-circle"></i>
+                <div class="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-800 rounded text-xs font-semibold mb-6">
+                    <i class="pi pi-exclamation-circle text-base text-red-600"></i>
                     <span>COMMANDE ANNULÉE — Ce bon de commande correspond à une commande qui a été annulée.</span>
                 </div>
             }
 
             <!-- Client & Delivery Information -->
-            <section class="sheet-section client-section">
-                <h3 class="section-title">CLIENT & LIVRAISON</h3>
-                <div class="client-grid">
-                    <div class="client-field">
-                        <span class="field-label">Destinataire :</span>
-                        <span class="field-value font-semibold">{{ ord.customerName }}</span>
+            <section class="mb-6">
+                <h3 class="text-xs font-bold tracking-wider uppercase text-neutral-900 pb-1.5 border-b border-neutral-200 mb-3">
+                    CLIENT & LIVRAISON
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 text-sm">
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-xs text-neutral-500">Destinataire :</span>
+                        <span class="font-semibold text-neutral-900">{{ ord.customerName }}</span>
                     </div>
-                    <div class="client-field">
-                        <span class="field-label">Téléphone :</span>
-                        <span class="field-value font-mono">{{ ord.customerPhone }}</span>
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-xs text-neutral-500">Téléphone :</span>
+                        <span class="font-mono text-neutral-900">{{ ord.customerPhone }}</span>
                     </div>
                     @if (ord.customerEmail) {
-                        <div class="client-field">
-                            <span class="field-label">E-mail :</span>
-                            <span class="field-value">{{ ord.customerEmail }}</span>
+                        <div class="flex flex-col gap-0.5">
+                            <span class="text-xs text-neutral-500">E-mail :</span>
+                            <span class="text-neutral-900">{{ ord.customerEmail }}</span>
                         </div>
                     }
-                    <div class="client-field client-address">
-                        <span class="field-label">Adresse de livraison :</span>
-                        <span class="field-value">{{ ord.deliveryAddress }}</span>
+                    <div class="flex flex-col gap-0.5 sm:col-span-2">
+                        <span class="text-xs text-neutral-500">Adresse de livraison :</span>
+                        <span class="text-neutral-900 leading-relaxed">{{ ord.deliveryAddress }}</span>
                     </div>
                     @if (ord.notes) {
-                        <div class="client-field client-notes">
-                            <span class="field-label">Instructions particulières :</span>
-                            <span class="field-value italic">{{ ord.notes }}</span>
+                        <div class="flex flex-col gap-0.5 sm:col-span-2">
+                            <span class="text-xs text-neutral-500">Instructions particulières :</span>
+                            <span class="italic text-neutral-700 bg-neutral-50 p-2 rounded border border-neutral-200 text-xs">{{ ord.notes }}</span>
                         </div>
                     }
                 </div>
             </section>
 
             <!-- Ordered Items Table -->
-            <section class="sheet-section items-section">
-                <h3 class="section-title">ARTICLES COMMANDÉS</h3>
+            <section class="mb-6">
+                <h3 class="text-xs font-bold tracking-wider uppercase text-neutral-900 pb-1.5 border-b border-neutral-200 mb-3">
+                    ARTICLES COMMANDÉS
+                </h3>
                 <table class="items-table">
                     <thead>
                         <tr>
-                            <th class="col-article">Article</th>
-                            <th class="col-pu">Prix unitaire</th>
-                            <th class="col-qty">Quantité</th>
-                            <th class="col-total">Total</th>
+                            <th class="text-left">Article</th>
+                            <th class="text-right">Prix unitaire</th>
+                            <th class="text-center">Quantité</th>
+                            <th class="text-right">Total</th>
                         </tr>
                     </thead>
                     <tbody>
                         @for (item of ord.items; track item.id) {
                             <tr>
-                                <td class="col-article">
-                                    <span class="item-name">{{ item.productName }}</span>
-                                    <span class="item-ref">Réf: #{{ item.productId }}</span>
+                                <td>
+                                    <span class="block font-medium text-neutral-900">{{ item.productName }}</span>
+                                    <span class="block text-xs text-neutral-400 font-mono">Réf: #{{ item.productId }}</span>
                                 </td>
-                                <td class="col-pu font-mono">
+                                <td class="text-right font-mono text-neutral-700">
                                     {{ item.unitPrice | moneyFormat }}
                                 </td>
-                                <td class="col-qty font-mono">
+                                <td class="text-center font-mono text-neutral-900">
                                     {{ item.quantity }}
                                 </td>
-                                <td class="col-total font-mono font-semibold">
+                                <td class="text-right font-mono font-semibold text-neutral-900">
                                     {{ item.lineTotal | moneyFormat }}
                                 </td>
                             </tr>
@@ -166,23 +172,21 @@
             </section>
 
             <!-- Totals & Summary Block -->
-            <section class="sheet-totals">
-                <div class="totals-row">
-                    <span class="totals-label">Nombre total d'articles :</span>
-                    <span class="totals-value font-mono font-medium">{{ totalArticles() }} pièces</span>
+            <section class="flex flex-col items-end gap-1.5 pt-3 border-t border-neutral-200 mb-8">
+                <div class="flex items-center gap-4 text-sm text-neutral-600">
+                    <span>Nombre total d'articles :</span>
+                    <span class="font-mono font-medium text-neutral-900">{{ totalArticles() }} pièces</span>
                 </div>
-                <div class="totals-grand-row">
-                    <span class="grand-label">TOTAL :</span>
-                    <span class="grand-value font-mono font-bold">{{ ord.totalAmount | moneyFormat }}</span>
+                <div class="flex items-baseline gap-4 pt-2 border-t-2 border-neutral-900 mt-1">
+                    <span class="text-sm font-bold text-neutral-900">TOTAL :</span>
+                    <span class="text-xl font-bold font-mono text-neutral-900">{{ ord.totalAmount | moneyFormat }}</span>
                 </div>
             </section>
 
             <!-- Luxury Document Footer -->
-            <footer class="sheet-footer">
-                <div class="footer-divider"></div>
-                <p class="footer-brand">MAISON M</p>
-                <p class="footer-slogan">L'élégance dans le détail</p>
-                <p class="footer-note">
+            <footer class="pt-6 border-t border-neutral-200 text-center">
+                <p class="text-sm font-bold tracking-widest text-neutral-900 m-0">MAISON M</p>
+                <p class="text-xs text-neutral-500 mt-1 mb-0">
                     Document officiel généré depuis le système de gestion Maison M.
                 </p>
             </footer>

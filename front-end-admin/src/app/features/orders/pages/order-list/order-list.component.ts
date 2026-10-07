@@ -51,28 +51,26 @@ export class OrderListComponent implements OnInit {
 
     // Readonly signals delegated from OrdersStore
     readonly orders = this.store.orders;
-    readonly selectedStatus = signal<string>('ALL');
+    readonly selectedStatus = this.store.selectedStatus;
     readonly loading = this.store.loading;
     readonly displayedOrders = this.store.displayedOrders;
+
+    // Real KPI counts from OrdersStore
+    readonly totalCount = this.store.totalOrdersCount;
+    readonly pendingCount = this.store.pendingOrdersCount;
+    readonly confirmedCount = this.store.confirmedOrdersCount;
+    readonly cancelledCount = this.store.cancelledOrdersCount;
 
     // Local UI state for details dialog
     readonly selectedOrder = signal<Order | null>(null);
     readonly detailsDialogVisible = signal<boolean>(false);
 
     readonly statusOptions = [
-        { label: 'Tous les statuts', value: 'ALL' },
+        { label: 'Toutes les commandes', value: 'ALL' },
         { label: 'En attente', value: 'PENDING' },
-        { label: 'Confirmée', value: 'CONFIRMED' },
-        { label: 'Annulée', value: 'CANCELLED' }
+        { label: 'Confirmées', value: 'CONFIRMED' },
+        { label: 'Annulées', value: 'CANCELLED' }
     ];
-
-    constructor() {
-        const origSet = this.selectedStatus.set.bind(this.selectedStatus);
-        this.selectedStatus.set = (val: string) => {
-            origSet(val);
-            this.store.setSelectedStatus(val);
-        };
-    }
 
     ngOnInit(): void {
         this.loadOrders();

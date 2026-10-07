@@ -3,7 +3,11 @@
 }
 
 .order-details-body {
-    color: var(--admin-text);
+    color: var(--admin-text, #211820);
+}
+
+.text-primary {
+    color: var(--admin-brand, #4C1D45);
 }
 
 .info-group {
@@ -14,16 +18,16 @@
 
 .info-label {
     font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--admin-text-muted);
+    font-weight: 600;
+    color: var(--admin-text-muted, #6b7280);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
 .info-value {
-    color: var(--admin-text);
+    color: var(--admin-text, #211820);
 }
 
-.text-primary {
-    color: var(--admin-brand);
+.detail-section-card {
+    transition: border-color 0.15s ease-in-out;
 }

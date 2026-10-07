@@ -11,7 +11,7 @@ import { ConfirmationService } from 'primeng/api';
 import { ToastService } from '@/app/core/ui/toast.service';
 import { StatusBadgeComponent } from '@/app/shared/components/status-badge/status-badge.component';
 import { MoneyFormatPipe } from '@/app/shared/pipes/money-format.pipe';
-import { Order, OrderStatus, getTotalArticleCount } from '../../models/order.model';
+import { Order, OrderStatus, getTotalArticleCount, formatOrderReference } from '../../models/order.model';
 import { OrdersStore } from '../../store/orders.store';
 
 @Component({
@@ -46,6 +46,10 @@ export class OrderDetailsComponent {
 
     getTotalArticles(order?: Order | null): number {
         return getTotalArticleCount(order?.items);
+    }
+
+    getOrderReference(order?: Order | null): string {
+        return formatOrderReference(order);
     }
 
     getStatusSeverity(status?: OrderStatus): 'warn' | 'success' | 'danger' {

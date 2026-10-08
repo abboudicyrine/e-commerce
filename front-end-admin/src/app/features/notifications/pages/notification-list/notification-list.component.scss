@@ -2,97 +2,88 @@
     display: block;
 }
 
-.filter-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.75rem;
-    border: none;
-    background: transparent;
-    border-radius: var(--app-radius-xs);
-    font-size: 0.825rem;
-    font-weight: 500;
-    color: var(--admin-text-muted);
-    cursor: pointer;
-    transition: all var(--app-transition);
+.text-primary {
+    color: var(--admin-brand, #4C1D45);
+}
 
-    &.active {
-        background-color: var(--admin-surface);
-        color: var(--admin-brand);
-        font-weight: 600;
-    }
+.bg-primary\/10 {
+    background-color: rgba(76, 29, 69, 0.1);
+}
 
-    .count-pill {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 1.25rem;
-        height: 1.25rem;
-        padding: 0 0.35rem;
-        border-radius: var(--app-radius-full);
-        background-color: var(--admin-border);
-        color: var(--admin-text);
-        font-size: 0.7rem;
-        font-weight: 600;
+.hover\:bg-primary\/10:hover {
+    background-color: rgba(76, 29, 69, 0.1);
+}
 
-        &.unread {
-            background-color: var(--admin-brand-soft);
-            color: var(--admin-brand);
-        }
+.notifications-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 0.875rem;
+
+    @media (min-width: 640px) {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-.notification-row {
+.kpi-card {
+    background-color: var(--admin-surface, #ffffff);
+    border: 1px solid var(--admin-border, #e5e7eb);
+    border-radius: var(--app-radius-md, 8px);
+    padding: 0.875rem 1rem;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--admin-border);
+    gap: 0.875rem;
     cursor: pointer;
-    transition: background-color var(--app-transition);
-
-    &:last-child {
-        border-bottom: none;
-    }
+    transition: all 0.15s ease-in-out;
+    outline: none;
 
     &:hover {
-        background-color: var(--admin-surface-muted);
+        border-color: var(--admin-brand, #4C1D45);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     }
 
-    &.unread {
-        background-color: rgba(198, 161, 91, 0.04);
+    &:focus-visible {
+        outline: 2px solid var(--admin-brand, #4C1D45);
+        outline-offset: 2px;
+    }
+
+    &.active {
+        border-color: var(--admin-brand, #4C1D45);
+        background-color: rgba(76, 29, 69, 0.02);
+        box-shadow: 0 0 0 1px var(--admin-brand, #4C1D45);
+    }
+
+    &.kpi-card-alert {
+        border-left: 3px solid #b45309;
     }
 }
 
-.unread-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--app-radius-full);
-    background-color: var(--admin-accent);
-}
+.filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--surface-600, #4b5563);
+    background-color: var(--surface-100, #f3f4f6);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
 
-.notif-ref {
-    font-family: var(--font-mono, monospace);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--app-radius-xs);
-    background-color: var(--admin-bg);
-    border: 1px solid var(--admin-border);
-    color: var(--admin-brand);
-}
-
-.notif-status-badge {
-    font-size: 0.65rem;
-    font-weight: 600;
-    padding: 0.1rem 0.4rem;
-    border-radius: var(--app-radius-xs);
-    background-color: var(--admin-accent-soft);
-    color: var(--admin-accent);
-    text-transform: uppercase;
-
-    &.read {
-        background-color: var(--admin-bg);
-        color: var(--admin-text-muted);
+    &:hover {
+        background-color: var(--surface-200, #e5e7eb);
+        color: var(--surface-900, #111827);
     }
+
+    &.active {
+        background-color: var(--admin-brand, #4C1D45);
+        color: #ffffff;
+        font-weight: 600;
+    }
+}
+
+.table-action-btn {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
 }

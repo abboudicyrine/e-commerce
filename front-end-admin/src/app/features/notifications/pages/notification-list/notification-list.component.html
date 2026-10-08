@@ -1,41 +1,90 @@
 <app-page-header
+    eyebrow="COMMUNICATION"
     title="Notifications"
-    subtitle="Retrouvez l'ensemble des notifications Maison M."
-    [items]="[{ label: 'Communication' }, { label: 'Notifications' }]">
+    subtitle="Historique des alertes administratives et notifications d'activité Maison M."
+    [items]="[{ label: 'Notifications' }]">
 </app-page-header>
 
+<!-- Operational KPI Summary Grid -->
+<div class="notifications-kpi-grid mb-4">
+    <!-- Card 1: Total -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedFilter() === 'ALL'"
+        (click)="setFilter('ALL')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="setFilter('ALL')"
+        aria-label="Filtrer toutes les notifications">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
+            <i class="pi pi-bell"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Total Notifications</span>
+            <span class="text-xl font-bold font-mono mt-0.5">{{ totalCount() }}</span>
+        </div>
+    </div>
+
+    <!-- Card 2: Non lues -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedFilter() === 'UNREAD'"
+        [class.kpi-card-alert]="unreadCount() > 0"
+        (click)="setFilter('UNREAD')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="setFilter('UNREAD')"
+        aria-label="Filtrer les notifications non lues">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
+            <i class="pi pi-envelope"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Non lues</span>
+                @if (unreadCount() > 0) {
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 uppercase tracking-wider">À traiter</span>
+                }
+            </div>
+            <span class="text-xl font-bold font-mono text-amber-700 dark:text-amber-400 mt-0.5">{{ unreadCount() }}</span>
+        </div>
+    </div>
+</div>
+
 <div class="card p-0 overflow-hidden">
-    <!-- Toolbar & Filtres -->
-    <div class="flex items-center justify-between flex-wrap gap-4 p-4 border-b border-[var(--admin-border)] bg-[var(--admin-surface)]">
-        <div class="inline-flex items-center gap-2 bg-[var(--admin-bg)] p-1 rounded-[var(--app-radius-sm)] border border-[var(--admin-border)]">
+    <!-- Toolbar with filter pills, mark all read & refresh -->
+    <div class="table-toolbar flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-surface-200 dark:border-surface-800">
+        <!-- Status Filter Tabs / Chips -->
+        <div class="status-filters flex items-center flex-wrap gap-1.5" role="tablist" aria-label="Filtres de notification">
             <button
                 type="button"
-                class="filter-tab"
+                class="filter-pill"
                 [class.active]="selectedFilter() === 'ALL'"
-                (click)="setFilter('ALL')">
+                (click)="setFilter('ALL')"
+                aria-label="Afficher toutes les notifications">
                 <span>Toutes</span>
-                <span class="count-pill">{{ totalCount() }}</span>
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ totalCount() }}</span>
             </button>
             <button
                 type="button"
-                class="filter-tab"
+                class="filter-pill"
                 [class.active]="selectedFilter() === 'UNREAD'"
-                (click)="setFilter('UNREAD')">
+                (click)="setFilter('UNREAD')"
+                aria-label="Afficher les notifications non lues">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 <span>Non lues</span>
-                @if (unreadCount() > 0) {
-                    <span class="count-pill unread">{{ unreadCount() }}</span>
-                }
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ unreadCount() }}</span>
             </button>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
             @if (unreadCount() > 0) {
                 <button
                     pButton
                     type="button"
-                    icon="pi pi-check"
+                    icon="pi pi-check-circle"
                     label="Tout marquer comme lu"
-                    class="p-button-outlined p-button-secondary whitespace-nowrap mark-all-btn"
+                    class="p-button-outlined p-button-secondary p-button-sm whitespace-nowrap"
+                    aria-label="Marquer toutes les notifications comme lues"
                     (click)="markAllAsRead()">
                 </button>
             }
@@ -47,71 +96,87 @@
                 label="Actualiser"
                 class="p-button-outlined p-button-secondary whitespace-nowrap"
                 [loading]="loading()"
+                aria-label="Actualiser les notifications"
                 (click)="loadNotifications()">
             </button>
         </div>
     </div>
 
-    <!-- Liste des notifications -->
-    <div class="bg-[var(--admin-surface)]">
+    <!-- Notification List Rows -->
+    <div class="bg-surface-0 dark:bg-surface-900 divide-y divide-surface-200 dark:divide-surface-800">
         @if (displayedNotifications().length === 0) {
-            <div class="flex flex-col items-center justify-center py-16 px-6 text-center text-[var(--admin-text-muted)]">
-                <i class="pi pi-bell-slash text-3xl mb-3 opacity-40"></i>
-                <span class="text-base font-semibold text-[var(--admin-text)] mb-1">
+            <div class="flex flex-col items-center justify-center py-16 px-6 text-center text-surface-500">
+                <div class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center mb-3 text-surface-400">
+                    <i class="pi pi-bell-slash text-xl"></i>
+                </div>
+                <span class="text-base font-semibold text-surface-800 dark:text-surface-200 mb-1">
                     {{ selectedFilter() === 'UNREAD' ? 'Toutes les notifications sont lues' : 'Aucune notification' }}
                 </span>
-                <span class="text-xs max-w-sm leading-relaxed">
+                <span class="text-xs text-surface-500 max-w-sm leading-relaxed">
                     {{ selectedFilter() === 'UNREAD' ? 'Vous êtes à jour dans vos notifications.' : "L'historique des notifications Maison M apparaîtra ici." }}
                 </span>
             </div>
         } @else {
             @for (notif of displayedNotifications(); track notif.id) {
                 <div
-                    class="notification-row"
-                    [class.unread]="!notif.read"
+                    class="notification-row flex items-start sm:items-center gap-3.5 p-4 transition-colors cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-800/40"
+                    [class.bg-amber-500/5]="!notif.read"
                     (click)="onNotificationClick(notif)">
                     <!-- Dot status indicator -->
-                    <div class="w-3 flex items-center justify-center">
+                    <div class="w-2.5 pt-1 sm:pt-0 flex items-center justify-center shrink-0">
                         @if (!notif.read) {
-                            <span class="unread-dot" title="Non lue"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#C6A15B] shrink-0" title="Non lue"></span>
                         }
                     </div>
 
-                    <!-- Icon -->
-                    <div class="w-10 h-10 rounded-[var(--app-radius-md)] bg-[var(--admin-brand-soft)] text-[var(--admin-brand)] flex items-center justify-center shrink-0">
-                        <i class="pi pi-shopping-cart text-base"></i>
+                    <!-- Icon box -->
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-primary/10 text-primary">
+                        <i class="pi pi-shopping-bag text-base"></i>
                     </div>
 
                     <!-- Main details -->
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-3 flex-wrap mb-1">
-                            <span class="text-sm font-semibold text-[var(--admin-text)]" [class.font-bold]="!notif.read">{{ notif.title }}</span>
+                        <div class="flex items-center gap-2.5 flex-wrap mb-1">
+                            <span class="text-sm font-semibold text-surface-900 dark:text-surface-0" [class.font-bold]="!notif.read">
+                                {{ notif.title }}
+                            </span>
                             @if (notif.orderReference) {
-                                <span class="notif-ref">{{ notif.orderReference }}</span>
+                                <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-primary border border-surface-200 dark:border-surface-700">
+                                    {{ notif.orderReference }}
+                                </span>
                             }
-                            <span class="notif-status-badge" [class.read]="notif.read">
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full font-mono"
+                                [class.bg-amber-100]="!notif.read"
+                                [class.text-amber-800]="!notif.read"
+                                [class.dark:bg-amber-950]="!notif.read"
+                                [class.dark:text-amber-300]="!notif.read"
+                                [class.bg-surface-100]="notif.read"
+                                [class.text-surface-500]="notif.read"
+                                [class.dark:bg-surface-800]="notif.read">
                                 {{ notif.read ? 'Lue' : 'Nouvelle' }}
                             </span>
                         </div>
-                        <p class="m-0 mb-1.5 text-xs text-[var(--admin-text-muted)] leading-relaxed" [class.text-[var(--admin-text)]]="!notif.read" [class.font-medium]="!notif.read">
+                        <p class="m-0 mb-1.5 text-xs text-surface-600 dark:text-surface-400 leading-relaxed" [class.text-surface-900]="!notif.read" [class.font-medium]="!notif.read">
                             {{ notif.message }}
                         </p>
-                        <div class="flex items-center gap-1.5 text-xs text-[var(--admin-text-muted)]">
-                            <i class="pi pi-clock text-[11px]"></i>
+                        <div class="flex items-center gap-1.5 text-xs text-surface-500">
+                            <i class="pi pi-clock text-[11px] text-surface-400"></i>
                             <span>{{ notif.createdAt | date:'dd/MM/yyyy · HH:mm' }}</span>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex items-center gap-2 shrink-0" (click)="$event.stopPropagation()">
+                    <div class="flex items-center gap-1.5 shrink-0 self-center" (click)="$event.stopPropagation()">
                         @if (!notif.read) {
                             <button
                                 pButton
                                 type="button"
                                 icon="pi pi-check"
-                                class="p-button-text p-button-rounded"
+                                class="p-button-text p-button-rounded table-action-btn"
                                 pTooltip="Marquer comme lue"
                                 tooltipPosition="top"
+                                aria-label="Marquer comme lue"
                                 (click)="markAsRead(notif, $event)">
                             </button>
                         }
@@ -120,8 +185,9 @@
                                 pButton
                                 type="button"
                                 icon="pi pi-arrow-right"
-                                label="Voir la commande"
-                                class="p-button-text p-button-sm text-[var(--admin-brand)] font-medium hover:bg-[var(--admin-brand-soft)]"
+                                label="Voir commande"
+                                class="p-button-text p-button-sm text-primary font-medium hover:bg-primary/10"
+                                aria-label="Voir la commande associée"
                                 (click)="onNotificationClick(notif)">
                             </button>
                         }

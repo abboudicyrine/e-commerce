@@ -1,65 +1,72 @@
 <app-page-header
+    eyebrow="COMMERCE"
     title="Ventes"
-    subtitle="Suivez les performances commerciales de Maison M."
+    subtitle="Suivi opérationnel des ventes confirmées et indicateurs financiers Maison M."
     [items]="[{ label: 'Ventes' }]">
 </app-page-header>
 
 <!-- Period Filter Toolbar -->
-<div class="sales-filter-card mb-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="card p-3.5 mb-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <!-- Quick Preset Filter Buttons -->
-        <div class="flex items-center flex-wrap gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-surface-500 mr-1">
+        <div class="flex items-center flex-wrap gap-1.5" role="tablist" aria-label="Filtres par période">
+            <span class="text-xs font-semibold uppercase tracking-wider text-surface-500 mr-1.5">
                 Période :
             </span>
             <button
                 type="button"
-                class="period-btn"
+                class="filter-pill"
                 [class.active]="selectedPeriod() === 'ALL'"
+                aria-label="Toutes les périodes"
                 (click)="selectPeriod('ALL')">
                 Toutes
             </button>
             <button
                 type="button"
-                class="period-btn"
+                class="filter-pill"
                 [class.active]="selectedPeriod() === 'TODAY'"
+                aria-label="Aujourd'hui"
                 (click)="selectPeriod('TODAY')">
                 Aujourd'hui
             </button>
             <button
                 type="button"
-                class="period-btn"
+                class="filter-pill"
                 [class.active]="selectedPeriod() === 'LAST_7_DAYS'"
+                aria-label="7 derniers jours"
                 (click)="selectPeriod('LAST_7_DAYS')">
                 7 jours
             </button>
             <button
                 type="button"
-                class="period-btn"
+                class="filter-pill"
                 [class.active]="selectedPeriod() === 'LAST_30_DAYS'"
+                aria-label="30 derniers jours"
                 (click)="selectPeriod('LAST_30_DAYS')">
                 30 jours
             </button>
             <button
                 type="button"
-                class="period-btn"
+                class="filter-pill"
                 [class.active]="selectedPeriod() === 'CUSTOM'"
+                aria-label="Période personnalisée"
                 (click)="selectPeriod('CUSTOM')">
-                <i class="pi pi-calendar text-xs mr-1"></i>
-                Personnalisée
+                <i class="pi pi-calendar text-xs"></i>
+                <span>Personnalisée</span>
             </button>
         </div>
 
         <!-- Custom Date Range Picker (shown when CUSTOM is selected) -->
         @if (selectedPeriod() === 'CUSTOM') {
-            <div class="custom-date-range flex items-center flex-wrap gap-2.5">
+            <div class="flex items-center flex-wrap gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-surface-200 dark:border-surface-700">
                 <div class="flex items-center gap-1.5">
                     <label class="text-xs text-surface-600 dark:text-surface-400 font-medium">Du :</label>
                     <input
                         type="date"
                         class="date-input"
                         [ngModel]="customStartDate()"
-                        (ngModelChange)="customStartDate.set($event)" />
+                        (ngModelChange)="customStartDate.set($event)"
+                        aria-label="Date de début" />
                 </div>
                 <div class="flex items-center gap-1.5">
                     <label class="text-xs text-surface-600 dark:text-surface-400 font-medium">Au :</label>
@@ -67,14 +74,16 @@
                         type="date"
                         class="date-input"
                         [ngModel]="customEndDate()"
-                        (ngModelChange)="customEndDate.set($event)" />
+                        (ngModelChange)="customEndDate.set($event)"
+                        aria-label="Date de fin" />
                 </div>
                 <button
                     type="button"
                     pButton
                     label="Appliquer"
                     icon="pi pi-check"
-                    class="p-button-sm p-button-primary apply-btn"
+                    class="p-button-sm p-button-primary"
+                    aria-label="Appliquer la plage personnalisée"
                     (click)="applyCustomPeriod()">
                 </button>
             </div>
@@ -82,116 +91,133 @@
     </div>
 </div>
 
-<!-- KPI Cards Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Financial KPI Cards Grid -->
+<div class="sales-kpi-grid mb-4">
     <!-- Chiffre d'Affaires (Revenue) -->
-    <div class="sales-kpi-card">
-        <div class="kpi-info">
-            <span class="kpi-label">Chiffre d'affaires</span>
-            <div class="kpi-value text-primary">
-                {{ stats().revenue | number:'1.3-3' }} <span class="kpi-currency">DT</span>
-            </div>
-            <span class="kpi-sub">Total ventes confirmées</span>
-        </div>
-        <div class="kpi-icon-box kpi-gold">
+    <div class="kpi-card">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-[#C6A15B]/15 text-[#C6A15B]">
             <i class="pi pi-wallet"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Chiffre d'affaires</span>
+            <span class="text-xl font-bold font-mono text-primary mt-0.5">
+                {{ stats().revenue | moneyFormat }}
+            </span>
+            <span class="text-[11px] text-surface-400 mt-0.5">Total ventes confirmées</span>
         </div>
     </div>
 
     <!-- Nombre de Ventes -->
-    <div class="sales-kpi-card">
-        <div class="kpi-info">
-            <span class="kpi-label">Ventes</span>
-            <div class="kpi-value">
-                {{ stats().salesCount }}
-            </div>
-            <span class="kpi-sub">Commandes confirmées</span>
-        </div>
-        <div class="kpi-icon-box kpi-success">
+    <div class="kpi-card">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
             <i class="pi pi-check-circle"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Ventes</span>
+            <span class="text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">
+                {{ stats().salesCount }}
+            </span>
+            <span class="text-[11px] text-surface-400 mt-0.5">Commandes confirmées</span>
         </div>
     </div>
 
     <!-- Articles Vendus -->
-    <div class="sales-kpi-card">
-        <div class="kpi-info">
-            <span class="kpi-label">Articles vendus</span>
-            <div class="kpi-value">
-                {{ stats().itemsSold }}
-            </div>
-            <span class="kpi-sub">Unités totales vendues</span>
-        </div>
-        <div class="kpi-icon-box kpi-info-box">
+    <div class="kpi-card">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
             <i class="pi pi-box"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Articles vendus</span>
+            <span class="text-xl font-bold font-mono mt-0.5">
+                {{ stats().itemsSold }}
+            </span>
+            <span class="text-[11px] text-surface-400 mt-0.5">Unités totales vendues</span>
         </div>
     </div>
 
     <!-- Panier Moyen -->
-    <div class="sales-kpi-card">
-        <div class="kpi-info">
-            <span class="kpi-label">Panier moyen</span>
-            <div class="kpi-value">
-                {{ stats().averageOrderValue | number:'1.3-3' }} <span class="kpi-currency">DT</span>
-            </div>
-            <span class="kpi-sub">Par commande confirmée</span>
-        </div>
-        <div class="kpi-icon-box kpi-accent">
+    <div class="kpi-card">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
             <i class="pi pi-shopping-bag"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Panier moyen</span>
+            <span class="text-xl font-bold font-mono text-amber-700 dark:text-amber-400 mt-0.5">
+                {{ stats().averageOrderValue | moneyFormat }}
+            </span>
+            <span class="text-[11px] text-surface-400 mt-0.5">Par commande confirmée</span>
         </div>
     </div>
 </div>
 
-<!-- Sales History Table Section -->
-<div class="sales-table-card">
+<!-- Sales History Table Card -->
+<div class="card p-0 overflow-hidden">
+    <!-- Toolbar with counter, search & refresh -->
+    <div class="table-toolbar flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-surface-200 dark:border-surface-800">
+        <div class="flex items-center gap-2">
+            <i class="pi pi-receipt text-primary text-base"></i>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-surface-900 dark:text-surface-0 m-0">
+                Historique des ventes
+            </h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400 font-semibold font-mono">
+                {{ sales().length }}
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <!-- Global Search -->
+            <p-iconfield class="w-full sm:w-auto flex-1 sm:flex-initial">
+                <p-inputicon class="pi pi-search text-surface-400" />
+                <input
+                    pInputText
+                    type="text"
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                    placeholder="Rechercher référence, client..."
+                    class="w-full sm:w-64"
+                    aria-label="Rechercher une vente par référence ou client" />
+            </p-iconfield>
+
+            <!-- Refresh Button -->
+            <button
+                pButton
+                icon="pi pi-refresh"
+                label="Actualiser"
+                class="p-button-outlined p-button-secondary whitespace-nowrap"
+                [loading]="loading()"
+                aria-label="Actualiser les ventes"
+                (click)="loadData()">
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
     <p-table
         #dt
         [value]="sales()"
         [rows]="10"
         [paginator]="true"
         [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} ventes"
         [loading]="loading()"
         [globalFilterFields]="['reference', 'customerName', 'customerPhone', 'id']"
-        [tableStyle]="{ 'min-width': '52rem' }"
         styleClass="p-datatable-sm"
-        rowHover="true">
-
-        <ng-template #caption>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <i class="pi pi-receipt text-primary text-lg"></i>
-                    <h3 class="text-base font-semibold uppercase tracking-wider text-surface-900 dark:text-surface-0 m-0">
-                        Historique des ventes
-                    </h3>
-                    <span class="text-xs px-2 py-0.5 rounded-full bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400 font-semibold font-mono">
-                        {{ sales().length }}
-                    </span>
-                </div>
-
-                <!-- Global Search Input -->
-                <p-iconfield iconPosition="left">
-                    <p-inputicon styleClass="pi pi-search" />
-                    <input
-                        pInputText
-                        type="text"
-                        (input)="dt.filterGlobal($any($event.target).value, 'contains')"
-                        placeholder="Rechercher référence, client..."
-                        class="w-full sm:w-64" />
-                </p-iconfield>
-            </div>
-        </ng-template>
+        [rowHover]="true"
+        dataKey="id"
+        responsiveLayout="scroll">
 
         <ng-template #header>
             <tr>
                 <th pSortableColumn="reference" style="width: 18%">
                     Référence <p-sortIcon field="reference" />
                 </th>
-                <th pSortableColumn="customerName" style="width: 22%">
+                <th pSortableColumn="customerName" style="width: 24%">
                     Client <p-sortIcon field="customerName" />
                 </th>
                 <th style="width: 16%">
                     Téléphone
                 </th>
-                <th pSortableColumn="confirmedAt" style="width: 18%">
+                <th pSortableColumn="confirmedAt" style="width: 16%">
                     Date de vente <p-sortIcon field="confirmedAt" />
                 </th>
                 <th pSortableColumn="totalQuantity" style="width: 10%; text-align: center">
@@ -200,14 +226,14 @@
                 <th pSortableColumn="total" style="width: 14%; text-align: right">
                     Total <p-sortIcon field="total" />
                 </th>
-                <th style="width: 8%; text-align: center">
+                <th style="width: 80px; text-align: center">
                     Action
                 </th>
             </tr>
         </ng-template>
 
         <ng-template #body let-sale>
-            <tr class="cursor-pointer" (click)="viewOrderDetails(sale)">
+            <tr class="cursor-pointer hover:bg-surface-50 dark:hover:bg-surface-900/40" (click)="viewOrderDetails(sale)">
                 <td>
                     <span class="font-mono font-semibold text-primary">
                         {{ sale.reference }}
@@ -219,18 +245,18 @@
                     </span>
                 </td>
                 <td>
-                    <span class="text-xs text-surface-600 dark:text-surface-400 font-mono flex items-center gap-1.5">
-                        <i class="pi pi-phone text-[10px]"></i>
+                    <span class="text-xs text-surface-500 font-mono flex items-center gap-1.5">
+                        <i class="pi pi-phone text-[10px] text-surface-400"></i>
                         {{ sale.customerPhone }}
                     </span>
                 </td>
                 <td>
                     @if (sale.confirmedAt) {
                         <div class="flex flex-col">
-                            <span class="text-sm text-surface-900 dark:text-surface-0">
+                            <span class="text-sm text-surface-900 dark:text-surface-0 font-medium">
                                 {{ sale.confirmedAt | date:'dd/MM/yyyy' }}
                             </span>
-                            <span class="text-xs text-surface-500">
+                            <span class="text-xs text-surface-500 font-mono">
                                 {{ sale.confirmedAt | date:'HH:mm' }}
                             </span>
                         </div>
@@ -244,7 +270,7 @@
                     </span>
                 </td>
                 <td class="text-right">
-                    <span class="font-semibold text-surface-900 dark:text-surface-0">
+                    <span class="font-semibold text-surface-900 dark:text-surface-0 font-mono">
                         {{ sale.total | moneyFormat }}
                     </span>
                 </td>
@@ -253,10 +279,10 @@
                         pButton
                         type="button"
                         icon="pi pi-eye"
-                        label="Voir"
-                        class="p-button-text p-button-sm p-button-rounded see-btn"
-                        pTooltip="Voir les détails de la vente"
-                        tooltipPosition="left"
+                        class="p-button-text p-button-rounded table-action-btn"
+                        pTooltip="Voir les détails de la commande"
+                        tooltipPosition="top"
+                        aria-label="Voir les détails de la commande"
                         (click)="viewOrderDetails(sale)">
                     </button>
                 </td>
@@ -265,11 +291,13 @@
 
         <ng-template #emptymessage>
             <tr>
-                <td colspan="7" class="text-center py-12">
-                    <div class="flex flex-col items-center justify-center text-surface-500">
-                        <i class="pi pi-chart-line text-4xl mb-3 text-surface-400"></i>
-                        <span class="font-medium text-base mb-1">Aucune vente enregistrée</span>
-                        <span class="text-xs">Aucune commande confirmée trouvée pour la période sélectionnée.</span>
+                <td colspan="7" class="text-center py-12 text-surface-500">
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center mb-3 text-surface-400">
+                            <i class="pi pi-chart-line text-xl"></i>
+                        </div>
+                        <span class="font-semibold text-surface-800 dark:text-surface-200 block text-base">Aucune vente enregistrée</span>
+                        <span class="text-xs text-surface-500 mt-1">Aucune commande confirmée trouvée pour la période sélectionnée.</span>
                     </div>
                 </td>
             </tr>

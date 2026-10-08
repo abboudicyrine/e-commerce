@@ -62,7 +62,7 @@ export class StockListComponent implements OnInit {
     // Readonly signals delegated from StockStore
     readonly products = this.store.products;
     readonly loading = this.store.loading;
-    readonly selectedStatus = signal<StockStatus>('ALL');
+    readonly selectedStatus = this.store.selectedStatus;
     readonly movements = this.store.movements;
     readonly loadingMovements = this.store.loadingMovements;
     readonly submittingAction = this.store.submittingAction;
@@ -99,14 +99,6 @@ export class StockListComponent implements OnInit {
         if (formVal === null || formVal === undefined || isNaN(formVal)) return 0;
         return Number(formVal) - prod.stockQuantity;
     });
-
-    constructor() {
-        const origSet = this.selectedStatus.set.bind(this.selectedStatus);
-        this.selectedStatus.set = (val: StockStatus) => {
-            origSet(val);
-            this.store.setSelectedStatus(val);
-        };
-    }
 
     ngOnInit(): void {
         this.initForms();

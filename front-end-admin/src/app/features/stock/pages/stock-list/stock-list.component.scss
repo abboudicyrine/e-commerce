@@ -1,3 +1,80 @@
 :host {
     display: block;
 }
+
+.text-primary {
+    color: var(--admin-brand, #4C1D45);
+}
+
+.stock-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.875rem;
+
+    @media (min-width: 992px) {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.kpi-card {
+    background-color: var(--admin-surface, #ffffff);
+    border: 1px solid var(--admin-border, #e5e7eb);
+    border-radius: var(--app-radius-md, 8px);
+    padding: 0.875rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    outline: none;
+
+    &:hover {
+        border-color: var(--admin-brand, #4C1D45);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-brand, #4C1D45);
+        outline-offset: 2px;
+    }
+
+    &.active {
+        border-color: var(--admin-brand, #4C1D45);
+        background-color: rgba(76, 29, 69, 0.02);
+        box-shadow: 0 0 0 1px var(--admin-brand, #4C1D45);
+    }
+
+    &.kpi-card-alert {
+        border-left: 3px solid #b45309;
+    }
+
+    &.kpi-card-danger {
+        border-left: 3px solid #be123c;
+    }
+}
+
+.filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--surface-600, #4b5563);
+    background-color: var(--surface-100, #f3f4f6);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+
+    &:hover {
+        background-color: var(--surface-200, #e5e7eb);
+        color: var(--surface-900, #111827);
+    }
+
+    &.active {
+        background-color: var(--admin-brand, #4C1D45);
+        color: #ffffff;
+        font-weight: 600;
+    }
+}

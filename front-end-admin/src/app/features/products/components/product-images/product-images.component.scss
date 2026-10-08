@@ -2,78 +2,74 @@
     display: block;
 }
 
-.upload-section {
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--admin-border);
+:host ::ng-deep {
+    .p-dialog .p-dialog-header {
+        padding: 1.25rem 1.5rem !important;
+    }
+
+    .main-image-tag {
+        background: #C6A15B !important;
+        color: #ffffff !important;
+        font-size: 0.6875rem !important;
+        font-weight: 600 !important;
+        padding: 0.15rem 0.45rem !important;
+        border-radius: 4px !important;
+    }
+
+    .p-image-preview-mask {
+        opacity: 0 !important;
+        background: transparent !important;
+        cursor: pointer !important;
+
+        .p-image-preview-icon {
+            display: none !important;
+        }
+    }
 }
 
 .image-card {
-    background-color: var(--admin-surface);
-    border: 1px solid var(--admin-border);
-    border-radius: var(--app-radius-sm);
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    display: flex;
-    flex-direction: column;
+    transition: border-color 0.15s ease;
 
     &:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-        border-color: var(--admin-brand);
+        border-color: #4C1D45;
     }
 
-    &.main-card {
-        border-color: var(--admin-accent);
-        box-shadow: 0 0 0 1px var(--admin-accent);
+    &.is-main {
+        border-color: #C6A15B !important;
     }
 }
 
-.image-preview-wrapper {
-    position: relative;
-    width: 100%;
-    height: 180px;
-    background-color: var(--admin-bg);
-    overflow: hidden;
+.card-action-btn {
+    width: 1.875rem !important;
+    height: 1.875rem !important;
+    padding: 0 !important;
+    color: #746B72 !important;
+
+    &:enabled:hover {
+        background: rgba(76, 29, 69, 0.08) !important;
+        color: #4C1D45 !important;
+    }
+
+    &.is-active-main {
+        color: #4C1D45 !important;
+        background: rgba(76, 29, 69, 0.12) !important;
+        opacity: 1 !important;
+        cursor: default !important;
+    }
+
+    &.action-delete:enabled:hover {
+        color: #DC2626 !important;
+        background: rgba(220, 38, 38, 0.08) !important;
+    }
 }
 
-.image-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
+@media (max-width: 640px) {
+    :host ::ng-deep .p-dialog .p-dialog-header {
+        padding: 1rem !important;
+    }
 
-.badges-overlay {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    right: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    pointer-events: none;
-}
-
-.order-badge {
-    background: rgba(24, 21, 23, 0.75);
-    color: #ffffff;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: var(--app-radius-xs, 4px);
-    backdrop-filter: blur(4px);
-    margin-left: auto;
-}
-
-.image-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 10px;
-    border-top: 1px solid var(--admin-border);
-    background-color: var(--admin-surface);
-}
-
-.empty-state-box {
-    background-color: var(--admin-bg);
-    border-color: var(--admin-border);
+    .card-action-btn {
+        width: 44px !important;
+        height: 44px !important;
+    }
 }

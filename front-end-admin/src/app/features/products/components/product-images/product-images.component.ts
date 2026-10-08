@@ -7,6 +7,8 @@ import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { ImageModule } from 'primeng/image';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 
 import { ToastService } from '@/app/core/ui/toast.service';
@@ -26,6 +28,8 @@ import { MediaUrlPipe } from '@/app/shared/pipes/media-url.pipe';
         TagModule,
         TooltipModule,
         ProgressBarModule,
+        ImageModule,
+        ConfirmDialogModule,
         MediaUrlPipe
     ],
     templateUrl: './product-images.component.html',

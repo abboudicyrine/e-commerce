@@ -36,6 +36,7 @@ public class OrderMapper {
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .confirmedAt(entity.getConfirmedAt())
+                .deliveredAt(entity.getDeliveredAt())
                 .items(items)
                 .build();
     }

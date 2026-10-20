@@ -1,4 +1,4 @@
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
 
 export interface OrderItem {
     id: number;
@@ -20,6 +20,8 @@ export interface Order {
     totalAmount: number;
     createdAt: string;
     updatedAt: string;
+    confirmedAt?: string | null;
+    deliveredAt?: string | null;
     items: OrderItem[];
 }
 

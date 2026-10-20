@@ -425,6 +425,8 @@ export class DashboardComponent implements OnInit {
                 return 'En attente';
             case 'CONFIRMED':
                 return 'Confirmée';
+            case 'DELIVERED':
+                return 'Livrée';
             case 'CANCELLED':
                 return 'Annulée';
             default:
@@ -432,12 +434,14 @@ export class DashboardComponent implements OnInit {
         }
     }
 
-    getOrderStatusSeverity(status: OrderStatus): 'warn' | 'success' | 'danger' {
+    getOrderStatusSeverity(status: OrderStatus): 'warn' | 'success' | 'danger' | 'info' {
         switch (status) {
             case 'PENDING':
                 return 'warn';
             case 'CONFIRMED':
                 return 'success';
+            case 'DELIVERED':
+                return 'info';
             case 'CANCELLED':
                 return 'danger';
             default:

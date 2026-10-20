@@ -25,4 +25,8 @@ export class OrderService extends BaseApiService {
     cancel(id: number): Observable<ApiResponse<Order>> {
         return this.put<ApiResponse<Order>>(`${this.endpoint}/${id}/cancel`);
     }
+
+    deliver(id: number): Observable<ApiResponse<Order>> {
+        return this.post<ApiResponse<Order>>(`${this.endpoint}/${id}/deliver`, {});
+    }
 }

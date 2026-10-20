@@ -74,6 +74,8 @@ export class OrderDocumentComponent implements OnInit {
         switch (status) {
             case 'CONFIRMED':
                 return 'Confirmée';
+            case 'DELIVERED':
+                return 'Livrée';
             case 'CANCELLED':
                 return 'Annulée';
             case 'PENDING':

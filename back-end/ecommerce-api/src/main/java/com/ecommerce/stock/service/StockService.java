@@ -185,7 +185,7 @@ public class StockService {
     }
 
     @Transactional
-    public void recordOrderOutMovement(Product product, Order order, int quantityDeducted, int stockBefore, int stockAfter) {
+    public void recordOrderDeliveryMovement(Product product, Order order, int quantityDeducted, int stockBefore, int stockAfter) {
         if (product == null || quantityDeducted <= 0) {
             return;
         }
@@ -202,13 +202,25 @@ public class StockService {
                 .stockAfter(stockAfter)
                 .order(order)
                 .orderReference(orderRef)
-                .reason("Confirmation commande " + orderRef)
+                .reason("Livraison commande " + orderRef)
                 .build();
 
         stockMovementRepository.save(movement);
     }
 
+    @Transactional
+    public void recordOrderOutMovement(Product product, Order order, int quantityDeducted, int stockBefore, int stockAfter) {
+        recordOrderDeliveryMovement(product, order, quantityDeducted, stockBefore, stockAfter);
+    }
+
     public boolean hasMovements(Long productId) {
         return stockMovementRepository.existsByProductId(productId);
+    }
+
+    public boolean hasOrderOutMovement(Long orderId) {
+        if (orderId == null) {
+            return false;
+        }
+        return stockMovementRepository.existsByOrderIdAndType(orderId, StockMovementType.OUT);
     }
 }

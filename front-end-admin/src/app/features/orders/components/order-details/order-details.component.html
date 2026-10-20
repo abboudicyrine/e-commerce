@@ -28,6 +28,12 @@
                         <i class="pi pi-calendar text-[11px]"></i>
                         Passée le {{ ord.createdAt | date:'dd/MM/yyyy à HH:mm' }}
                     </span>
+                    @if (ord.deliveredAt) {
+                        <span class="text-xs text-blue-600 dark:text-blue-400 font-medium flex items-center gap-1.5 mt-0.5">
+                            <i class="pi pi-truck text-[11px]"></i>
+                            Livrée le {{ ord.deliveredAt | date:'dd/MM/yyyy à HH:mm' }}
+                        </span>
+                    }
                 </div>
 
                 <div class="flex flex-col items-start sm:items-end gap-2">
@@ -165,7 +171,7 @@
                                 Commande en attente de traitement
                             </span>
                             <span class="text-xs text-amber-800 dark:text-amber-300 block mt-1">
-                                La confirmation débitera automatiquement le stock sur le serveur.
+                                La confirmation valide la commande sans impacter le stock.
                             </span>
                         </div>
                         <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -192,9 +198,41 @@
                 }
 
                 @if (ord.status === 'CONFIRMED') {
+                    <div class="p-4 rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-950/30 dark:border-blue-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div class="text-sm">
+                            <span class="font-semibold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
+                                <i class="pi pi-check-circle text-blue-600 dark:text-blue-400"></i>
+                                Commande confirmée — En attente de livraison
+                            </span>
+                            <span class="text-xs text-blue-800 dark:text-blue-300 block mt-1">
+                                La validation de la livraison décrémentera définitivement le stock des articles.
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button
+                                pButton
+                                label="Valider la livraison"
+                                icon="pi pi-truck"
+                                class="p-button-success p-button-sm flex-1 sm:flex-initial"
+                                [disabled]="loading()"
+                                aria-label="Valider la livraison de la commande"
+                                (click)="deliverOrder()">
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @if (ord.status === 'DELIVERED') {
                     <div class="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-900 text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-2.5">
-                        <i class="pi pi-check-circle text-lg text-emerald-600 dark:text-emerald-400 flex-shrink-0"></i>
-                        <span>Cette commande a été <strong>confirmée</strong>. Le stock des produits associés a été débité.</span>
+                        <i class="pi pi-truck text-lg text-emerald-600 dark:text-emerald-400 flex-shrink-0"></i>
+                        <div>
+                            <span>Cette commande a été <strong>livrée</strong>. Le stock des articles a été définitivement décrémenté.</span>
+                            @if (ord.deliveredAt) {
+                                <span class="text-xs text-emerald-700 dark:text-emerald-300 block mt-0.5">
+                                    Livrée le {{ ord.deliveredAt | date:'dd/MM/yyyy à HH:mm' }}
+                                </span>
+                            }
+                        </div>
                     </div>
                 }
 

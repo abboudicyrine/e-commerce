@@ -113,7 +113,7 @@ public class SalesService {
                 .createdAt(order.getCreatedAt())
                 .totalQuantity(totalQuantity)
                 .total(total)
-                .status(OrderStatus.CONFIRMED)
+                .status(order.getStatus())
                 .build();
     }
 }

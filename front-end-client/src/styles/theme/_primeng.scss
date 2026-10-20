@@ -125,12 +125,12 @@
 
 // Luxury Drawer / Navigation Menu
 .p-drawer.luxury-drawer {
-    width: 420px !important;
-    max-width: 92vw !important;
+    width: 380px !important;
+    max-width: 90vw !important;
     background-color: var(--storefront-background, #FAF9F7) !important;
-    color: var(--storefront-text, #181517) !important;
-    border-right: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.05)) !important;
-    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.12) !important;
+    color: var(--storefront-text, #211820) !important;
+    border-right: 1px solid rgba(76, 29, 69, 0.06) !important;
+    box-shadow: 16px 0 48px rgba(33, 24, 32, 0.07) !important;
 
     @media (max-width: 480px) {
         width: 100vw !important;
@@ -138,13 +138,13 @@
     }
 
     .p-drawer-header {
-        padding: 1.5rem 1.75rem !important;
-        border-bottom: 1px solid var(--storefront-border-subtle, rgba(0, 0, 0, 0.05)) !important;
+        padding: 1.25rem 1.75rem !important;
+        border-bottom: 1px solid rgba(76, 29, 69, 0.06) !important;
         background: transparent !important;
     }
 
     .p-drawer-content {
-        padding: 2.25rem 1.75rem !important;
+        padding: 1.5rem 1.75rem !important;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -152,15 +152,23 @@
     }
 
     .p-drawer-close-button {
-        color: var(--storefront-text, #181517) !important;
-        width: 32px !important;
-        height: 32px !important;
+        color: var(--storefront-text, #211820) !important;
+        width: 38px !important;
+        height: 38px !important;
         border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         transition: background-color 0.2s ease, color 0.2s ease !important;
 
         &:hover {
-            background-color: var(--storefront-accent-soft, rgba(198, 161, 91, 0.15)) !important;
-            color: var(--storefront-accent, #C6A15B) !important;
+            background-color: rgba(76, 29, 69, 0.04) !important;
+            color: var(--app-primary, #4C1D45) !important;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--app-primary) !important;
+            outline-offset: 2px !important;
         }
     }
 }
@@ -168,7 +176,21 @@
 .app-dark .p-drawer.luxury-drawer {
     background-color: var(--storefront-dark-bg, #110E11) !important;
     color: var(--storefront-dark-text, #F6F4F5) !important;
-    border-right-color: var(--storefront-dark-border, rgba(255, 255, 255, 0.08)) !important;
+    border-right-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.5) !important;
+
+    .p-drawer-header {
+        border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .p-drawer-close-button {
+        color: var(--storefront-dark-text, #F6F4F5) !important;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+        }
+    }
 
     .drawer-brand-logo {
         filter: brightness(0) invert(1);

@@ -44,14 +44,18 @@
             <div 
                 class="desktop-nav-dropdown"
                 (mouseenter)="onParentMouseEnter()"
-                (mouseleave)="onParentMouseLeave()">
+                (mouseleave)="onParentMouseLeave()"
+                (focusin)="onDropdownFocusIn()"
+                (focusout)="onDropdownFocusOut($event)">
                 <a 
                     routerLink="/shop" 
                     routerLinkActive="active-nav-link"
                     [class.active-nav-link]="isAllCollectionActive() || isAnyCategoryActive()"
                     class="desktop-nav-link dropdown-trigger"
                     aria-haspopup="true"
-                    [attr.aria-expanded]="isSubmenuOpen()">
+                    [attr.aria-expanded]="isSubmenuOpen()"
+                    aria-controls="desktop-boutique-dropdown"
+                    (keydown)="onTriggerKeydown($event)">
                     <span>Boutique</span>
                     @if (categories().length > 0) {
                         <i class="pi pi-chevron-down nav-chevron" [class.rotated]="isSubmenuOpen()" aria-hidden="true"></i>
@@ -59,7 +63,12 @@
                 </a>
 
                 @if (categories().length > 0) {
-                    <div class="desktop-dropdown-menu" [class.is-visible]="isSubmenuOpen()" role="menu" aria-label="Sous-menu Boutique">
+                    <div 
+                        id="desktop-boutique-dropdown"
+                        class="desktop-dropdown-menu" 
+                        [class.is-visible]="isSubmenuOpen()" 
+                        role="menu" 
+                        aria-label="Sous-menu Boutique">
                         <div class="dropdown-inner">
                             <a 
                                 routerLink="/shop" 
@@ -181,7 +190,8 @@
     [(visible)]="layoutService.mobileMenuOpen" 
     position="left" 
     styleClass="luxury-drawer"
-    [modal]="true">
+    [modal]="true"
+    ariaCloseLabel="Fermer le menu">
     
     <ng-template #header>
         <div class="luxury-drawer-header">
@@ -197,18 +207,20 @@
     <div class="luxury-drawer-body">
         <!-- Main Editorial Navigation -->
         <nav class="drawer-primary-nav" aria-label="Navigation principale mobile">
-            <a 
-                routerLink="/" 
-                (click)="closeMobileMenu()" 
-                routerLinkActive="active-drawer-link" 
-                [routerLinkActiveOptions]="{ exact: true }" 
-                class="drawer-link">
-                Accueil
-            </a>
+            <div class="drawer-nav-item">
+                <a 
+                    routerLink="/" 
+                    (click)="closeMobileMenu()" 
+                    routerLinkActive="active-drawer-link" 
+                    [routerLinkActiveOptions]="{ exact: true }" 
+                    class="drawer-link">
+                    <span>Accueil</span>
+                </a>
+            </div>
 
             <!-- Boutique with Expandable Category Accordion -->
             <div 
-                class="drawer-collection-group"
+                class="drawer-collection-group drawer-nav-item"
                 [class.has-categories]="categories().length > 0"
                 [class.is-expanded]="isSubmenuOpen()">
                 
@@ -227,6 +239,7 @@
                             class="drawer-collection-toggle" 
                             (click)="toggleSubmenu($event)"
                             [attr.aria-expanded]="isSubmenuOpen()"
+                            aria-controls="mobile-categories-accordion"
                             [attr.aria-label]="isSubmenuOpen() ? 'Replier les catégories' : 'Déplier les catégories'">
                             <i class="pi" [ngClass]="isSubmenuOpen() ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
                         </button>
@@ -235,7 +248,7 @@
 
                 <!-- Interactive Categories Sub-Menu -->
                 @if (categories().length > 0 && isSubmenuOpen()) {
-                    <ul class="drawer-submenu-list" role="menu" aria-label="Catégories disponibles">
+                    <ul id="mobile-categories-accordion" class="drawer-submenu-list" role="menu" aria-label="Catégories disponibles">
                         <li class="drawer-submenu-item" role="none">
                             <a 
                                 routerLink="/shop" 
@@ -264,13 +277,15 @@
                 }
             </div>
 
-            <a 
-                routerLink="/contact" 
-                (click)="closeMobileMenu()" 
-                routerLinkActive="active-drawer-link" 
-                class="drawer-link">
-                Contact
-            </a>
+            <div class="drawer-nav-item">
+                <a 
+                    routerLink="/contact" 
+                    (click)="closeMobileMenu()" 
+                    routerLinkActive="active-drawer-link" 
+                    class="drawer-link">
+                    <span>Contact</span>
+                </a>
+            </div>
         </nav>
 
         <!-- Elegant Separator Line -->

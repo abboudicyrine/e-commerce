@@ -27,5 +27,6 @@ public class OrderDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime confirmedAt;
+    private LocalDateTime deliveredAt;
     private List<OrderItemDto> items;
 }

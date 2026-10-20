@@ -24,6 +24,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -43,6 +44,7 @@ class AdminOrderControllerTest {
     private OrderDto sampleOrderDto;
     private OrderDto confirmedOrderDto;
     private OrderDto cancelledOrderDto;
+    private OrderDto deliveredOrderDto;
 
     @BeforeEach
     void setUp() {
@@ -90,6 +92,16 @@ class AdminOrderControllerTest {
                 .deliveryAddress("Tunis")
                 .status(OrderStatus.CANCELLED)
                 .totalAmount(new BigDecimal("99.800"))
+                .build();
+
+        deliveredOrderDto = OrderDto.builder()
+                .id(1L)
+                .customerName("Ahmed Gdoura")
+                .customerPhone("22123456")
+                .deliveryAddress("Tunis")
+                .status(OrderStatus.DELIVERED)
+                .totalAmount(new BigDecimal("99.800"))
+                .deliveredAt(LocalDateTime.now())
                 .build();
     }
 
@@ -153,5 +165,31 @@ class AdminOrderControllerTest {
                 .andExpect(jsonPath("$.message").value("Order cancelled successfully"))
                 .andExpect(jsonPath("$.data.id").value(1))
                 .andExpect(jsonPath("$.data.status").value("CANCELLED"));
+    }
+
+    @Test
+    @DisplayName("POST /api/admin/orders/{id}/deliver should return 200 OK with delivered order")
+    void shouldDeliverOrderWithPostAndReturn200() throws Exception {
+        when(orderService.deliver(1L)).thenReturn(deliveredOrderDto);
+
+        mockMvc.perform(post("/api/admin/orders/1/deliver"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Order delivered successfully"))
+                .andExpect(jsonPath("$.data.id").value(1))
+                .andExpect(jsonPath("$.data.status").value("DELIVERED"));
+    }
+
+    @Test
+    @DisplayName("PUT /api/admin/orders/{id}/deliver should return 200 OK with delivered order")
+    void shouldDeliverOrderWithPutAndReturn200() throws Exception {
+        when(orderService.deliver(1L)).thenReturn(deliveredOrderDto);
+
+        mockMvc.perform(put("/api/admin/orders/1/deliver"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Order delivered successfully"))
+                .andExpect(jsonPath("$.data.id").value(1))
+                .andExpect(jsonPath("$.data.status").value("DELIVERED"));
     }
 }

@@ -77,8 +77,8 @@ class OrderStockIntegrationTest {
     }
 
     @Test
-    @DisplayName("Creation keeps stock unchanged, confirmation decrements stock to 7")
-    void shouldKeepStockOnCreateAndDecrementOnConfirm() {
+    @DisplayName("Creation and confirmation keep stock unchanged, delivery decrements stock to 7")
+    void shouldKeepStockOnCreateAndConfirmAndDecrementOnDeliver() {
         // Product stock = 10
         // Order quantity = 3
         CreateOrderRequest request = CreateOrderRequest.builder()
@@ -104,19 +104,26 @@ class OrderStockIntegrationTest {
         Product afterCreate = productRepository.findById(testProduct.getId()).orElseThrow();
         assertEquals(10, afterCreate.getStockQuantity());
 
-        // 2. Confirmation
+        // 2. Confirmation (V3: does NOT decrement stock)
         OrderDto confirmed = orderService.confirm(created.getId());
 
         assertEquals(OrderStatus.CONFIRMED, confirmed.getStatus());
 
-        // Verify stock is decremented: 10 - 3 = 7
         Product afterConfirm = productRepository.findById(testProduct.getId()).orElseThrow();
-        assertEquals(7, afterConfirm.getStockQuantity());
+        assertEquals(10, afterConfirm.getStockQuantity());
+
+        // 3. Delivery (V3: decrements stock: 10 - 3 = 7)
+        OrderDto delivered = orderService.deliver(created.getId());
+
+        assertEquals(OrderStatus.DELIVERED, delivered.getStatus());
+
+        Product afterDeliver = productRepository.findById(testProduct.getId()).orElseThrow();
+        assertEquals(7, afterDeliver.getStockQuantity());
     }
 
     @Test
-    @DisplayName("When stock is insufficient at confirmation, confirmation fails, stock remains unchanged, order stays PENDING")
-    void shouldFailConfirmationWhenStockInsufficientAndKeepStockAndStatus() {
+    @DisplayName("When stock is insufficient at delivery, delivery fails, stock remains unchanged, order stays CONFIRMED")
+    void shouldFailDeliveryWhenStockInsufficientAndKeepStockAndStatus() {
         // Product initial stock = 10, order requested quantity = 3
         CreateOrderRequest request = CreateOrderRequest.builder()
                 .customerName("Client Test Conflit")
@@ -134,19 +141,23 @@ class OrderStockIntegrationTest {
         createdOrderIds.add(created.getId());
         assertEquals(OrderStatus.PENDING, created.getStatus());
 
-        // Simulate stock drop to 2 before admin confirmation
+        // Confirm order
+        OrderDto confirmed = orderService.confirm(created.getId());
+        assertEquals(OrderStatus.CONFIRMED, confirmed.getStatus());
+
+        // Simulate stock drop to 2 before admin delivery validation
         testProduct.setStockQuantity(2);
         productRepository.save(testProduct);
 
-        // Confirmation must fail
-        assertThrows(BusinessException.class, () -> orderService.confirm(created.getId()));
+        // Delivery must fail
+        assertThrows(BusinessException.class, () -> orderService.deliver(created.getId()));
 
         // Verify stock remains 2
-        Product afterFailedConfirm = productRepository.findById(testProduct.getId()).orElseThrow();
-        assertEquals(2, afterFailedConfirm.getStockQuantity());
+        Product afterFailedDeliver = productRepository.findById(testProduct.getId()).orElseThrow();
+        assertEquals(2, afterFailedDeliver.getStockQuantity());
 
-        // Verify order remains PENDING
+        // Verify order remains CONFIRMED
         OrderDto orderAfterFailure = orderService.findById(created.getId());
-        assertEquals(OrderStatus.PENDING, orderAfterFailure.getStatus());
+        assertEquals(OrderStatus.CONFIRMED, orderAfterFailure.getStatus());
     }
 }

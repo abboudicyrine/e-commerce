@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { OrderService } from '../services/order.service';
 import { Order, OrderStatus } from '../models/order.model';
 import { ToastService } from '@/app/core/ui/toast.service';
+import { StockStore } from '../../stock/store/stock.store';
 import { finalize } from 'rxjs';
 
 /**
@@ -9,9 +10,9 @@ import { finalize } from 'rxjs';
  * Follows the ONAS Angular 21 Signal Store pattern.
  *
  * CRITICAL BUSINESS INVARIANTS:
- * 1. Allowed transitions: PENDING -> CONFIRMED or PENDING -> CANCELLED.
- * 2. CONFIRMED and CANCELLED orders cannot be modified.
- * 3. Stock decrement occurs strictly on backend upon confirmation.
+ * 1. Allowed transitions: PENDING -> CONFIRMED, PENDING -> CANCELLED, CONFIRMED -> DELIVERED.
+ * 2. DELIVERED and CANCELLED orders are terminal.
+ * 3. Stock decrement occurs strictly on backend upon delivery validation.
  *    Frontend never performs authoritative stock calculations.
  */
 @Injectable({
@@ -20,6 +21,8 @@ import { finalize } from 'rxjs';
 export class OrdersStore {
     private readonly orderService = inject(OrderService);
     private readonly toastService = inject(ToastService);
+
+    private readonly stockStore = inject(StockStore);
 
     // Private writable state
     private readonly _orders = signal<Order[]>([]);
@@ -40,6 +43,9 @@ export class OrdersStore {
     );
     readonly confirmedOrdersCount = computed<number>(() =>
         this._orders().filter((o) => o.status === 'CONFIRMED').length
+    );
+    readonly deliveredOrdersCount = computed<number>(() =>
+        this._orders().filter((o) => o.status === 'DELIVERED').length
     );
     readonly cancelledOrdersCount = computed<number>(() =>
         this._orders().filter((o) => o.status === 'CANCELLED').length
@@ -85,7 +91,7 @@ export class OrdersStore {
 
     /**
      * Confirms a PENDING order.
-     * Delegates stock decrement entirely to the backend and updates frontend state with response.
+     * Transitions status to CONFIRMED on backend without altering product stock.
      */
     confirmOrder(orderId: number, onSuccess?: (updatedOrder: Order) => void, onError?: (err: any) => void): void {
         const target = this._orders().find((o) => o.id === orderId);
@@ -103,6 +109,36 @@ export class OrdersStore {
             },
             error: (err) => {
                 const msg = err?.error?.message || 'Erreur lors de la confirmation de la commande';
+                this.toastService.error('Erreur', msg);
+                onError?.(err);
+            }
+        });
+    }
+
+    /**
+     * Validates delivery of a CONFIRMED order.
+     * Transitions status to DELIVERED on backend and triggers authoritative stock decrement.
+     */
+    deliverOrder(orderId: number, onSuccess?: (updatedOrder: Order) => void, onError?: (err: any) => void): void {
+        const target = this._orders().find((o) => o.id === orderId);
+        if (target && target.status !== 'CONFIRMED') {
+            this.toastService.warn('Attention', 'Seules les commandes confirmées peuvent être livrées');
+            return;
+        }
+
+        this.orderService.deliver(orderId).subscribe({
+            next: (res) => {
+                const updated = res.data;
+                this.updateOrderLocally(updated);
+                // Refresh stock store if loaded so inventory UI displays authoritative stockAfter
+                if (this.stockStore.products().length > 0) {
+                    this.stockStore.loadProducts();
+                }
+                this.toastService.success('Succès', 'Commande livrée avec succès');
+                onSuccess?.(updated);
+            },
+            error: (err) => {
+                const msg = err?.error?.message || 'Erreur lors de la validation de la livraison';
                 this.toastService.error('Erreur', msg);
                 onError?.(err);
             }

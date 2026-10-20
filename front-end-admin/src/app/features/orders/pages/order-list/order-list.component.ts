@@ -59,6 +59,7 @@ export class OrderListComponent implements OnInit {
     readonly totalCount = this.store.totalOrdersCount;
     readonly pendingCount = this.store.pendingOrdersCount;
     readonly confirmedCount = this.store.confirmedOrdersCount;
+    readonly deliveredCount = this.store.deliveredOrdersCount;
     readonly cancelledCount = this.store.cancelledOrdersCount;
 
     // Local UI state for details dialog
@@ -69,6 +70,7 @@ export class OrderListComponent implements OnInit {
         { label: 'Toutes les commandes', value: 'ALL' },
         { label: 'En attente', value: 'PENDING' },
         { label: 'Confirmées', value: 'CONFIRMED' },
+        { label: 'Livrées', value: 'DELIVERED' },
         { label: 'Annulées', value: 'CANCELLED' }
     ];
 
@@ -136,7 +138,7 @@ export class OrderListComponent implements OnInit {
         }
 
         this.confirmationService.confirm({
-            message: `Confirmer la commande #${order.id} du client "${order.customerName}" ? Le stock sera débité.`,
+            message: `Confirmer la commande #${order.id} du client "${order.customerName}" ?`,
             header: 'Confirmation de commande',
             icon: 'pi pi-check-circle',
             acceptLabel: 'Confirmer',
@@ -145,6 +147,31 @@ export class OrderListComponent implements OnInit {
             rejectButtonStyleClass: 'p-button-text',
             accept: () => {
                 this.store.confirmOrder(order.id, (updated) => {
+                    this.onOrderUpdated(updated);
+                });
+            }
+        });
+    }
+
+    deliverOrder(order: Order, event?: Event): void {
+        if (event) {
+            event.stopPropagation();
+        }
+
+        if (order.status !== 'CONFIRMED') {
+            return;
+        }
+
+        this.confirmationService.confirm({
+            message: 'Confirmez-vous que cette commande a été livrée au client ? Cette action entraînera la sortie définitive des articles du stock.',
+            header: 'Confirmer la livraison',
+            icon: 'pi pi-truck',
+            acceptLabel: 'Confirmer la livraison',
+            rejectLabel: 'Annuler',
+            acceptButtonStyleClass: 'p-button-success',
+            rejectButtonStyleClass: 'p-button-text',
+            accept: () => {
+                this.store.deliverOrder(order.id, (updated) => {
                     this.onOrderUpdated(updated);
                 });
             }

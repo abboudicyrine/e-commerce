@@ -343,14 +343,14 @@ class StockServiceTest {
         }
 
         @Test
-        @DisplayName("Should record OUT movement upon order confirmation")
+        @DisplayName("Should record OUT movement upon order delivery")
         void shouldRecordOrderOutMovement() {
             Order order = Order.builder()
                     .id(43L)
                     .customerName("Cyrine Abboudi")
                     .build();
 
-            stockService.recordOrderOutMovement(sampleProduct, order, 2, 10, 8);
+            stockService.recordOrderDeliveryMovement(sampleProduct, order, 2, 10, 8);
 
             ArgumentCaptor<StockMovement> captor = ArgumentCaptor.forClass(StockMovement.class);
             verify(stockMovementRepository).save(captor.capture());
@@ -363,7 +363,14 @@ class StockServiceTest {
             assertEquals(8, movement.getStockAfter());
             assertEquals(order, movement.getOrder());
             assertEquals("CMD-0043", movement.getOrderReference());
-            assertEquals("Confirmation commande CMD-0043", movement.getReason());
+            assertEquals("Livraison commande CMD-0043", movement.getReason());
+        }
+
+        @Test
+        @DisplayName("hasOrderOutMovement should return boolean from repository")
+        void shouldCheckIfOrderHasOutMovement() {
+            when(stockMovementRepository.existsByOrderIdAndType(43L, StockMovementType.OUT)).thenReturn(true);
+            assertTrue(stockService.hasOrderOutMovement(43L));
         }
 
         @Test

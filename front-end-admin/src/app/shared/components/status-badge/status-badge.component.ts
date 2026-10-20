@@ -53,6 +53,8 @@ export class StatusBadgeComponent {
                 return 'En attente';
             case 'CONFIRMED':
                 return 'Confirmée';
+            case 'DELIVERED':
+                return 'Livrée';
             case 'CANCELLED':
                 return 'Annulée';
             default:
@@ -70,6 +72,8 @@ export class StatusBadgeComponent {
         switch (raw) {
             case 'CONFIRMED':
                 return 'success';
+            case 'DELIVERED':
+                return 'info';
             case 'CANCELLED':
                 return 'danger';
             case 'PENDING':
@@ -89,6 +93,8 @@ export class StatusBadgeComponent {
         switch (raw) {
             case 'CONFIRMED':
                 return 'pi pi-check-circle';
+            case 'DELIVERED':
+                return 'pi pi-truck';
             case 'CANCELLED':
                 return 'pi pi-times-circle';
             case 'PENDING':

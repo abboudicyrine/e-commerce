@@ -42,6 +42,7 @@
     font-size: 0.78rem;
     font-weight: 600;
     &.status-confirmed { color: #15803d; }
+    &.status-delivered { color: #0284c7; }
     &.status-pending { color: #b45309; }
     &.status-cancelled { color: #b91c1c; }
 }

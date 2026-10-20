@@ -269,7 +269,36 @@ export class StoreHeaderComponent implements OnInit {
         if (!this.isMobileView()) {
             this.hoverTimeout = setTimeout(() => {
                 this.isSubmenuOpen.set(false);
-            }, 140);
+            }, 180);
+        }
+    }
+
+    onDropdownFocusIn(): void {
+        if (!this.isMobileView()) {
+            if (this.hoverTimeout) {
+                clearTimeout(this.hoverTimeout);
+                this.hoverTimeout = null;
+            }
+            this.isSubmenuOpen.set(true);
+        }
+    }
+
+    onDropdownFocusOut(event: FocusEvent): void {
+        if (!this.isMobileView()) {
+            const currentTarget = event.currentTarget as HTMLElement | null;
+            const relatedTarget = event.relatedTarget as HTMLElement | null;
+            if (!currentTarget || !relatedTarget || !currentTarget.contains(relatedTarget)) {
+                this.isSubmenuOpen.set(false);
+            }
+        }
+    }
+
+    onTriggerKeydown(event: KeyboardEvent): void {
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            this.isSubmenuOpen.set(true);
+        } else if (event.key === 'Escape') {
+            this.isSubmenuOpen.set(false);
         }
     }
 

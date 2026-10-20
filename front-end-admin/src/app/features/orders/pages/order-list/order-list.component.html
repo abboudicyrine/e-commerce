@@ -67,7 +67,25 @@
         </div>
     </div>
 
-    <!-- Card 4: Annulées -->
+    <!-- Card 4: Livrées -->
+    <div
+        class="kpi-card"
+        [class.active]="selectedStatus() === 'DELIVERED'"
+        (click)="onStatusChange('DELIVERED')"
+        tabindex="0"
+        role="button"
+        (keydown.enter)="onStatusChange('DELIVERED')"
+        aria-label="Filtrer les commandes livrées">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400">
+            <i class="pi pi-truck"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Livrées</span>
+            <span class="text-xl font-bold font-mono text-blue-700 dark:text-blue-400 mt-0.5">{{ deliveredCount() }}</span>
+        </div>
+    </div>
+
+    <!-- Card 5: Annulées -->
     <div
         class="kpi-card"
         [class.active]="selectedStatus() === 'CANCELLED'"
@@ -119,6 +137,16 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>Confirmées</span>
                 <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ confirmedCount() }}</span>
+            </button>
+            <button
+                type="button"
+                class="filter-pill"
+                [class.active]="selectedStatus() === 'DELIVERED'"
+                (click)="onStatusChange('DELIVERED')"
+                aria-label="Afficher les commandes livrées">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                <span>Livrées</span>
+                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ deliveredCount() }}</span>
             </button>
             <button
                 type="button"
@@ -272,6 +300,18 @@
                                 tooltipPosition="top"
                                 aria-label="Annuler la commande"
                                 (click)="cancelOrder(order, $event)">
+                            </button>
+                        }
+
+                        @if (order.status === 'CONFIRMED') {
+                            <button
+                                pButton
+                                icon="pi pi-truck"
+                                class="p-button-text p-button-rounded p-button-info table-action-btn"
+                                pTooltip="Valider la livraison"
+                                tooltipPosition="top"
+                                aria-label="Valider la livraison"
+                                (click)="deliverOrder(order, $event)">
                             </button>
                         }
                     </div>

@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -134,6 +135,10 @@ public class OrderService {
             throw new BusinessException("Order is already confirmed");
         }
 
+        if (order.getStatus() == OrderStatus.DELIVERED) {
+            throw new BusinessException("Cannot confirm a delivered order");
+        }
+
         if (order.getStatus() == OrderStatus.CANCELLED) {
             throw new BusinessException("Cannot confirm a cancelled order");
         }
@@ -142,43 +147,10 @@ public class OrderService {
             throw new BusinessException("Only PENDING orders can be confirmed");
         }
 
-        // Sort items by productId ascending to acquire pessimistic locks in stable order
-        List<OrderItem> sortedItems = order.getItems().stream()
-                .sorted(Comparator.comparing(item -> item.getProduct().getId()))
-                .toList();
-
-        // Phase 1: Lock products and validate stock for all items
-        Map<Product, Integer> productsToDeduct = new LinkedHashMap<>();
-        for (OrderItem item : sortedItems) {
-            Long productId = item.getProduct().getId();
-            Product product = productRepository.findByIdForUpdate(productId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", "id", productId));
-
-            int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
-            if (currentStock < item.getQuantity()) {
-                throw new BusinessException(String.format(
-                        "Insufficient stock for product '%s'. Available: %d, Required: %d",
-                        product.getName(), currentStock, item.getQuantity()));
-            }
-
-            productsToDeduct.put(product, item.getQuantity());
-        }
-
-        // Phase 2: Deduct stock from products and record StockMovement OUT
-        for (Map.Entry<Product, Integer> entry : productsToDeduct.entrySet()) {
-            Product product = entry.getKey();
-            int quantity = entry.getValue();
-            int stockBefore = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
-            int stockAfter = stockBefore - quantity;
-            product.setStockQuantity(stockAfter);
-            productRepository.save(product);
-
-            stockService.recordOrderOutMovement(product, order, quantity, stockBefore, stockAfter);
-        }
-
+        // Confirmation does NOT decrement stock or record inventory movement
         order.setStatus(OrderStatus.CONFIRMED);
         if (order.getConfirmedAt() == null) {
-            order.setConfirmedAt(java.time.LocalDateTime.now());
+            order.setConfirmedAt(LocalDateTime.now());
         }
         Order savedOrder = orderRepository.save(order);
         return orderMapper.toDto(savedOrder);
@@ -193,6 +165,10 @@ public class OrderService {
             throw new BusinessException("Cannot cancel a confirmed order");
         }
 
+        if (order.getStatus() == OrderStatus.DELIVERED) {
+            throw new BusinessException("Cannot cancel a delivered order");
+        }
+
         if (order.getStatus() == OrderStatus.CANCELLED) {
             throw new BusinessException("Order is already cancelled");
         }
@@ -203,6 +179,88 @@ public class OrderService {
 
         // Stock is NOT modified when cancelling a PENDING order
         order.setStatus(OrderStatus.CANCELLED);
+        Order savedOrder = orderRepository.save(order);
+        return orderMapper.toDto(savedOrder);
+    }
+
+    @Transactional
+    public OrderDto deliver(Long id) {
+        Order order = orderRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
+
+        if (order.getStatus() == OrderStatus.DELIVERED) {
+            throw new BusinessException("Order is already delivered");
+        }
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BusinessException("Cannot deliver a cancelled order");
+        }
+
+        if (order.getStatus() == OrderStatus.PENDING) {
+            throw new BusinessException("Cannot deliver an unconfirmed order. Please confirm the order first");
+        }
+
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new BusinessException("Only CONFIRMED orders can be delivered");
+        }
+
+        if (order.getItems() == null || order.getItems().isEmpty()) {
+            throw new BusinessException("Order contains no items");
+        }
+
+        // Concurrency & Compatibility: check if stock was already decremented (e.g. legacy confirmed orders)
+        boolean stockAlreadyDecremented = stockService.hasOrderOutMovement(order.getId());
+
+        if (!stockAlreadyDecremented) {
+            // Aggregate quantities by product id in ascending order to acquire pessimistic locks deterministically
+            Map<Long, Integer> productQuantities = new TreeMap<>();
+            for (OrderItem item : order.getItems()) {
+                if (item.getProduct() == null || item.getProduct().getId() == null) {
+                    throw new BusinessException("Order item is missing product reference");
+                }
+                int qty = item.getQuantity() != null ? item.getQuantity() : 0;
+                if (qty <= 0) {
+                    throw new BusinessException("Order item quantity must be greater than 0");
+                }
+                productQuantities.merge(item.getProduct().getId(), qty, Integer::sum);
+            }
+
+            // Phase 1: Lock products in deterministic order and validate stock availability for all items
+            Map<Product, Integer> productsToDeduct = new LinkedHashMap<>();
+            for (Map.Entry<Long, Integer> entry : productQuantities.entrySet()) {
+                Long productId = entry.getKey();
+                Integer quantity = entry.getValue();
+
+                Product product = productRepository.findByIdForUpdate(productId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Product", "id", productId));
+
+                int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+                if (currentStock < quantity) {
+                    throw new BusinessException(String.format(
+                            "Insufficient stock for product '%s'. Available: %d, Required: %d",
+                            product.getName(), currentStock, quantity));
+                }
+
+                productsToDeduct.put(product, quantity);
+            }
+
+            // Phase 2: Deduct stock from products and record StockMovement OUT
+            for (Map.Entry<Product, Integer> entry : productsToDeduct.entrySet()) {
+                Product product = entry.getKey();
+                int quantity = entry.getValue();
+                int stockBefore = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+                int stockAfter = stockBefore - quantity;
+                product.setStockQuantity(stockAfter);
+                productRepository.save(product);
+
+                stockService.recordOrderDeliveryMovement(product, order, quantity, stockBefore, stockAfter);
+            }
+        }
+
+        order.setStatus(OrderStatus.DELIVERED);
+        if (order.getDeliveredAt() == null) {
+            order.setDeliveredAt(LocalDateTime.now());
+        }
         Order savedOrder = orderRepository.save(order);
         return orderMapper.toDto(savedOrder);
     }

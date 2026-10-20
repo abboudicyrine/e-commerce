@@ -414,64 +414,25 @@ class OrderServiceTest {
         }
 
         @Test
-        @DisplayName("1. PENDING -> CONFIRMED and 2. stock decremented correctly")
-        void shouldConfirmOrderAndDecrementStock() {
+        @DisplayName("1. PENDING -> CONFIRMED succeeds without decrementing stock")
+        void shouldConfirmOrderWithoutDecrementingStock() {
             when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
-            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
-            when(productRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(product2));
             when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
             OrderDto confirmed = orderService.confirm(50L);
 
             assertEquals(OrderStatus.CONFIRMED, confirmed.getStatus());
-            // Product 1: 10 - 3 = 7
-            assertEquals(7, product1.getStockQuantity());
-            // Product 2: 5 - 2 = 3
-            assertEquals(3, product2.getStockQuantity());
-            verify(productRepository).save(product1);
-            verify(productRepository).save(product2);
-        }
-
-        @Test
-        @DisplayName("4. Insufficient stock on confirmation throws BusinessException")
-        void shouldThrowWhenStockInsufficientOnConfirmation() {
-            product1.setStockQuantity(2); // needs 3
-
-            when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
-            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
-
-            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.confirm(50L));
-            assertTrue(ex.getMessage().contains("Insufficient stock"));
-
-            // 5. No product stock decremented partially
-            assertEquals(2, product1.getStockQuantity());
+            assertNotNull(confirmed.getConfirmedAt());
+            // Stock must NOT be decremented on confirmation
+            assertEquals(10, product1.getStockQuantity());
             assertEquals(5, product2.getStockQuantity());
             verify(productRepository, never()).save(any(Product.class));
-
-            // 6. Order status remains PENDING
-            assertEquals(OrderStatus.PENDING, pendingOrder.getStatus());
+            verify(stockService, never()).recordOrderDeliveryMovement(any(), any(), anyInt(), anyInt(), anyInt());
+            verify(stockService, never()).recordOrderOutMovement(any(), any(), anyInt(), anyInt(), anyInt());
         }
 
         @Test
-        @DisplayName("5. When second product lacks stock, first product is NOT decremented")
-        void shouldNotPartiallyDecrementWhenSecondProductLacksStock() {
-            product1.setStockQuantity(10); // ok
-            product2.setStockQuantity(1);  // needs 2
-
-            when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
-            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
-            when(productRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(product2));
-
-            assertThrows(BusinessException.class, () -> orderService.confirm(50L));
-
-            assertEquals(10, product1.getStockQuantity());
-            assertEquals(1, product2.getStockQuantity());
-            verify(productRepository, never()).save(any(Product.class));
-            assertEquals(OrderStatus.PENDING, pendingOrder.getStatus());
-        }
-
-        @Test
-        @DisplayName("7. Confirming already CONFIRMED order throws BusinessException")
+        @DisplayName("2. Confirming already CONFIRMED order throws BusinessException")
         void shouldThrowWhenConfirmingAlreadyConfirmedOrder() {
             pendingOrder.setStatus(OrderStatus.CONFIRMED);
             when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
@@ -482,7 +443,7 @@ class OrderServiceTest {
         }
 
         @Test
-        @DisplayName("8. Confirming CANCELLED order throws BusinessException")
+        @DisplayName("3. Confirming CANCELLED order throws BusinessException")
         void shouldThrowWhenConfirmingCancelledOrder() {
             pendingOrder.setStatus(OrderStatus.CANCELLED);
             when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
@@ -493,11 +454,20 @@ class OrderServiceTest {
         }
 
         @Test
-        @DisplayName("9. Confirmation does not modify snapshots or totalAmount")
+        @DisplayName("4. Confirming DELIVERED order throws BusinessException")
+        void shouldThrowWhenConfirmingDeliveredOrder() {
+            pendingOrder.setStatus(OrderStatus.DELIVERED);
+            when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.confirm(50L));
+            assertTrue(ex.getMessage().contains("Cannot confirm a delivered order"));
+            verify(productRepository, never()).save(any(Product.class));
+        }
+
+        @Test
+        @DisplayName("5. Confirmation does not modify snapshots or totalAmount")
         void shouldPreserveSnapshotsAndTotalOnConfirmation() {
             when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
-            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
-            when(productRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(product2));
             when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
             OrderDto confirmed = orderService.confirm(50L);
@@ -508,25 +478,199 @@ class OrderServiceTest {
         }
 
         @Test
-        @DisplayName("10. Non-existent order on confirm throws ResourceNotFoundException")
+        @DisplayName("6. Non-existent order on confirm throws ResourceNotFoundException")
         void shouldThrowWhenOrderNotFoundOnConfirm() {
             when(orderRepository.findById(999L)).thenReturn(Optional.empty());
 
             assertThrows(ResourceNotFoundException.class, () -> orderService.confirm(999L));
         }
+    }
+
+    @Nested
+    @DisplayName("Deliver Order Tests")
+    class DeliverOrderTests {
+
+        private Order confirmedOrder;
+        private OrderItem orderItem1;
+        private OrderItem orderItem2;
+
+        @BeforeEach
+        void setUpOrder() {
+            orderItem1 = OrderItem.builder()
+                    .id(10L)
+                    .product(product1)
+                    .productName(product1.getName())
+                    .unitPrice(product1.getPrice())
+                    .quantity(3)
+                    .lineTotal(new BigDecimal("149.700"))
+                    .build();
+
+            orderItem2 = OrderItem.builder()
+                    .id(11L)
+                    .product(product2)
+                    .productName(product2.getName())
+                    .unitPrice(product2.getPrice())
+                    .quantity(2)
+                    .lineTotal(new BigDecimal("70.000"))
+                    .build();
+
+            List<OrderItem> items = new ArrayList<>();
+            items.add(orderItem1);
+            items.add(orderItem2);
+
+            confirmedOrder = Order.builder()
+                    .id(50L)
+                    .customerName("Ahmed")
+                    .customerPhone("22123456")
+                    .deliveryAddress("Tunis")
+                    .status(OrderStatus.CONFIRMED)
+                    .totalAmount(new BigDecimal("219.700"))
+                    .items(items)
+                    .build();
+
+            orderItem1.setOrder(confirmedOrder);
+            orderItem2.setOrder(confirmedOrder);
+        }
 
         @Test
-        @DisplayName("11. findByIdForUpdate lock is used for confirmation")
-        void shouldInvokeFindByIdForUpdate() {
-            when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
+        @DisplayName("1. CONFIRMED -> DELIVERED decrements stock and records OUT movement")
+        void shouldDeliverOrderAndDecrementStock() {
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+            when(stockService.hasOrderOutMovement(50L)).thenReturn(false);
             when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
             when(productRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(product2));
             when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
-            orderService.confirm(50L);
+            OrderDto delivered = orderService.deliver(50L);
 
-            verify(productRepository).findByIdForUpdate(1L);
-            verify(productRepository).findByIdForUpdate(2L);
+            assertEquals(OrderStatus.DELIVERED, delivered.getStatus());
+            assertNotNull(delivered.getDeliveredAt());
+            // Product 1: 10 - 3 = 7
+            assertEquals(7, product1.getStockQuantity());
+            // Product 2: 5 - 2 = 3
+            assertEquals(3, product2.getStockQuantity());
+            verify(orderRepository).findByIdForUpdate(50L);
+            verify(productRepository).save(product1);
+            verify(productRepository).save(product2);
+            verify(stockService).recordOrderDeliveryMovement(product1, confirmedOrder, 3, 10, 7);
+            verify(stockService).recordOrderDeliveryMovement(product2, confirmedOrder, 2, 5, 3);
+        }
+
+        @Test
+        @DisplayName("2. Delivering legacy confirmed order with existing movement does NOT decrement stock again")
+        void shouldDeliverLegacyOrderWithoutDecrementingStockAgain() {
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+            when(stockService.hasOrderOutMovement(50L)).thenReturn(true);
+            when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            OrderDto delivered = orderService.deliver(50L);
+
+            assertEquals(OrderStatus.DELIVERED, delivered.getStatus());
+            assertNotNull(delivered.getDeliveredAt());
+            // Stock must NOT be decremented again
+            assertEquals(10, product1.getStockQuantity());
+            assertEquals(5, product2.getStockQuantity());
+            verify(orderRepository).findByIdForUpdate(50L);
+            verify(productRepository, never()).findByIdForUpdate(anyLong());
+            verify(productRepository, never()).save(any(Product.class));
+            verify(stockService, never()).recordOrderDeliveryMovement(any(), any(), anyInt(), anyInt(), anyInt());
+        }
+
+        @Test
+        @DisplayName("3. Insufficient stock on delivery throws BusinessException and rolls back")
+        void shouldThrowWhenStockInsufficientOnDelivery() {
+            product1.setStockQuantity(2); // needs 3
+
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+            when(stockService.hasOrderOutMovement(50L)).thenReturn(false);
+            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.deliver(50L));
+            assertTrue(ex.getMessage().contains("Insufficient stock"));
+
+            // No product stock decremented partially
+            assertEquals(2, product1.getStockQuantity());
+            assertEquals(5, product2.getStockQuantity());
+            verify(productRepository, never()).save(any(Product.class));
+
+            // Order status remains CONFIRMED
+            assertEquals(OrderStatus.CONFIRMED, confirmedOrder.getStatus());
+        }
+
+        @Test
+        @DisplayName("4. When second product lacks stock, first product is NOT decremented")
+        void shouldNotPartiallyDecrementWhenSecondProductLacksStockOnDelivery() {
+            product1.setStockQuantity(10); // ok
+            product2.setStockQuantity(1);  // needs 2
+
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+            when(stockService.hasOrderOutMovement(50L)).thenReturn(false);
+            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
+            when(productRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(product2));
+
+            assertThrows(BusinessException.class, () -> orderService.deliver(50L));
+
+            assertEquals(10, product1.getStockQuantity());
+            assertEquals(1, product2.getStockQuantity());
+            verify(productRepository, never()).save(any(Product.class));
+            assertEquals(OrderStatus.CONFIRMED, confirmedOrder.getStatus());
+        }
+
+        @Test
+        @DisplayName("5. Delivering already DELIVERED order throws BusinessException")
+        void shouldThrowWhenDeliveringAlreadyDeliveredOrder() {
+            confirmedOrder.setStatus(OrderStatus.DELIVERED);
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.deliver(50L));
+            assertTrue(ex.getMessage().contains("already delivered"));
+            verify(productRepository, never()).save(any(Product.class));
+        }
+
+        @Test
+        @DisplayName("6. Delivering CANCELLED order throws BusinessException")
+        void shouldThrowWhenDeliveringCancelledOrder() {
+            confirmedOrder.setStatus(OrderStatus.CANCELLED);
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.deliver(50L));
+            assertTrue(ex.getMessage().contains("Cannot deliver a cancelled order"));
+            verify(productRepository, never()).save(any(Product.class));
+        }
+
+        @Test
+        @DisplayName("7. Direct PENDING -> DELIVERED is forbidden and throws BusinessException")
+        void shouldThrowWhenDeliveringPendingOrder() {
+            confirmedOrder.setStatus(OrderStatus.PENDING);
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.deliver(50L));
+            assertTrue(ex.getMessage().contains("Cannot deliver an unconfirmed order"));
+            verify(productRepository, never()).save(any(Product.class));
+        }
+
+        @Test
+        @DisplayName("8. Non-existent order on deliver throws ResourceNotFoundException")
+        void shouldThrowWhenOrderNotFoundOnDeliver() {
+            when(orderRepository.findByIdForUpdate(999L)).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class, () -> orderService.deliver(999L));
+        }
+
+        @Test
+        @DisplayName("9. Pessimistic lock is acquired in ascending product ID order")
+        void shouldAcquireLocksInAscendingOrderOnDeliver() {
+            when(orderRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(confirmedOrder));
+            when(stockService.hasOrderOutMovement(50L)).thenReturn(false);
+            when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product1));
+            when(productRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(product2));
+            when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            orderService.deliver(50L);
+
+            var inOrder = inOrder(productRepository);
+            inOrder.verify(productRepository).findByIdForUpdate(1L);
+            inOrder.verify(productRepository).findByIdForUpdate(2L);
         }
     }
 
@@ -588,6 +732,17 @@ class OrderServiceTest {
             when(orderRepository.findById(999L)).thenReturn(Optional.empty());
 
             assertThrows(ResourceNotFoundException.class, () -> orderService.cancel(999L));
+        }
+
+        @Test
+        @DisplayName("6. DELIVERED -> cancel is forbidden and throws BusinessException")
+        void shouldThrowWhenCancellingDeliveredOrder() {
+            pendingOrder.setStatus(OrderStatus.DELIVERED);
+            when(orderRepository.findById(50L)).thenReturn(Optional.of(pendingOrder));
+
+            BusinessException ex = assertThrows(BusinessException.class, () -> orderService.cancel(50L));
+            assertTrue(ex.getMessage().contains("Cannot cancel a delivered order"));
+            verify(orderRepository, never()).save(any(Order.class));
         }
     }
 

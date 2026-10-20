@@ -52,10 +52,12 @@ export class OrderDetailsComponent {
         return formatOrderReference(order);
     }
 
-    getStatusSeverity(status?: OrderStatus): 'warn' | 'success' | 'danger' {
+    getStatusSeverity(status?: OrderStatus): 'warn' | 'success' | 'danger' | 'info' {
         switch (status) {
             case 'CONFIRMED':
                 return 'success';
+            case 'DELIVERED':
+                return 'info';
             case 'CANCELLED':
                 return 'danger';
             case 'PENDING':
@@ -68,6 +70,8 @@ export class OrderDetailsComponent {
         switch (status) {
             case 'CONFIRMED':
                 return 'Confirmée';
+            case 'DELIVERED':
+                return 'Livrée';
             case 'CANCELLED':
                 return 'Annulée';
             case 'PENDING':
@@ -80,6 +84,8 @@ export class OrderDetailsComponent {
         switch (status) {
             case 'CONFIRMED':
                 return 'pi pi-check-circle';
+            case 'DELIVERED':
+                return 'pi pi-truck';
             case 'CANCELLED':
                 return 'pi pi-times-circle';
             case 'PENDING':
@@ -95,7 +101,7 @@ export class OrderDetailsComponent {
         }
 
         this.confirmationService.confirm({
-            message: `Confirmer la commande #${currentOrder.id} ? Le stock des articles sera décrémenté.`,
+            message: `Confirmer la commande #${currentOrder.id} ?`,
             header: 'Confirmation de la commande',
             icon: 'pi pi-check-circle',
             acceptLabel: 'Confirmer la commande',
@@ -105,6 +111,37 @@ export class OrderDetailsComponent {
             accept: () => {
                 this.loading.set(true);
                 this.ordersStore.confirmOrder(
+                    currentOrder.id,
+                    (updated) => {
+                        this.loading.set(false);
+                        this.order.set(updated);
+                        this.orderUpdated.emit(updated);
+                    },
+                    () => {
+                        this.loading.set(false);
+                    }
+                );
+            }
+        });
+    }
+
+    deliverOrder(): void {
+        const currentOrder = this.order();
+        if (!currentOrder || currentOrder.status !== 'CONFIRMED') {
+            return;
+        }
+
+        this.confirmationService.confirm({
+            message: 'Confirmez-vous que cette commande a été livrée au client ? Cette action entraînera la sortie définitive des articles du stock.',
+            header: 'Confirmer la livraison',
+            icon: 'pi pi-truck',
+            acceptLabel: 'Confirmer la livraison',
+            rejectLabel: 'Annuler',
+            acceptButtonStyleClass: 'p-button-success',
+            rejectButtonStyleClass: 'p-button-text',
+            accept: () => {
+                this.loading.set(true);
+                this.ordersStore.deliverOrder(
                     currentOrder.id,
                     (updated) => {
                         this.loading.set(false);

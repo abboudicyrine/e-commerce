@@ -35,4 +35,9 @@ public class AdminOrderController {
     public ResponseEntity<ApiResponse<OrderDto>> cancel(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success("Order cancelled successfully", orderService.cancel(id)));
     }
+
+    @RequestMapping(value = "/{id}/deliver", method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResponseEntity<ApiResponse<OrderDto>> deliver(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success("Order delivered successfully", orderService.deliver(id)));
+    }
 }

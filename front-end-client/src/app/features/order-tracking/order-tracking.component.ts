@@ -99,4 +99,52 @@ export class OrderTrackingComponent implements OnInit {
             return dateString;
         }
     }
+
+    formatDateTime(dateString: string | undefined | null): string {
+        if (!dateString) return '';
+        try {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('fr-TN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        } catch {
+            return dateString;
+        }
+    }
+
+    isCancelled(order: OrderTracking): boolean {
+        return order.status === 'CANCELLED';
+    }
+
+    isStepCompleted(order: OrderTracking, step: 'RECEIVED' | 'CONFIRMED' | 'DELIVERED'): boolean {
+        if (order.status === 'CANCELLED') return false;
+        switch (step) {
+            case 'RECEIVED':
+                return true;
+            case 'CONFIRMED':
+                return order.status === 'CONFIRMED' || order.status === 'DELIVERED';
+            case 'DELIVERED':
+                return order.status === 'DELIVERED';
+            default:
+                return false;
+        }
+    }
+
+    isStepCurrent(order: OrderTracking, step: 'RECEIVED' | 'CONFIRMED' | 'DELIVERED'): boolean {
+        if (order.status === 'CANCELLED') return false;
+        switch (step) {
+            case 'RECEIVED':
+                return order.status === 'PENDING';
+            case 'CONFIRMED':
+                return order.status === 'CONFIRMED';
+            case 'DELIVERED':
+                return order.status === 'DELIVERED';
+            default:
+                return false;
+        }
+    }
 }

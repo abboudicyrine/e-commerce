@@ -141,6 +141,13 @@
                                                 <span class="order-date text-xs text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
                                                     {{ formatDate(order.createdAt) }}
                                                 </span>
+                                                @if (order.deliveredAt) {
+                                                    <span class="text-xs text-[var(--store-text-muted,var(--app-text-secondary))]" aria-hidden="true">·</span>
+                                                    <span class="delivered-date-badge text-xs font-light text-blue-700 dark:text-blue-400 flex items-center gap-1">
+                                                        <i class="pi pi-truck text-[0.65rem]"></i>
+                                                        Livrée le {{ formatDate(order.deliveredAt) }}
+                                                    </span>
+                                                }
                                             </div>
                                             <div class="mt-2 text-xs text-[var(--store-text-muted,var(--app-text-secondary))] font-light">
                                                 <span class="font-normal text-[var(--store-text,var(--app-text))]">{{ getTotalArticlesCount(order) }}</span>
@@ -176,6 +183,102 @@
                                 <!-- Expandable Detail Section -->
                                 @if (isExpanded) {
                                     <div class="order-details-drawer border-t border-[var(--store-border,var(--app-border))] bg-[var(--store-surface-muted,var(--app-background))] p-5 sm:p-6">
+                                        <!-- Tracking Stepper Timeline for standard lifecycle -->
+                                        @if (!isCancelled(order)) {
+                                            <div class="tracking-timeline-card mb-5 p-4 sm:p-5 bg-[var(--store-surface,#ffffff)] border border-[var(--store-border,#e5e0d8)] rounded-[var(--store-radius-xs,2px)]">
+                                                <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-[var(--store-border,#e5e0d8)]/60">
+                                                    <h3 class="text-xs font-medium tracking-[0.16em] uppercase text-[var(--store-text,var(--app-text))] m-0 flex items-center gap-2">
+                                                        <i class="pi pi-compass text-[var(--store-accent,#c5a059)]"></i>
+                                                        <span>Acheminement de votre commande</span>
+                                                    </h3>
+                                                    @if (order.deliveredAt) {
+                                                        <span class="text-xs font-light text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                                            <i class="pi pi-check text-[0.6rem]"></i>
+                                                            Livrée le {{ formatDate(order.deliveredAt) }}
+                                                        </span>
+                                                    }
+                                                </div>
+
+                                                <div class="tracking-stepper">
+                                                    <!-- Step 1: Commande reçue -->
+                                                    <div class="stepper-step" [class.step-completed]="isStepCompleted(order, 'RECEIVED')" [class.step-current]="isStepCurrent(order, 'RECEIVED')">
+                                                        <div class="step-indicator">
+                                                            <div class="step-dot">
+                                                                <i class="pi pi-check text-[0.65rem]"></i>
+                                                            </div>
+                                                            <div class="step-line"></div>
+                                                        </div>
+                                                        <div class="step-content">
+                                                            <span class="step-title">Commande reçue</span>
+                                                            <span class="step-date">{{ formatDateTime(order.createdAt) }}</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Step 2: Commande confirmée -->
+                                                    <div class="stepper-step" [class.step-completed]="isStepCompleted(order, 'CONFIRMED')" [class.step-current]="isStepCurrent(order, 'CONFIRMED')" [class.step-upcoming]="!isStepCompleted(order, 'CONFIRMED')">
+                                                        <div class="step-indicator">
+                                                            <div class="step-dot">
+                                                                @if (isStepCompleted(order, 'CONFIRMED')) {
+                                                                    <i class="pi pi-check text-[0.65rem]"></i>
+                                                                } @else {
+                                                                    <span class="step-number">2</span>
+                                                                }
+                                                            </div>
+                                                            <div class="step-line"></div>
+                                                        </div>
+                                                        <div class="step-content">
+                                                            <span class="step-title">Commande confirmée</span>
+                                                            @if (order.confirmedAt) {
+                                                                <span class="step-date">{{ formatDateTime(order.confirmedAt) }}</span>
+                                                            } @else if (isStepCompleted(order, 'CONFIRMED')) {
+                                                                <span class="step-date text-emerald-700 font-medium">Validée</span>
+                                                            } @else {
+                                                                <span class="step-date text-[var(--store-text-muted,#767069)]">En attente de validation</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Step 3: Commande livrée -->
+                                                    <div class="stepper-step" [class.step-completed]="isStepCompleted(order, 'DELIVERED')" [class.step-current]="isStepCurrent(order, 'DELIVERED')" [class.step-upcoming]="!isStepCompleted(order, 'DELIVERED')">
+                                                        <div class="step-indicator">
+                                                            <div class="step-dot">
+                                                                @if (isStepCompleted(order, 'DELIVERED')) {
+                                                                    <i class="pi pi-truck text-[0.65rem]"></i>
+                                                                } @else {
+                                                                    <span class="step-number">3</span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div class="step-content">
+                                                            <span class="step-title">Commande livrée</span>
+                                                            @if (order.deliveredAt) {
+                                                                <span class="step-date text-blue-700 font-medium">{{ formatDateTime(order.deliveredAt) }}</span>
+                                                            } @else if (isStepCompleted(order, 'DELIVERED')) {
+                                                                <span class="step-date text-blue-700 font-medium">Livrée</span>
+                                                            } @else {
+                                                                <span class="step-date text-[var(--store-text-muted,#767069)]">En attente de livraison</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        } @else {
+                                            <!-- Separate Cancelled Order Banner -->
+                                            <div class="cancelled-order-card mb-5 p-4 sm:p-5 bg-red-50/60 border border-red-200/80 rounded-[var(--store-radius-xs,2px)] text-red-900">
+                                                <div class="flex items-start gap-3">
+                                                    <i class="pi pi-times-circle text-lg text-red-600 mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                    <div>
+                                                        <h3 class="text-xs font-semibold tracking-wider uppercase m-0 mb-1 text-red-900">
+                                                            Commande annulée
+                                                        </h3>
+                                                        <p class="text-xs font-light text-red-800 m-0 leading-relaxed">
+                                                            Cette commande a été annulée. Aucun débit de stock ni livraison n'est associé à cette commande. Si vous avez la moindre question, notre service client reste à votre entière disposition.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+
                                         <!-- Status Description Banner -->
                                         <div class="mb-5 p-4 border text-xs luxury-status-callout" [attr.data-status]="order.status">
                                             <div class="flex items-start gap-2.5">

@@ -21,5 +21,7 @@ public class OrderTrackingDto {
     private OrderStatus status;
     private BigDecimal totalAmount;
     private LocalDateTime createdAt;
+    private LocalDateTime confirmedAt;
+    private LocalDateTime deliveredAt;
     private List<OrderItemTrackingDto> items;
 }

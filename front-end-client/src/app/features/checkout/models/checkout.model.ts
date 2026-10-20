@@ -12,7 +12,7 @@ export interface CreateOrderRequest {
     items: OrderItemRequest[];
 }
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
 
 export interface OrderItemDto {
     id: number;

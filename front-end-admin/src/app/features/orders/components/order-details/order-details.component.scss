@@ -2,32 +2,119 @@
     display: block;
 }
 
-.order-details-body {
+// Dialog Title: Playfair Display 24px medium weight
+.mm-dialog-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     color: var(--admin-text, #211820);
+    margin: 0;
 }
 
-.text-primary {
+.total-label {
+    font-size: 0.725rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--admin-text-muted, #746B72);
+}
+
+// Total: Playfair Display 22-24px, visually prominent
+.total-amount {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.2;
     color: var(--admin-brand, #4C1D45);
 }
 
-.info-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+.accordion-header {
+    background: transparent;
+    cursor: pointer;
+    border: none;
+    min-height: 2.65rem;
+
+    &:hover .accordion-title {
+        color: var(--admin-brand, #4C1D45);
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--admin-accent, #C6A15B);
+    }
 }
 
-.info-label {
-    font-size: 0.72rem;
+.accordion-icon {
+    color: var(--admin-brand, #4C1D45);
+}
+
+// Section Headings: 14-15px, semibold, sentence case
+.accordion-title {
+    font-size: 0.9rem;
     font-weight: 600;
-    color: var(--admin-text-muted, #6b7280);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: var(--admin-text, #211820);
+    letter-spacing: -0.01em;
 }
 
+// Metadata Labels: 11-12px, subtle tracking, Lato
+.info-label {
+    font-size: 0.725rem;
+    font-weight: 500;
+    color: var(--admin-text-muted, #746B72);
+    letter-spacing: 0.025em;
+}
+
+// Body Values: 13-14px, high readability, Lato
 .info-value {
+    font-size: 0.84rem;
+    color: var(--admin-text, #211820);
+    line-height: 1.45;
+}
+
+.info-link {
+    font-size: 0.84rem;
+    color: var(--admin-brand, #4C1D45);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.order-item-row {
+    transition: background-color 0.15s ease-in-out;
+
+    &:hover {
+        background-color: rgba(76, 29, 69, 0.035);
+
+        .item-name,
+        .item-row-arrow {
+            color: var(--admin-brand, #4C1D45);
+        }
+
+        .item-row-arrow {
+            transform: translateX(2px);
+        }
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--admin-accent, #C6A15B);
+    }
+}
+
+.item-name,
+.item-subtotal {
+    font-size: 0.84rem;
+    font-weight: 600;
     color: var(--admin-text, #211820);
 }
 
-.detail-section-card {
-    transition: border-color 0.15s ease-in-out;
+.item-row-arrow {
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.action-btn {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
 }

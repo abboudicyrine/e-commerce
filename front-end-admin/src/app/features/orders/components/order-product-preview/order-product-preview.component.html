@@ -1,0 +1,131 @@
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+    [modal]="true"
+    [style]="{ width: '640px', maxWidth: '96vw' }"
+    [breakpoints]="{ '640px': '96vw' }"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [dismissableMask]="true"
+    [closeOnEscape]="true"
+    styleClass="order-product-preview-dialog">
+
+    <ng-template #header>
+        <div class="dialog-header-stage flex items-center gap-2">
+            <h2 class="mm-dialog-title">Aperçu de la pièce</h2>
+        </div>
+    </ng-template>
+
+    @if (item(); as itm) {
+        <div class="product-preview-layout flex flex-col sm:flex-row gap-5 pt-1">
+            <!-- Left Column: Large Image Stage & Multi-image Gallery Strip -->
+            <div class="preview-media-column flex flex-col gap-2 shrink-0 sm:w-5/12">
+                <div class="aspect-square w-full rounded-lg border border-surface-200 dark:border-surface-800 bg-surface-50 dark:bg-surface-800/50 flex items-center justify-center overflow-hidden relative">
+                    @if (activeImageUrl()) {
+                        <img
+                            [src]="activeImageUrl() | mediaUrl"
+                            [alt]="itm.productName"
+                            class="w-full h-full object-cover transition-opacity duration-200"
+                            (error)="onImageError()" />
+                    } @else {
+                        <div class="flex flex-col items-center justify-center text-surface-400 gap-2 p-4 text-center">
+                            <i class="pi pi-box text-3xl"></i>
+                            <span class="text-xs">Visuel non disponible</span>
+                        </div>
+                    }
+                </div>
+
+                <!-- Multiple Product Images Selector (Only if > 1 images present) -->
+                @if (images().length > 1) {
+                    <div class="gallery-thumbnails flex items-center gap-2 overflow-x-auto py-1">
+                        @for (img of images(); track img.id) {
+                            <button
+                                type="button"
+                                class="thumb-selector-btn w-11 h-11 rounded border border-surface-200 dark:border-surface-700 overflow-hidden shrink-0 transition-all focus-visible:outline-none"
+                                [class.active-thumb]="(selectedImageId() === img.id) || (!selectedImageId() && img.mainImage)"
+                                (click)="selectImage(img)"
+                                [attr.aria-label]="'Afficher le visuel ' + img.id">
+                                <img [src]="img.url | mediaUrl" [alt]="itm.productName" class="w-full h-full object-cover" />
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Right Column: Product Information & Historical Order Financials -->
+            <div class="preview-info-column flex flex-col justify-between gap-4 flex-1 min-w-0">
+                <div class="flex flex-col gap-3">
+                    <!-- Identity & Reference -->
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap mb-1">
+                            <span class="font-mono text-xs px-2 py-0.5 rounded border border-surface-200/80 dark:border-surface-700 bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400">
+                                Réf. produit #{{ itm.productId }}
+                            </span>
+                            @if (product()?.categoryName) {
+                                <span class="text-xs px-2 py-0.5 rounded border border-surface-200/80 dark:border-surface-700 bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400">
+                                    {{ product()?.categoryName }}
+                                </span>
+                            }
+                        </div>
+                        <h3 class="product-title m-0">
+                            {{ itm.productName }}
+                        </h3>
+                    </div>
+
+                    <!-- Factual Description if available -->
+                    @if (product()?.description) {
+                        <p class="text-xs text-surface-600 dark:text-surface-300 leading-relaxed m-0 line-clamp-4">
+                            {{ product()?.description }}
+                        </p>
+                    } @else if (loading()) {
+                        <span class="text-xs text-surface-400 italic">Chargement des détails catalogue...</span>
+                    }
+
+                    <!-- Historical Order Financials (Strict preservation: no current price substitution) -->
+                    <div class="p-3.5 rounded-lg border border-surface-200/80 dark:border-surface-700/80 bg-surface-50 dark:bg-surface-800/40 flex flex-col gap-2">
+                        <span class="section-subtitle">
+                            Conditions de facturation
+                        </span>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="financial-label">Prix unitaire facturé :</span>
+                            <span class="financial-value font-mono">
+                                {{ itm.unitPrice | moneyFormat }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="financial-label">Quantité commandée :</span>
+                            <span class="financial-value font-mono">
+                                × {{ itm.quantity }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-surface-200/80 dark:border-surface-700/80">
+                            <span class="subtotal-label">Sous-total :</span>
+                            <span class="subtotal-amount">
+                                {{ item()?.lineTotal | moneyFormat }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Additional existing catalog metadata when available -->
+                    @if (product(); as prod) {
+                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                            <div>
+                                <span class="text-surface-400 block">Catalogue actuel</span>
+                                <span class="font-medium" [class.text-emerald-600]="prod.active" [class.text-rose-600]="!prod.active">
+                                    {{ prod.active ? 'Actif en ligne' : 'Masqué' }}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-surface-400 block">Stock actuel en réserve</span>
+                                <span class="font-mono font-medium text-surface-700 dark:text-surface-300">
+                                    {{ prod.stockQuantity }} unités
+                                </span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</p-dialog>

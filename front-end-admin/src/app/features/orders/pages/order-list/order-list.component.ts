@@ -1,10 +1,9 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TableModule } from 'primeng/table';
+import { Table, TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -29,7 +28,6 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
         TableModule,
         ButtonModule,
         InputTextModule,
-        SelectModule,
         TagModule,
         TooltipModule,
         IconFieldModule,
@@ -49,6 +47,8 @@ export class OrderListComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly destroyRef = inject(DestroyRef);
 
+    @ViewChild('dt') dt?: Table;
+
     // Readonly signals delegated from OrdersStore
     readonly orders = this.store.orders;
     readonly selectedStatus = this.store.selectedStatus;
@@ -65,14 +65,6 @@ export class OrderListComponent implements OnInit {
     // Local UI state for details dialog
     readonly selectedOrder = signal<Order | null>(null);
     readonly detailsDialogVisible = signal<boolean>(false);
-
-    readonly statusOptions = [
-        { label: 'Toutes les commandes', value: 'ALL' },
-        { label: 'En attente', value: 'PENDING' },
-        { label: 'Confirmées', value: 'CONFIRMED' },
-        { label: 'Livrées', value: 'DELIVERED' },
-        { label: 'Annulées', value: 'CANCELLED' }
-    ];
 
     ngOnInit(): void {
         this.loadOrders();
@@ -109,6 +101,9 @@ export class OrderListComponent implements OnInit {
 
     onStatusChange(status: string): void {
         this.store.setSelectedStatus(status);
+        if (this.dt) {
+            this.dt.first = 0;
+        }
     }
 
     openDetails(order: Order): void {

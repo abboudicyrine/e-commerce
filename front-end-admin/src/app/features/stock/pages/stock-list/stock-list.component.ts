@@ -1,11 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, inject, signal, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TableModule } from 'primeng/table';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Table, TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { SelectModule } from 'primeng/select';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
@@ -23,8 +23,7 @@ import {
     StockMovement,
     StockMovementType,
     StockProduct,
-    StockStatus,
-    StockStatusOption
+    StockStatus
 } from '../../models/stock.model';
 
 @Component({
@@ -38,7 +37,6 @@ import {
         ButtonModule,
         InputTextModule,
         InputNumberModule,
-        SelectModule,
         DialogModule,
         TagModule,
         TooltipModule,
@@ -53,7 +51,10 @@ import {
     styleUrl: './stock-list.component.scss'
 })
 export class StockListComponent implements OnInit {
+    @ViewChild('dt') dt?: Table;
+
     private readonly fb = inject(FormBuilder);
+    private readonly destroyRef = inject(DestroyRef);
     readonly store = inject(StockStore);
     private readonly productImageService = inject(ProductImageService);
 
@@ -79,25 +80,36 @@ export class StockListComponent implements OnInit {
     readonly manageDialogVisible = signal<boolean>(false);
     readonly selectedProduct = signal<StockProduct | null>(null);
     readonly activeAction = signal<'RESTOCK' | 'ADJUST'>('RESTOCK');
+    readonly historyOpen = signal<boolean>(false);
+
+    // Live preview reactive signal trackers
+    // Restock quantity starts empty (null) — never silently defaulted to 0 or 1.
+    readonly restockQuantity = signal<number | null>(null);
+    readonly adjustNewStock = signal<number>(0);
+
+    // Guard against repeated API calls for movement history
+    private historyLoadedForProductId: number | null = null;
 
     // Forms
     restockForm!: FormGroup;
     adjustForm!: FormGroup;
 
-    readonly statusOptions: StockStatusOption[] = [
-        { label: 'Tous les statuts', value: 'ALL' },
-        { label: 'En stock (> 3)', value: 'IN_STOCK' },
-        { label: 'Stock faible (≤ 3)', value: 'LOW_STOCK' },
-        { label: 'En rupture (0)', value: 'OUT_OF_STOCK' }
-    ];
+    // Computed live previews
+    readonly restockQuantityEmpty = computed(() => this.restockQuantity() === null);
+    readonly restockQuantityValid = computed(() => StockListComponent.isPositiveInteger(this.restockQuantity()));
 
-    // Computed adjustment diff for preview in dialog
-    calculatedDiff = computed(() => {
+    /** Estimated stock, only when the quantity is a valid positive integer. */
+    readonly restockNewStock = computed<number | null>(() => {
+        const prod = this.selectedProduct();
+        const qty = this.restockQuantity();
+        if (!prod || !StockListComponent.isPositiveInteger(qty)) return null;
+        return prod.stockQuantity + qty;
+    });
+
+    readonly calculatedDiff = computed(() => {
         const prod = this.selectedProduct();
         if (!prod) return 0;
-        const formVal = this.adjustForm?.get('newStock')?.value;
-        if (formVal === null || formVal === undefined || isNaN(formVal)) return 0;
-        return Number(formVal) - prod.stockQuantity;
+        return (this.adjustNewStock() ?? prod.stockQuantity) - prod.stockQuantity;
     });
 
     ngOnInit(): void {
@@ -107,7 +119,8 @@ export class StockListComponent implements OnInit {
 
     private initForms(): void {
         this.restockForm = this.fb.group({
-            quantity: [1, [Validators.required, Validators.min(1)]],
+            // Empty by default; must be a strictly positive integer (rejects 0, negatives, decimals, NaN).
+            quantity: [null, [Validators.required, Validators.pattern(/^[1-9]\d*$/)]],
             reason: ['']
         });
 
@@ -115,6 +128,20 @@ export class StockListComponent implements OnInit {
             newStock: [0, [Validators.required, Validators.min(0)]],
             reason: ['', [Validators.required, Validators.minLength(3)]]
         });
+
+        // Track live preview values reactively
+        this.restockForm.get('quantity')?.valueChanges
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((qty) => {
+                // Keep the raw value: empty stays null, invalid values stay invalid (no silent coercion).
+                this.restockQuantity.set(qty === null || qty === undefined || qty === '' ? null : Number(qty));
+            });
+
+        this.adjustForm.get('newStock')?.valueChanges
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((stock) => {
+                this.adjustNewStock.set(typeof stock === 'number' && !isNaN(stock) ? stock : 0);
+            });
     }
 
     loadProducts(): void {
@@ -123,17 +150,20 @@ export class StockListComponent implements OnInit {
 
     onStatusChange(status: StockStatus): void {
         this.store.setSelectedStatus(status);
+        if (this.dt) {
+            this.dt.first = 0;
+        }
     }
 
     openManageDialog(product: StockProduct): void {
         this.selectedProduct.set(product);
         this.activeAction.set('RESTOCK');
+        this.historyOpen.set(false);
+        this.historyLoadedForProductId = null;
 
-        // Reset forms
-        this.restockForm.reset({
-            quantity: 1,
-            reason: ''
-        });
+        // Reset trackers and forms to current product baseline
+        this.resetRestockForm();
+        this.adjustNewStock.set(product.stockQuantity);
 
         this.adjustForm.reset({
             newStock: product.stockQuantity,
@@ -141,13 +171,64 @@ export class StockListComponent implements OnInit {
         });
 
         this.manageDialogVisible.set(true);
-        this.loadMovements(product.id);
     }
 
     closeManageDialog(): void {
         this.manageDialogVisible.set(false);
         this.selectedProduct.set(null);
+        this.historyOpen.set(false);
+        this.historyLoadedForProductId = null;
         this.store.clearMovements();
+    }
+
+    /** Switches operation mode; returning to Replenishment always starts with an empty quantity. */
+    setAction(action: 'RESTOCK' | 'ADJUST'): void {
+        if (action === this.activeAction()) return;
+        if (action === 'RESTOCK') {
+            this.resetRestockForm();
+        }
+        this.activeAction.set(action);
+    }
+
+    /** "+" : empty → 1, valid → +1, invalid non-empty value → unchanged (user must correct it). */
+    incrementQuantity(): void {
+        const ctrl = this.restockForm.get('quantity');
+        if (!ctrl) return;
+        const qty = this.restockQuantity();
+        if (qty === null) {
+            ctrl.setValue(1);
+        } else if (StockListComponent.isPositiveInteger(qty)) {
+            ctrl.setValue(qty + 1);
+        }
+        ctrl.markAsTouched();
+    }
+
+    /** "−" : no-op when empty, invalid or already at 1 (never produces 0 or negatives). */
+    decrementQuantity(): void {
+        const ctrl = this.restockForm.get('quantity');
+        const qty = this.restockQuantity();
+        if (!ctrl || !StockListComponent.isPositiveInteger(qty) || qty <= 1) return;
+        ctrl.setValue(qty - 1);
+        ctrl.markAsTouched();
+    }
+
+    private resetRestockForm(): void {
+        this.restockQuantity.set(null);
+        this.restockForm.reset({ quantity: null, reason: '' });
+    }
+
+    private static isPositiveInteger(value: number | null): value is number {
+        return value !== null && Number.isInteger(value) && value >= 1;
+    }
+
+    toggleHistory(): void {
+        const next = !this.historyOpen();
+        this.historyOpen.set(next);
+        const prod = this.selectedProduct();
+        if (next && prod && this.historyLoadedForProductId !== prod.id) {
+            this.historyLoadedForProductId = prod.id;
+            this.loadMovements(prod.id);
+        }
     }
 
     loadMovements(productId: number): void {
@@ -155,7 +236,8 @@ export class StockListComponent implements OnInit {
     }
 
     submitRestock(): void {
-        if (this.restockForm.invalid) {
+        if (this.submittingAction()) return;
+        if (this.restockForm.invalid || !this.restockQuantityValid()) {
             this.restockForm.markAllAsTouched();
             return;
         }
@@ -177,14 +259,26 @@ export class StockListComponent implements OnInit {
                     ...prod,
                     stockQuantity: movement.stockAfter
                 });
-                // Reset form & reload movements
-                this.restockForm.reset({ quantity: 1, reason: '' });
-                this.loadMovements(prod.id);
+
+                // Reset restock form to empty
+                this.resetRestockForm();
+
+                // Also update adjust baseline to new stock quantity
+                this.adjustNewStock.set(movement.stockAfter);
+                this.adjustForm.patchValue({ newStock: movement.stockAfter });
+
+                // Reload movements if accordion is open, else invalidate cache
+                if (this.historyOpen()) {
+                    this.loadMovements(prod.id);
+                } else {
+                    this.historyLoadedForProductId = null;
+                }
             }
         );
     }
 
     submitAdjust(): void {
+        if (this.submittingAction()) return;
         if (this.adjustForm.invalid) {
             this.adjustForm.markAllAsTouched();
             return;
@@ -207,9 +301,17 @@ export class StockListComponent implements OnInit {
                     ...prod,
                     stockQuantity: movement.stockAfter
                 });
-                // Reset form & reload movements
+
+                // Reset adjust form and preview tracker
+                this.adjustNewStock.set(movement.stockAfter);
                 this.adjustForm.reset({ newStock: movement.stockAfter, reason: '' });
-                this.loadMovements(prod.id);
+
+                // Reload movements if accordion is open, else invalidate cache
+                if (this.historyOpen()) {
+                    this.loadMovements(prod.id);
+                } else {
+                    this.historyLoadedForProductId = null;
+                }
             }
         );
     }

@@ -1,3 +1,59 @@
 :host {
     display: block;
 }
+
+.mm-dashboard-title,
+.mm-card-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.015em;
+}
+
+.mm-dashboard-title {
+    font-size: 1.55rem;
+    font-weight: 500;
+}
+
+.mm-card-title {
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+.mm-kpi-link {
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        border-color: var(--admin-brand, #4C1D45);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(76, 29, 69, 0.06);
+
+        .pi-arrow-up-right {
+            color: var(--admin-brand, #4C1D45);
+            transform: translate(2px, -2px);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-accent, #C6A15B);
+        outline-offset: 2px;
+    }
+}
+
+.pi-arrow-up-right {
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+:host-context(.app-dark) {
+    .mm-kpi-link:hover {
+        border-color: var(--admin-accent, #D4B473);
+        box-shadow: 0 4px 12px rgba(212, 180, 115, 0.08);
+
+        .pi-arrow-up-right {
+            color: var(--admin-accent, #D4B473);
+        }
+    }
+}

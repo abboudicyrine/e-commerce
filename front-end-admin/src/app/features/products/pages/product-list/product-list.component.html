@@ -3,15 +3,6 @@
     title="Produits"
     subtitle="Gestion du catalogue de maroquinerie, des prix et de la visibilité en ligne"
     [items]="[{ label: 'Catalogue' }, { label: 'Produits' }]">
-    <div actions>
-        <button
-            pButton
-            label="Nouveau produit"
-            icon="pi pi-plus"
-            class="p-button-primary"
-            (click)="openCreateDialog()">
-        </button>
-    </div>
 </app-page-header>
 
 <!-- Résumé opérationnel factuel -->
@@ -33,21 +24,34 @@
 </div>
 
 <div class="card p-0 overflow-hidden">
-    <div class="table-toolbar">
-        <p-iconfield class="w-full sm:w-auto">
-            <p-inputicon class="pi pi-search" />
-            <input
-                pInputText
-                type="text"
-                (input)="dt.filterGlobal($any($event.target).value, 'contains')"
-                placeholder="Rechercher un produit..."
-                class="w-full sm:w-80" />
-        </p-iconfield>
-        @if (loading()) {
-            <span class="text-xs text-surface-500 flex items-center gap-2">
-                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Actualisation...
-            </span>
-        }
+    <div class="table-toolbar flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 sm:p-4 border-b border-surface-200 dark:border-surface-800">
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+            <p-iconfield class="w-full sm:w-auto flex-1 sm:flex-initial">
+                <p-inputicon class="pi pi-search text-surface-400" />
+                <input
+                    pInputText
+                    type="text"
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                    placeholder="Rechercher un produit..."
+                    class="w-full sm:w-72 md:w-80"
+                    aria-label="Rechercher un produit" />
+            </p-iconfield>
+            @if (loading()) {
+                <span class="text-xs text-surface-500 flex items-center gap-2 shrink-0">
+                    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Actualisation...
+                </span>
+            }
+        </div>
+
+        <button
+            pButton
+            type="button"
+            label="Nouveau produit"
+            icon="pi pi-plus"
+            class="p-button-primary w-full sm:w-auto whitespace-nowrap"
+            aria-label="Créer un nouveau produit"
+            (click)="openCreateDialog()">
+        </button>
     </div>
 
     <p-table

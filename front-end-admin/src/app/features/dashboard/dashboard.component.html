@@ -1,187 +1,131 @@
 <div class="mm-dashboard-container">
-    <!-- Header & Sélecteur de période -->
+    <!-- Header -->
     <header class="mm-dashboard-header">
         <div class="mm-dashboard-titles">
-            <span class="mm-dashboard-eyebrow">VUE D'ENSEMBLE</span>
+            <span class="mm-dashboard-eyebrow">ADMINISTRATION</span>
             <h1 class="mm-dashboard-title">Tableau de bord</h1>
-            <p class="mm-dashboard-subtitle">Indicateurs de performance commerciale et suivi opérationnel</p>
-        </div>
-
-        <div class="mm-period-selector" role="group" aria-label="Sélecteur de période d'activité">
-            @for (opt of periodOptions; track opt.value) {
-                <button
-                    type="button"
-                    class="mm-period-btn"
-                    [class.active]="selectedPeriod() === opt.value"
-                    [attr.aria-pressed]="selectedPeriod() === opt.value"
-                    (click)="selectPeriod(opt.value)">
-                    {{ opt.label }}
-                </button>
-            }
+            <p class="mm-dashboard-subtitle">Indicateurs clés de performance et suivi des opérations Maison M</p>
         </div>
     </header>
 
-    <!-- ZONE 1 : KPI BUSINESS (Filtrés par période pour le CA / Ventes / Panier, Global pour Commandes) -->
-    <section class="mm-section" aria-label="Indicateurs de performance commerciale">
-        <div class="mm-grid-4">
-            <!-- 1. Chiffre d'Affaires -->
-            <div class="mm-card mm-kpi-card">
+    <!-- SECTION 1 — EXECUTIVE OVERVIEW (4 PRIMARY KPI CARDS) -->
+    <section class="mm-section" aria-label="Vue d'ensemble exécutive">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <!-- 1. Chiffre d'affaires -->
+            <a [routerLink]="['/sales']" class="mm-card mm-kpi-card mm-kpi-link" aria-label="Consulter les ventes et le chiffre d'affaires">
                 <div class="mm-kpi-top">
                     <span class="mm-kpi-label">Chiffre d'affaires</span>
                     <div class="mm-kpi-icon mm-icon-gold">
                         <i class="pi pi-wallet" aria-hidden="true"></i>
                     </div>
                 </div>
-                <div class="mm-kpi-value mm-text-gold">
+                <div class="mm-kpi-value mm-text-gold font-mono">
                     @if (loadingSales()) {
                         <div class="mm-skeleton mm-sk-val"></div>
                     } @else {
                         {{ salesStats().revenue | moneyFormat }}
                     }
                 </div>
-                <span class="mm-kpi-sub">Ventes confirmées</span>
-            </div>
+                <div class="flex items-center justify-between text-xs text-surface-500 mt-1">
+                    <span class="mm-kpi-sub">Ventes confirmées &amp; livrées</span>
+                    <i class="pi pi-arrow-up-right text-[11px] text-surface-400" aria-hidden="true"></i>
+                </div>
+            </a>
 
-            <!-- 2. Commandes (Total enregistré dans le système) -->
-            <div class="mm-card mm-kpi-card">
+            <!-- 2. Total commandes -->
+            <a [routerLink]="['/orders']" class="mm-card mm-kpi-card mm-kpi-link" aria-label="Consulter l'ensemble des commandes">
                 <div class="mm-kpi-top">
-                    <span class="mm-kpi-label">Commandes</span>
+                    <span class="mm-kpi-label">Total commandes</span>
                     <div class="mm-kpi-icon">
                         <i class="pi pi-shopping-bag" aria-hidden="true"></i>
                     </div>
                 </div>
-                <div class="mm-kpi-value">
+                <div class="mm-kpi-value font-mono">
                     @if (loadingOrders()) {
                         <div class="mm-skeleton mm-sk-val"></div>
                     } @else {
                         {{ totalOrdersCount() }}
                     }
                 </div>
-                <span class="mm-kpi-sub">Commandes enregistrées</span>
-            </div>
+                <div class="flex items-center justify-between text-xs text-surface-500 mt-1">
+                    <span class="mm-kpi-sub">{{ totalOrdersCount() }} commandes enregistrées</span>
+                    <i class="pi pi-arrow-up-right text-[11px] text-surface-400" aria-hidden="true"></i>
+                </div>
+            </a>
 
-            <!-- 3. Ventes Confirmées -->
-            <div class="mm-card mm-kpi-card">
+            <!-- 3. Commandes à traiter -->
+            <a [routerLink]="['/orders']" class="mm-card mm-kpi-card mm-kpi-link" aria-label="Traiter les commandes en attente">
                 <div class="mm-kpi-top">
-                    <span class="mm-kpi-label">Ventes confirmées</span>
-                    <div class="mm-kpi-icon">
-                        <i class="pi pi-check-circle" aria-hidden="true"></i>
+                    <span class="mm-kpi-label">Commandes à traiter</span>
+                    <div class="mm-kpi-icon" [class.bg-amber-50]="pendingOrdersCount() > 0" [class.text-amber-700]="pendingOrdersCount() > 0">
+                        <i class="pi pi-clock" aria-hidden="true"></i>
                     </div>
                 </div>
-                <div class="mm-kpi-value">
-                    @if (loadingSales()) {
+                <div class="mm-kpi-value font-mono" [class.text-amber-700]="pendingOrdersCount() > 0">
+                    @if (loadingOrders()) {
                         <div class="mm-skeleton mm-sk-val"></div>
                     } @else {
-                        {{ salesStats().salesCount }}
-                    }
-                </div>
-                <span class="mm-kpi-sub">Commandes finalisées</span>
-            </div>
-
-            <!-- 4. Panier Moyen -->
-            <div class="mm-card mm-kpi-card">
-                <div class="mm-kpi-top">
-                    <span class="mm-kpi-label">Panier moyen</span>
-                    <div class="mm-kpi-icon">
-                        <i class="pi pi-chart-pie" aria-hidden="true"></i>
-                    </div>
-                </div>
-                <div class="mm-kpi-value">
-                    @if (loadingSales()) {
-                        <div class="mm-skeleton mm-sk-val"></div>
-                    } @else {
-                        {{ salesStats().averageOrderValue | moneyFormat }}
-                    }
-                </div>
-                <span class="mm-kpi-sub">Moyenne par vente</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- ZONE 2 : INDICATEURS OPÉRATIONNELS (État ACTUEL permanent, cliquables) -->
-    <section class="mm-section" aria-label="Urgences et opérations en cours">
-        <div class="mm-section-header">
-            <h2 class="mm-section-title">Urgences &amp; Opérations en cours</h2>
-            <span class="mm-section-sub">État en temps réel indépendant de la période sélectionnée</span>
-        </div>
-
-        <div class="mm-grid-4">
-            <!-- 1. Commandes en attente -->
-            <a class="mm-card mm-op-card" [routerLink]="['/orders']" aria-label="Gérer les commandes en attente">
-                <div class="mm-op-header">
-                    <span class="mm-op-label">Commandes en attente</span>
-                    <i class="pi pi-arrow-up-right mm-op-arrow" aria-hidden="true"></i>
-                </div>
-                <div class="mm-op-body">
-                    <span class="mm-op-value" [class.mm-has-alert]="pendingOrdersCount() > 0">
                         {{ pendingOrdersCount() }}
-                    </span>
-                    <span class="mm-op-sub">À valider ou préparer</span>
+                    }
+                </div>
+                <div class="flex items-center justify-between text-xs text-surface-500 mt-1">
+                    <span class="mm-kpi-sub">{{ pendingOrdersCount() > 0 ? 'En attente de validation' : 'Aucune commande en attente' }}</span>
+                    <i class="pi pi-arrow-up-right text-[11px] text-surface-400" aria-hidden="true"></i>
                 </div>
             </a>
 
-            <!-- 2. Stock faible -->
-            <a class="mm-card mm-op-card" [routerLink]="['/stock']" aria-label="Gérer le stock faible">
-                <div class="mm-op-header">
-                    <span class="mm-op-label">Stock faible</span>
-                    <i class="pi pi-arrow-up-right mm-op-arrow" aria-hidden="true"></i>
+            <!-- 4. Alertes stock -->
+            <a [routerLink]="['/stock']" class="mm-card mm-kpi-card mm-kpi-link" aria-label="Gérer les alertes de stock">
+                <div class="mm-kpi-top">
+                    <span class="mm-kpi-label">Alertes stock</span>
+                    <div class="mm-kpi-icon" [class.bg-rose-50]="stockAlertsCount() > 0" [class.text-rose-700]="stockAlertsCount() > 0">
+                        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                    </div>
                 </div>
-                <div class="mm-op-body">
-                    <span class="mm-op-value" [class.mm-has-warn]="lowStockCount() > 0">
-                        {{ lowStockCount() }}
-                    </span>
-                    <span class="mm-op-sub">Seuil critique &le; {{ LOW_STOCK_THRESHOLD }} pièces</span>
+                <div class="mm-kpi-value font-mono" [class.text-rose-700]="stockAlertsCount() > 0">
+                    @if (loadingStock()) {
+                        <div class="mm-skeleton mm-sk-val"></div>
+                    } @else {
+                        {{ stockAlertsCount() }}
+                    }
                 </div>
-            </a>
-
-            <!-- 3. Ruptures de stock -->
-            <a class="mm-card mm-op-card" [routerLink]="['/stock']" aria-label="Voir les ruptures de stock">
-                <div class="mm-op-header">
-                    <span class="mm-op-label">Ruptures de stock</span>
-                    <i class="pi pi-arrow-up-right mm-op-arrow" aria-hidden="true"></i>
-                </div>
-                <div class="mm-op-body">
-                    <span class="mm-op-value" [class.mm-has-danger]="outOfStockCount() > 0">
-                        {{ outOfStockCount() }}
-                    </span>
-                    <span class="mm-op-sub">0 article disponible</span>
-                </div>
-            </a>
-
-            <!-- 4. Réclamations non lues -->
-            <a class="mm-card mm-op-card" [routerLink]="['/contact']" aria-label="Consulter les réclamations clients non lues">
-                <div class="mm-op-header">
-                    <span class="mm-op-label">Réclamations non lues</span>
-                    <i class="pi pi-arrow-up-right mm-op-arrow" aria-hidden="true"></i>
-                </div>
-                <div class="mm-op-body">
-                    <span class="mm-op-value" [class.mm-has-danger]="unreadComplaintsCount() > 0">
-                        {{ unreadComplaintsCount() }}
-                    </span>
-                    <span class="mm-op-sub">Messages clients à traiter</span>
+                <div class="flex items-center justify-between text-xs text-surface-500 mt-1">
+                    <span class="mm-kpi-sub">{{ outOfStockCount() }} en rupture · {{ lowStockCount() }} stock faible</span>
+                    <i class="pi pi-arrow-up-right text-[11px] text-surface-400" aria-hidden="true"></i>
                 </div>
             </a>
         </div>
     </section>
 
-    <!-- ZONE 3 : ANALYSE — ÉVOLUTION DES VENTES -->
-    <section class="mm-section" aria-label="Graphique d'évolution des ventes">
+    <!-- SECTION 2 — SALES ACTIVITY (ONE CLEAN SALES CHART WITH COMPACT PERIOD SELECTOR) -->
+    <section class="mm-section" aria-label="Activité commerciale et ventes">
         <div class="mm-card mm-chart-card">
-            <div class="mm-card-head">
+            <div class="mm-card-head flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <h2 class="mm-card-title">Évolution des ventes</h2>
-                    <span class="mm-card-sub">Chiffre d'affaires confirmé sur la période sélectionnée</span>
+                    <p class="mm-card-sub">Chiffre d'affaires confirmé sur la période sélectionnée</p>
                 </div>
-                <div class="mm-chart-legend">
-                    <span class="mm-legend-dot"></span>
-                    <span class="mm-legend-text">Chiffre d'affaires (DT)</span>
+
+                <div class="flex items-center gap-2.5">
+                    <div class="mm-period-selector" role="group" aria-label="Sélecteur de période">
+                        @for (opt of periodOptions; track opt.value) {
+                            <button
+                                type="button"
+                                class="mm-period-btn"
+                                [class.active]="selectedPeriod() === opt.value"
+                                [attr.aria-pressed]="selectedPeriod() === opt.value"
+                                (click)="selectPeriod(opt.value)">
+                                {{ opt.label }}
+                            </button>
+                        }
+                    </div>
                 </div>
             </div>
 
             <div class="mm-chart-body">
                 @if (loadingSales()) {
                     <div class="mm-chart-loading">
-                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                        <i class="pi pi-spin pi-spinner text-primary" aria-hidden="true"></i>
                         <span>Chargement des données de vente...</span>
                     </div>
                 } @else if (hasSalesData()) {
@@ -201,186 +145,129 @@
         </div>
     </section>
 
-    <!-- ZONE 4 & 5 : COMMANDES RÉCENTES & ALERTES STOCK -->
-    <div class="mm-grid-split">
-        <!-- Zone 4 : Commandes récentes (Max 5) -->
-        <section class="mm-card mm-split-col" aria-label="Commandes récentes">
-            <div class="mm-card-head">
-                <div>
-                    <h2 class="mm-card-title">Commandes récentes</h2>
-                    <span class="mm-card-sub">Dernières commandes enregistrées</span>
+    <!-- SECTIONS 3 & 4 — RECENT ORDERS & STOCK ATTENTION (BALANCED 2-COLUMN GRID) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- SECTION 3 : RECENT ORDERS (5 MOST RECENT ORDERS) 
+        <section class="mm-card flex flex-col justify-between" aria-label="Commandes récentes">
+            <div>
+                <div class="mm-card-head flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="mm-card-title">Commandes récentes</h2>
+                        <span class="mm-card-sub">5 dernières commandes enregistrées</span>
+                    </div>
+                    <a [routerLink]="['/orders']" class="mm-link-action" aria-label="Voir toutes les commandes">
+                        <span>Voir toutes les commandes</span>
+                        <i class="pi pi-arrow-right text-xs" aria-hidden="true"></i>
+                    </a>
                 </div>
-                <a [routerLink]="['/orders']" class="mm-link-action" aria-label="Voir toutes les commandes">
-                    <span>Tout voir</span>
-                    <i class="pi pi-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
 
-            <div class="mm-table-wrapper">
-                @if (loadingOrders()) {
-                    <div class="mm-table-loading">
-                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-                    </div>
-                } @else if (recentOrders().length === 0) {
-                    <div class="mm-empty-state">
-                        <i class="pi pi-shopping-bag mm-empty-icon" aria-hidden="true"></i>
-                        <p class="mm-empty-text">Aucune commande enregistrée</p>
-                    </div>
-                } @else {
-                    <p-table [value]="recentOrders()" responsiveLayout="scroll" styleClass="p-datatable-sm">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th>Référence</th>
-                                <th>Client</th>
-                                <th class="text-center">Articles</th>
-                                <th>Date</th>
-                                <th class="text-right">Total</th>
-                                <th class="text-center">Statut</th>
-                                <th class="text-right">Action</th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-order>
-                            <tr>
-                                <td>
-                                    <span class="mm-ref-tag">{{ formatOrderRef(order) }}</span>
-                                </td>
-                                <td>
-                                    <span class="mm-client-name">{{ order.customerName }}</span>
-                                </td>
-                                <td class="text-center">
-                                    <span class="mm-art-badge">{{ formatArticles(order.items) }}</span>
-                                </td>
-                                <td>
-                                    <span class="mm-date-cell">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                                </td>
-                                <td class="text-right">
-                                    <span class="mm-price-cell">{{ order.totalAmount | moneyFormat }}</span>
-                                </td>
-                                <td class="text-center">
-                                    <app-status-badge [status]="order.status" />
-                                </td>
-                                <td class="text-right">
-                                    <a
-                                        pButton
-                                        icon="pi pi-arrow-right"
-                                        class="p-button-text p-button-sm p-button-secondary mm-btn-icon"
-                                        [routerLink]="['/orders']"
-                                        pTooltip="Consulter"
-                                        [attr.aria-label]="'Consulter la commande ' + formatOrderRef(order)">
-                                    </a>
-                                </td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
-                }
-            </div>
-        </section>
-
-        <!-- Zone 5 : Alertes Stock (Stock <= 3, trié ascendant, max 5) -->
-        <section class="mm-card mm-split-col" aria-label="Alertes stock critique">
-            <div class="mm-card-head">
-                <div>
-                    <h2 class="mm-card-title">Alertes stock</h2>
-                    <span class="mm-card-sub">Articles en rupture ou seuil critique (&le; {{ LOW_STOCK_THRESHOLD }})</span>
+                <div class="mm-table-wrapper">
+                    @if (loadingOrders()) {
+                        <div class="mm-table-loading">
+                            <i class="pi pi-spin pi-spinner text-primary" aria-hidden="true"></i>
+                        </div>
+                    } @else if (recentOrders().length === 0) {
+                        <div class="mm-empty-state">
+                            <i class="pi pi-shopping-bag mm-empty-icon" aria-hidden="true"></i>
+                            <p class="mm-empty-text">Aucune commande enregistrée</p>
+                        </div>
+                    } @else {
+                        <p-table [value]="recentOrders()" responsiveLayout="scroll" styleClass="p-datatable-sm">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Client</th>
+                                    <th>Montant</th>
+                                    <th class="text-center">Statut</th>
+                                    <th class="text-right">Date</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-order>
+                                <tr class="hover:bg-surface-50 dark:hover:bg-surface-800/40 cursor-pointer" [routerLink]="['/orders']">
+                                    <td>
+                                        <span class="mm-ref-tag">{{ formatOrderRef(order) }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="mm-client-name block truncate max-w-[130px] sm:max-w-none">{{ order.customerName }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="font-mono font-semibold text-xs text-surface-900 dark:text-surface-0">{{ order.totalAmount | moneyFormat }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <app-status-badge [status]="order.status" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="mm-date-cell font-mono">{{ order.createdAt | date:'dd/MM/yyyy' }}</span>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    }
                 </div>
-                <a [routerLink]="['/stock']" class="mm-link-action" aria-label="Accéder à la gestion du stock">
-                    <span>Gérer le stock</span>
-                    <i class="pi pi-arrow-right" aria-hidden="true"></i>
-                </a>
             </div>
+        </section>-->
 
-            <div class="mm-stock-alerts-body">
-                @if (loadingStock()) {
-                    <div class="mm-table-loading">
-                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <!-- SECTION 4 : STOCK ATTENTION (PRODUCTS REQUIRING ATTENTION: LOW / OUT OF STOCK) -->
+        <section class="mm-card flex flex-col justify-between" aria-label="Attention stock">
+            <div>
+                <div class="mm-card-head flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="mm-card-title">Attention stock</h2>
+                        <span class="mm-card-sub">Articles en rupture ou seuil critique (&le; {{ LOW_STOCK_THRESHOLD }})</span>
                     </div>
-                } @else if (stockAlerts().length === 0) {
-                    <div class="mm-empty-state">
-                        <i class="pi pi-check mm-empty-icon text-success" aria-hidden="true"></i>
-                        <p class="mm-empty-text">Tous les produits ont un niveau de stock satisfaisant</p>
-                    </div>
-                } @else {
-                    <div class="mm-stock-list">
-                        @for (prod of stockAlerts(); track prod.id) {
-                            <div class="mm-stock-item">
-                                <div class="mm-stock-thumb">
-                                    @if (hasValidImage(prod)) {
-                                        <img
-                                            [src]="prod.mainImageUrl | mediaUrl"
-                                            [alt]="prod.name"
-                                            (error)="onImageError(prod.id)" />
-                                    } @else {
-                                        <div class="mm-thumb-placeholder">
-                                            <i class="pi pi-box" aria-hidden="true"></i>
-                                        </div>
-                                    }
+                    <a [routerLink]="['/stock']" class="mm-link-action" aria-label="Accéder au stock">
+                        <span>Voir le stock</span>
+                        <i class="pi pi-arrow-right text-xs" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="mm-stock-alerts-body">
+                    @if (loadingStock()) {
+                        <div class="mm-table-loading">
+                            <i class="pi pi-spin pi-spinner text-primary" aria-hidden="true"></i>
+                        </div>
+                    } @else if (stockAlerts().length === 0) {
+                        <div class="mm-empty-state">
+                            <i class="pi pi-check-circle mm-empty-icon text-emerald-600" aria-hidden="true"></i>
+                            <p class="mm-empty-text">Tous les produits ont un niveau de stock satisfaisant</p>
+                        </div>
+                    } @else {
+                        <div class="mm-stock-list">
+                            @for (prod of stockAlerts(); track prod.id) {
+                                <div class="mm-stock-item hover:border-surface-300 dark:hover:border-surface-600 transition-colors">
+                                    <div class="mm-stock-thumb">
+                                        @if (hasValidImage(prod)) {
+                                            <img
+                                                [src]="prod.mainImageUrl | mediaUrl"
+                                                [alt]="prod.name"
+                                                (error)="onImageError(prod.id)"
+                                                loading="lazy" />
+                                        } @else {
+                                            <div class="mm-thumb-placeholder">
+                                                <i class="pi pi-image" aria-hidden="true"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="mm-stock-details">
+                                        <span class="mm-stock-name" [title]="prod.name">{{ prod.name }}</span>
+                                        <span class="mm-stock-cat">{{ prod.categoryName || 'Catalogue' }}</span>
+                                    </div>
+                                    <div class="mm-stock-status-box">
+                                        @if (prod.stockQuantity === 0) {
+                                            <p-tag value="Rupture" severity="danger" />
+                                        } @else {
+                                            <p-tag value="Stock faible" severity="warn" />
+                                        }
+                                        <span class="mm-stock-qty font-mono" [class.text-rose-600]="prod.stockQuantity === 0" [class.text-amber-600]="prod.stockQuantity > 0">
+                                            {{ prod.stockQuantity }} en stock
+                                        </span>
+                                    </div>
                                 </div>
-                                <div class="mm-stock-details">
-                                    <span class="mm-stock-name" [title]="prod.name">{{ prod.name }}</span>
-                                    <span class="mm-stock-cat">{{ prod.categoryName || 'Maroquinerie' }}</span>
-                                </div>
-                                <div class="mm-stock-status-box">
-                                    @if (prod.stockQuantity === 0) {
-                                        <p-tag value="Rupture" severity="danger" />
-                                    } @else {
-                                        <p-tag value="Stock faible" severity="warn" />
-                                    }
-                                    <span class="mm-stock-qty">
-                                        {{ prod.stockQuantity }} en stock
-                                    </span>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
+                            }
+                        </div>
+                    }
+                </div>
             </div>
         </section>
     </div>
-
-    <!-- ZONE 6 : ACTIVITÉ RÉCENTE (Notifications de commande et système) -->
-    <section class="mm-section" aria-label="Activité récente du back-office">
-        <div class="mm-card">
-            <div class="mm-card-head">
-                <div>
-                    <h2 class="mm-card-title">Activité récente</h2>
-                    <span class="mm-card-sub">Événements système et commandes en temps réel</span>
-                </div>
-                <a [routerLink]="['/notifications']" class="mm-link-action" aria-label="Consulter toutes les notifications">
-                    <span>Toutes les notifications</span>
-                    <i class="pi pi-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
-
-            <div class="mm-activity-body">
-                @if (recentNotifications().length === 0) {
-                    <div class="mm-empty-state">
-                        <i class="pi pi-bell mm-empty-icon" aria-hidden="true"></i>
-                        <p class="mm-empty-text">Aucune activité récente enregistrée</p>
-                    </div>
-                } @else {
-                    <div class="mm-activity-list">
-                        @for (notif of recentNotifications(); track notif.id) {
-                            <div class="mm-activity-item">
-                                <div class="mm-activity-icon">
-                                    <i class="pi pi-bell" aria-hidden="true"></i>
-                                </div>
-                                <div class="mm-activity-content">
-                                    <div class="mm-act-line">
-                                        <span class="mm-act-title">{{ notif.title }}</span>
-                                        @if (notif.orderReference) {
-                                            <span class="mm-ref-tag">{{ notif.orderReference }}</span>
-                                        }
-                                    </div>
-                                    <p class="mm-act-msg">{{ notif.message }}</p>
-                                </div>
-                                <div class="mm-activity-time">
-                                    <span>{{ notif.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
-            </div>
-        </div>
-    </section>
 </div>

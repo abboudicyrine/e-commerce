@@ -18,15 +18,11 @@ import {
     OrderItem,
     OrderStatus,
     formatArticleCount,
-    formatOrderReference,
-    getTotalArticleCount
+    formatOrderReference
 } from '@/app/features/orders/models/order.model';
 import { StockService } from '@/app/features/stock/services/stock.service';
 import { StockProduct, LOW_STOCK_THRESHOLD } from '@/app/features/stock/models/stock.model';
 import { ProductImageService } from '@/app/features/products/services/product-image.service';
-import { AdminContactService } from '@/app/features/contact/services/admin-contact.service';
-import { ContactMessage } from '@/app/features/contact/models/contact.model';
-import { NotificationsStore } from '@/app/features/notifications/store/notifications.store';
 
 @Component({
     selector: 'app-dashboard',
@@ -53,32 +49,28 @@ export class DashboardComponent implements OnInit {
     private readonly orderService = inject(OrderService);
     private readonly stockService = inject(StockService);
     private readonly productImageService = inject(ProductImageService);
-    private readonly contactService = inject(AdminContactService);
-    readonly notificationsStore = inject(NotificationsStore);
 
     // Filter state
-    selectedPeriod = signal<PeriodFilterType>('ALL');
+    readonly selectedPeriod = signal<PeriodFilterType>('ALL');
 
     // Loading states
-    loadingSales = signal<boolean>(true);
-    loadingOrders = signal<boolean>(true);
-    loadingStock = signal<boolean>(true);
-    loadingMessages = signal<boolean>(true);
+    readonly loadingSales = signal<boolean>(true);
+    readonly loadingOrders = signal<boolean>(true);
+    readonly loadingStock = signal<boolean>(true);
 
     // Business Data signals
-    salesStats = signal<SalesStats>({
+    readonly salesStats = signal<SalesStats>({
         revenue: 0,
         salesCount: 0,
         itemsSold: 0,
         averageOrderValue: 0
     });
-    salesList = signal<Sale[]>([]);
+    readonly salesList = signal<Sale[]>([]);
 
     // Operational Data signals
-    orders = signal<Order[]>([]);
-    stockProducts = signal<StockProduct[]>([]);
-    contactMessages = signal<ContactMessage[]>([]);
-    failedImageIds = signal<Set<number>>(new Set<number>());
+    readonly orders = signal<Order[]>([]);
+    readonly stockProducts = signal<StockProduct[]>([]);
+    readonly failedImageIds = signal<Set<number>>(new Set<number>());
 
     // Constants
     readonly LOW_STOCK_THRESHOLD = LOW_STOCK_THRESHOLD;
@@ -91,47 +83,45 @@ export class DashboardComponent implements OnInit {
         { label: '30 jours', value: 'LAST_30_DAYS' }
     ];
 
-    // Computed Operational KPI (Representing permanent CURRENT state)
-    totalOrdersCount = computed(() => this.orders().length);
+    // Computed Operational KPIs (Section 1)
+    readonly totalOrdersCount = computed(() => this.orders().length);
 
-    pendingOrdersCount = computed(() =>
+    readonly pendingOrdersCount = computed(() =>
         this.orders().filter((o) => o.status === 'PENDING').length
     );
 
-    lowStockCount = computed(() =>
+    readonly lowStockCount = computed(() =>
         this.stockProducts().filter(
             (p) => p.stockQuantity > 0 && p.stockQuantity <= LOW_STOCK_THRESHOLD
         ).length
     );
 
-    outOfStockCount = computed(() =>
+    readonly outOfStockCount = computed(() =>
         this.stockProducts().filter((p) => p.stockQuantity === 0).length
     );
 
-    unreadComplaintsCount = computed(() =>
-        this.contactMessages().filter((m) => m.type === 'COMPLAINT' && !m.read).length
+    readonly stockAlertsCount = computed(() =>
+        this.stockProducts().filter((p) => p.stockQuantity <= LOW_STOCK_THRESHOLD).length
     );
 
-    // Computed Recent Collections (Max 5 items)
-    recentOrders = computed(() => this.orders().slice(0, 5));
+    // Computed Recent Collections (Sections 3 & 4: Max 5 items)
+    readonly recentOrders = computed(() => this.orders().slice(0, 5));
 
-    stockAlerts = computed(() =>
+    readonly stockAlerts = computed(() =>
         this.stockProducts()
             .filter((p) => p.stockQuantity <= LOW_STOCK_THRESHOLD)
             .sort((a, b) => a.stockQuantity - b.stockQuantity)
             .slice(0, 5)
     );
 
-    recentNotifications = this.notificationsStore.recentNotifications;
-
-    // Chart Data Computation
-    chartData = computed(() => {
+    // Chart Data Computation (Section 2)
+    readonly chartData = computed(() => {
         const sales = this.salesList();
         const period = this.selectedPeriod();
         return this.buildChartData(sales, period);
     });
 
-    hasSalesData = computed(() => {
+    readonly hasSalesData = computed(() => {
         const data = this.chartData();
         return (
             data.labels &&
@@ -192,13 +182,11 @@ export class DashboardComponent implements OnInit {
     }
 
     /**
-     * Charge toutes les données en parallèle au premier chargement.
+     * Charge toutes les données initiales du tableau de bord.
      */
     private loadInitialData(): void {
-        // 1. Ventes (Stats + Graphique) pour la période par défaut ALL
         this.loadSalesData('ALL');
 
-        // 2. Commandes
         this.orderService.getAll().subscribe({
             next: (res) => {
                 this.orders.set(res?.data || []);
@@ -207,7 +195,6 @@ export class DashboardComponent implements OnInit {
             error: () => this.loadingOrders.set(false)
         });
 
-        // 3. Stock
         this.stockService.getStockProducts().subscribe({
             next: (res) => {
                 this.stockProducts.set(res?.data || []);
@@ -215,21 +202,10 @@ export class DashboardComponent implements OnInit {
             },
             error: () => this.loadingStock.set(false)
         });
-
-        // 4. Messages / Réclamations
-        this.contactService.getMessages().subscribe({
-            next: (res) => {
-                this.contactMessages.set(res?.data || []);
-                this.loadingMessages.set(false);
-            },
-            error: () => this.loadingMessages.set(false)
-        });
     }
 
     /**
-     * Changement de période :
-     * Recharge UNIQUEMENT les ventes (stats et graphique).
-     * Les indicateurs opérationnels ne sont PAS rechargés.
+     * Sélection d'une période d'analyse des ventes.
      */
     selectPeriod(period: PeriodFilterType): void {
         if (this.selectedPeriod() === period) {
@@ -243,7 +219,6 @@ export class DashboardComponent implements OnInit {
         this.loadingSales.set(true);
         const { start, end } = this.calculateDateRange(period);
 
-        // Appel parallèle des stats et de la liste des ventes
         this.salesService.getStats(start, end).subscribe({
             next: (res) => {
                 if (res?.data) {
@@ -295,9 +270,6 @@ export class DashboardComponent implements OnInit {
         return { start: undefined, end: undefined };
     }
 
-    /**
-     * Construction du jeu de données pour Chart.js selon la période.
-     */
     private buildChartData(sales: Sale[], period: PeriodFilterType): { labels: string[]; datasets: any[] } {
         const validSales = sales.filter((s) => !!s.confirmedAt);
         const labels: string[] = [];
@@ -342,12 +314,10 @@ export class DashboardComponent implements OnInit {
                 values.push(dayTotal);
             }
         } else {
-            // ALL : Agrégation intelligente par jour si période courte, ou par mois si historique étendu
             if (validSales.length === 0) {
                 return { labels: [], datasets: [] };
             }
 
-            // Tri chronologique des ventes confirmées
             const sorted = [...validSales].sort(
                 (a, b) => new Date(a.confirmedAt!).getTime() - new Date(b.confirmedAt!).getTime()
             );
@@ -359,7 +329,6 @@ export class DashboardComponent implements OnInit {
             );
 
             if (diffDays <= 31) {
-                // Agrégation par jour
                 const dayMap = new Map<string, number>();
                 for (const sale of sorted) {
                     const dayKey = sale.confirmedAt!.substring(0, 10);
@@ -371,7 +340,6 @@ export class DashboardComponent implements OnInit {
                     values.push(val);
                 }
             } else {
-                // Agrégation par mois (ex: "Janv 2026")
                 const monthMap = new Map<string, number>();
                 for (const sale of sorted) {
                     const monthKey = sale.confirmedAt!.substring(0, 7);
@@ -396,7 +364,7 @@ export class DashboardComponent implements OnInit {
                     data: values,
                     fill: true,
                     borderColor: '#4C1D45',
-                    backgroundColor: 'rgba(76, 29, 69, 0.06)',
+                    backgroundColor: 'rgba(76, 29, 69, 0.05)',
                     tension: 0.35,
                     borderWidth: 2,
                     pointBackgroundColor: '#4C1D45',

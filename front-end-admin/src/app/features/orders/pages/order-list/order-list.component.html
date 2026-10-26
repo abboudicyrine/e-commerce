@@ -5,23 +5,25 @@
     [items]="[{ label: 'Commandes' }]">
 </app-page-header>
 
-<!-- Operational KPI Summary -->
+<!-- Operational KPI Summary / Exclusive Status Filter Controls -->
 <div class="orders-kpi-grid mb-4">
-    <!-- Card 1: Total -->
+    <!-- Card 1: Total (Resets status filter to ALL) -->
     <div
         class="kpi-card"
         [class.active]="selectedStatus() === 'ALL'"
         (click)="onStatusChange('ALL')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'ALL'"
         (keydown.enter)="onStatusChange('ALL')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('ALL')"
         aria-label="Filtrer toutes les commandes">
         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
             <i class="pi pi-shopping-bag"></i>
         </div>
         <div class="flex flex-col min-w-0">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Total commandes</span>
-            <span class="text-xl font-bold font-mono mt-0.5">{{ totalCount() }}</span>
+            <span class="kpi-label">Total commandes</span>
+            <span class="kpi-value">{{ totalCount() }}</span>
         </div>
     </div>
 
@@ -29,23 +31,24 @@
     <div
         class="kpi-card"
         [class.active]="selectedStatus() === 'PENDING'"
-        [class.kpi-card-alert]="pendingCount() > 0"
         (click)="onStatusChange('PENDING')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'PENDING'"
         (keydown.enter)="onStatusChange('PENDING')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('PENDING')"
         aria-label="Filtrer les commandes en attente">
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40">
             <i class="pi pi-clock"></i>
         </div>
         <div class="flex flex-col min-w-0">
             <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">En attente</span>
+                <span class="kpi-label">En attente</span>
                 @if (pendingCount() > 0) {
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 uppercase tracking-wider">Action</span>
+                    <span class="kpi-dot-alert" title="Commandes à traiter"></span>
                 }
             </div>
-            <span class="text-xl font-bold font-mono text-amber-700 dark:text-amber-400 mt-0.5">{{ pendingCount() }}</span>
+            <span class="kpi-value text-amber-700 dark:text-amber-400">{{ pendingCount() }}</span>
         </div>
     </div>
 
@@ -56,14 +59,16 @@
         (click)="onStatusChange('CONFIRMED')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'CONFIRMED'"
         (keydown.enter)="onStatusChange('CONFIRMED')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('CONFIRMED')"
         aria-label="Filtrer les commandes confirmées">
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
             <i class="pi pi-check-circle"></i>
         </div>
         <div class="flex flex-col min-w-0">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Confirmées</span>
-            <span class="text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">{{ confirmedCount() }}</span>
+            <span class="kpi-label">Confirmées</span>
+            <span class="kpi-value text-emerald-700 dark:text-emerald-400">{{ confirmedCount() }}</span>
         </div>
     </div>
 
@@ -74,14 +79,16 @@
         (click)="onStatusChange('DELIVERED')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'DELIVERED'"
         (keydown.enter)="onStatusChange('DELIVERED')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('DELIVERED')"
         aria-label="Filtrer les commandes livrées">
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40">
             <i class="pi pi-truck"></i>
         </div>
         <div class="flex flex-col min-w-0">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Livrées</span>
-            <span class="text-xl font-bold font-mono text-blue-700 dark:text-blue-400 mt-0.5">{{ deliveredCount() }}</span>
+            <span class="kpi-label">Livrées</span>
+            <span class="kpi-value text-blue-700 dark:text-blue-400">{{ deliveredCount() }}</span>
         </div>
     </div>
 
@@ -92,98 +99,43 @@
         (click)="onStatusChange('CANCELLED')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'CANCELLED'"
         (keydown.enter)="onStatusChange('CANCELLED')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('CANCELLED')"
         aria-label="Filtrer les commandes annulées">
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40">
             <i class="pi pi-times-circle"></i>
         </div>
         <div class="flex flex-col min-w-0">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Annulées</span>
-            <span class="text-xl font-bold font-mono text-rose-700 dark:text-rose-400 mt-0.5">{{ cancelledCount() }}</span>
+            <span class="kpi-label">Annulées</span>
+            <span class="kpi-value text-rose-700 dark:text-rose-400">{{ cancelledCount() }}</span>
         </div>
     </div>
 </div>
 
 <div class="card p-0 overflow-hidden">
-    <!-- Toolbar with filter chips, search input & refresh -->
-    <div class="table-toolbar flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-4 border-b border-surface-200 dark:border-surface-800">
-        <!-- Status Filter Tabs / Chips -->
-        <div class="status-filters flex items-center flex-wrap gap-1.5" role="tablist" aria-label="Filtres par statut">
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'ALL'"
-                (click)="onStatusChange('ALL')"
-                aria-label="Afficher toutes les commandes">
-                <span>Toutes</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ totalCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'PENDING'"
-                (click)="onStatusChange('PENDING')"
-                aria-label="Afficher les commandes en attente">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span>En attente</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ pendingCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'CONFIRMED'"
-                (click)="onStatusChange('CONFIRMED')"
-                aria-label="Afficher les commandes confirmées">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>Confirmées</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ confirmedCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'DELIVERED'"
-                (click)="onStatusChange('DELIVERED')"
-                aria-label="Afficher les commandes livrées">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                <span>Livrées</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ deliveredCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'CANCELLED'"
-                (click)="onStatusChange('CANCELLED')"
-                aria-label="Afficher les commandes annulées">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                <span>Annulées</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ cancelledCount() }}</span>
-            </button>
-        </div>
+    <!-- Single compact toolbar: Search & Refresh (Duplicate filter chips removed) -->
+    <div class="table-toolbar flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 border-b border-surface-200 dark:border-surface-800">
+        <p-iconfield class="w-full sm:w-80">
+            <p-inputicon class="pi pi-search text-surface-400" />
+            <input
+                pInputText
+                type="text"
+                (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                placeholder="Rechercher une commande..."
+                class="w-full"
+                aria-label="Rechercher une commande par référence, client ou coordonnées" />
+        </p-iconfield>
 
-        <div class="flex items-center gap-2.5 w-full md:w-auto">
-            <!-- Global Search -->
-            <p-iconfield class="w-full md:w-auto flex-1 md:flex-initial">
-                <p-inputicon class="pi pi-search text-surface-400" />
-                <input
-                    pInputText
-                    type="text"
-                    (input)="dt.filterGlobal($any($event.target).value, 'contains')"
-                    placeholder="Rechercher une commande..."
-                    class="w-full md:w-64"
-                    aria-label="Rechercher une commande par référence, client ou coordonnées" />
-            </p-iconfield>
-
-            <!-- Refresh button -->
-            <button
-                pButton
-                icon="pi pi-refresh"
-                label="Actualiser"
-                class="p-button-outlined p-button-secondary whitespace-nowrap"
-                [loading]="loading()"
-                aria-label="Actualiser la liste des commandes"
-                (click)="loadOrders()">
-            </button>
-        </div>
+        <button
+            pButton
+            icon="pi pi-refresh"
+            label="Actualiser"
+            class="p-button-outlined p-button-secondary p-button-sm whitespace-nowrap shrink-0"
+            [loading]="loading()"
+            aria-label="Actualiser la liste des commandes"
+            (click)="loadOrders()">
+        </button>
     </div>
 
     <!-- Tableau des commandes -->
@@ -249,7 +201,7 @@
                     </div>
                 </td>
                 <td class="text-center">
-                    <span class="inline-block px-2.5 py-0.5 rounded text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
+                    <span class="inline-block px-2.5 py-0.5 rounded text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 font-mono">
                         {{ formatOrderArticles(order) }}
                     </span>
                 </td>
@@ -331,7 +283,7 @@
                             <span class="text-xs text-surface-500 mt-1">Les commandes passées par les clients apparaîtront ici.</span>
                         } @else {
                             <span class="font-semibold text-surface-800 dark:text-surface-200 block text-base">Aucune commande pour ce statut</span>
-                            <span class="text-xs text-surface-500 mt-1">Modifiez le filtre de statut ou ajustez votre recherche.</span>
+                            <span class="text-xs text-surface-500 mt-1">Sélectionnez une autre carte de statut ou modifiez votre recherche.</span>
                         }
                     </div>
                 </td>

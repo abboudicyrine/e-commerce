@@ -5,34 +5,38 @@
     [items]="[{ label: 'Stock' }]">
 </app-page-header>
 
-<!-- Operational KPI Summary Grid -->
-<div class="stock-kpi-grid mb-4">
-    <!-- Card 1: Total -->
+<!-- Operational KPI Summary Grid / Exclusive Stock Filter Controls -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
+    <!-- Card 1: Total références (Resets filter to ALL) -->
     <div
-        class="kpi-card"
+        class="kpi-card flex items-center gap-3.5 p-3.5 rounded-lg border outline-none"
         [class.active]="selectedStatus() === 'ALL'"
         (click)="onStatusChange('ALL')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'ALL'"
         (keydown.enter)="onStatusChange('ALL')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('ALL')"
         aria-label="Filtrer toutes les références de stock">
         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300">
             <i class="pi pi-box"></i>
         </div>
         <div class="flex flex-col min-w-0">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Total Références</span>
-            <span class="text-xl font-bold font-mono mt-0.5">{{ totalProductsCount() }}</span>
+            <span class="text-xl font-bold font-mono mt-0.5 text-surface-900 dark:text-surface-0">{{ totalProductsCount() }}</span>
         </div>
     </div>
 
     <!-- Card 2: En stock -->
     <div
-        class="kpi-card"
+        class="kpi-card flex items-center gap-3.5 p-3.5 rounded-lg border outline-none"
         [class.active]="selectedStatus() === 'IN_STOCK'"
         (click)="onStatusChange('IN_STOCK')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'IN_STOCK'"
         (keydown.enter)="onStatusChange('IN_STOCK')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('IN_STOCK')"
         aria-label="Filtrer les produits en stock normal">
         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
             <i class="pi pi-check-circle"></i>
@@ -45,13 +49,15 @@
 
     <!-- Card 3: Stock faible -->
     <div
-        class="kpi-card"
+        class="kpi-card flex items-center gap-3.5 p-3.5 rounded-lg border outline-none"
         [class.active]="selectedStatus() === 'LOW_STOCK'"
         [class.kpi-card-alert]="lowStockCount() > 0"
         (click)="onStatusChange('LOW_STOCK')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'LOW_STOCK'"
         (keydown.enter)="onStatusChange('LOW_STOCK')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('LOW_STOCK')"
         aria-label="Filtrer les produits en stock faible">
         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
             <i class="pi pi-exclamation-triangle"></i>
@@ -69,13 +75,15 @@
 
     <!-- Card 4: En rupture -->
     <div
-        class="kpi-card"
+        class="kpi-card flex items-center gap-3.5 p-3.5 rounded-lg border outline-none"
         [class.active]="selectedStatus() === 'OUT_OF_STOCK'"
         [class.kpi-card-danger]="outOfStockCount() > 0"
         (click)="onStatusChange('OUT_OF_STOCK')"
         tabindex="0"
         role="button"
+        [attr.aria-pressed]="selectedStatus() === 'OUT_OF_STOCK'"
         (keydown.enter)="onStatusChange('OUT_OF_STOCK')"
+        (keydown.space)="$event.preventDefault(); onStatusChange('OUT_OF_STOCK')"
         aria-label="Filtrer les produits en rupture de stock">
         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">
             <i class="pi pi-times-circle"></i>
@@ -94,61 +102,18 @@
 
 <!-- Main Table Card -->
 <div class="card p-0 overflow-hidden">
-    <!-- Toolbar with filter pills, search input & refresh -->
-    <div class="table-toolbar flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-4 border-b border-surface-200 dark:border-surface-800">
-        <!-- Status Filter Tabs / Chips -->
-        <div class="status-filters flex items-center flex-wrap gap-1.5" role="tablist" aria-label="Filtres par statut de stock">
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'ALL'"
-                (click)="onStatusChange('ALL')"
-                aria-label="Afficher toutes les références">
-                <span>Toutes</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ totalProductsCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'IN_STOCK'"
-                (click)="onStatusChange('IN_STOCK')"
-                aria-label="Afficher les produits en stock normal">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>En stock</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ inStockCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'LOW_STOCK'"
-                (click)="onStatusChange('LOW_STOCK')"
-                aria-label="Afficher les produits en stock faible">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span>Stock faible</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ lowStockCount() }}</span>
-            </button>
-            <button
-                type="button"
-                class="filter-pill"
-                [class.active]="selectedStatus() === 'OUT_OF_STOCK'"
-                (click)="onStatusChange('OUT_OF_STOCK')"
-                aria-label="Afficher les produits en rupture">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                <span>En rupture</span>
-                <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-full bg-surface-200/80 dark:bg-surface-700/80">{{ outOfStockCount() }}</span>
-            </button>
-        </div>
-
-        <div class="flex items-center gap-2.5 w-full md:w-auto">
+    <!-- Toolbar with search input & refresh aligned to the right -->
+    <div class="table-toolbar flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 p-4 border-b border-surface-200 dark:border-surface-800">
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
             <!-- Global Search -->
-            <p-iconfield class="w-full md:w-auto flex-1 md:flex-initial">
+            <p-iconfield class="w-full sm:w-auto flex-1 sm:flex-initial">
                 <p-inputicon class="pi pi-search text-surface-400" />
                 <input
                     pInputText
                     type="text"
                     (input)="dt.filterGlobal($any($event.target).value, 'contains')"
-                    placeholder="Rechercher par nom, réf, catégorie..."
-                    class="w-full md:w-64"
+                    placeholder="Rechercher un produit..."
+                    class="w-full sm:w-64"
                     aria-label="Rechercher un produit dans l'inventaire" />
             </p-iconfield>
 
@@ -281,25 +246,33 @@
     </p-table>
 </div>
 
-<!-- Modal "Gérer le Stock" -->
+<!-- Modal "Gestion du Stock" (V3.8 Redesigned Compact & Premium Interface) -->
 <p-dialog
     [visible]="manageDialogVisible()"
     (visibleChange)="manageDialogVisible.set($event)"
-    [header]="'Gestion du Stock — ' + (selectedProduct()?.name || '')"
     [modal]="true"
-    [style]="{ width: '850px', maxWidth: '96vw' }"
-    [breakpoints]="{ '960px': '92vw', '640px': '96vw' }"
+    [style]="{ width: '700px', maxWidth: '96vw' }"
+    [breakpoints]="{ '640px': '96vw' }"
     [draggable]="false"
     [resizable]="false"
     [closable]="true"
-    [dismissableMask]="true">
+    [dismissableMask]="true"
+    [closeOnEscape]="true"
+    styleClass="mm-stock-dialog">
+
+    <ng-template #header>
+        <div class="dialog-header-stage flex items-center gap-2">
+            <h2 class="mm-dialog-title">Gestion du stock</h2>
+        </div>
+    </ng-template>
 
     @if (selectedProduct(); as prod) {
-        <div class="flex flex-col gap-5 py-2">
-            <!-- Product Banner Card -->
-            <div class="p-4 rounded-lg bg-surface-50 dark:bg-surface-800/60 border border-surface-200 dark:border-surface-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-surface-100 dark:bg-surface-800 flex items-center justify-center border border-surface-200 dark:border-surface-700 shrink-0">
+        <div class="stock-dialog-content flex flex-col gap-3.5 py-1">
+            <!-- Phase 2: Compact Product Header -->
+            <div class="product-header-card p-3 sm:p-3.5 rounded-lg border border-surface-200/80 dark:border-surface-700/80 bg-surface-50 dark:bg-surface-800/40 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Real Product Thumbnail 64px -->
+                    <div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-100 dark:bg-surface-800 flex items-center justify-center border border-surface-200/80 dark:border-surface-700/80 shrink-0">
                         @if (hasValidImage(prod)) {
                             <img
                                 [src]="prod.mainImageUrl | mediaUrl"
@@ -308,116 +281,169 @@
                                 loading="lazy"
                                 class="w-full h-full object-cover" />
                         } @else {
-                            <i class="pi pi-image text-surface-400 text-xl"></i>
+                            <i class="pi pi-image text-surface-400 text-lg"></i>
                         }
                     </div>
-                    <div>
-                        <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0 m-0">{{ prod.name }}</h3>
-                        <div class="flex items-center gap-2 text-xs text-surface-500 mt-1">
+
+                    <!-- Product Details -->
+                    <div class="flex flex-col min-w-0">
+                        <h3 class="product-name font-semibold text-base sm:text-lg text-surface-900 dark:text-surface-0 truncate m-0 leading-tight">
+                            {{ prod.name }}
+                        </h3>
+                        <div class="text-xs text-surface-500 flex items-center gap-1.5 mt-1">
                             <span>{{ prod.categoryName || 'Catalogue' }}</span>
-                            <span>•</span>
-                            <span class="font-medium font-mono text-surface-700 dark:text-surface-300">{{ prod.price | moneyFormat }}</span>
+                            <span>·</span>
+                            <span class="font-mono font-medium text-surface-700 dark:text-surface-300">{{ prod.price | moneyFormat }}</span>
+                        </div>
+                        <!-- Inline Stock on Mobile -->
+                        <div class="flex items-center gap-2 mt-1 sm:hidden">
+                            <span class="text-xs text-surface-500">Stock :</span>
+                            <span class="font-mono font-bold text-sm text-surface-900 dark:text-surface-0">{{ prod.stockQuantity }}</span>
+                            <p-tag
+                                [value]="getStockStatusLabel(prod.stockQuantity)"
+                                [severity]="getStockStatusSeverity(prod.stockQuantity)" />
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 bg-white dark:bg-surface-900 px-4 py-2 rounded-lg border border-surface-200 dark:border-surface-700 self-stretch sm:self-auto justify-between sm:justify-start">
-                    <div class="text-left sm:text-right">
-                        <span class="text-xs text-surface-500 block uppercase tracking-wide font-medium">Stock physique</span>
+                <!-- Prominent Stock Block on Desktop / Tablet -->
+                <div class="hidden sm:flex flex-col items-end shrink-0 text-right">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-surface-500">Stock actuel</span>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="stock-prominent-number text-2xl font-bold font-mono">{{ prod.stockQuantity }}</span>
                         <p-tag
                             [value]="getStockStatusLabel(prod.stockQuantity)"
-                            [severity]="getStockStatusSeverity(prod.stockQuantity)"
-                            class="mt-1" />
-                    </div>
-                    <div class="text-2xl font-bold font-mono text-primary pl-3 border-l border-surface-200 dark:border-surface-700">
-                        {{ prod.stockQuantity }}
+                            [severity]="getStockStatusSeverity(prod.stockQuantity)" />
                     </div>
                 </div>
             </div>
 
-            <!-- Action Tabs / Switcher -->
-            <div class="border border-surface-200 dark:border-surface-700 rounded-lg p-4 bg-surface-0 dark:bg-surface-900">
-                <div class="flex border-b border-surface-200 dark:border-surface-700 pb-3 mb-4 gap-2">
+            <!-- Phase 3: Simplified Stock Operations (Segmented Selector & Forms) -->
+            <div class="operations-card rounded-lg border border-surface-200/80 dark:border-surface-700/80 bg-surface-0 dark:bg-surface-900 p-3 sm:p-4 flex flex-col gap-3">
+                <!-- Compact Segmented Selector -->
+                <div class="segmented-control flex p-1 rounded-lg bg-surface-100 dark:bg-surface-800/80 border border-surface-200/80 dark:border-surface-700/80" role="tablist" aria-label="Opérations de stock">
                     <button
-                        pButton
                         type="button"
-                        [label]="'Réapprovisionner (+)'"
-                        icon="pi pi-plus"
-                        [class]="activeAction() === 'RESTOCK' ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
-                        aria-label="Mode réapprovisionnement"
-                        (click)="activeAction.set('RESTOCK')">
+                        class="segmented-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1.5"
+                        [class.active]="activeAction() === 'RESTOCK'"
+                        (click)="setAction('RESTOCK')"
+                        role="tab"
+                        [attr.aria-selected]="activeAction() === 'RESTOCK'">
+                        <i class="pi pi-plus text-[10px]"></i>
+                        <span>Réapprovisionner</span>
                     </button>
                     <button
-                        pButton
                         type="button"
-                        [label]="'Ajuster le stock (±)'"
-                        icon="pi pi-pencil"
-                        [class]="activeAction() === 'ADJUST' ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
-                        aria-label="Mode ajustement physique de stock"
-                        (click)="activeAction.set('ADJUST')">
+                        class="segmented-btn flex-1 py-1.5 px-3 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1.5"
+                        [class.active]="activeAction() === 'ADJUST'"
+                        (click)="setAction('ADJUST')"
+                        role="tab"
+                        [attr.aria-selected]="activeAction() === 'ADJUST'">
+                        <i class="pi pi-sliders-h text-[10px]"></i>
+                        <span>Ajuster le stock</span>
                     </button>
                 </div>
 
-                <!-- Form 1: Restock -->
+                <!-- Form A: Replenishment -->
                 @if (activeAction() === 'RESTOCK') {
-                    <form [formGroup]="restockForm" (ngSubmit)="submitRestock()" class="flex flex-col gap-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="flex flex-col gap-1.5">
-                                <label for="quantity" class="text-xs font-semibold uppercase tracking-wider text-surface-600 dark:text-surface-400">
-                                    Quantité à ajouter <span class="text-red-500">*</span>
+                    <form [formGroup]="restockForm" (ngSubmit)="submitRestock()" class="flex flex-col gap-3 pt-0.5 min-w-0">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="flex flex-col gap-1.5 min-w-0">
+                                <label for="quantity" class="text-xs font-medium text-surface-600 dark:text-surface-400">
+                                    Quantité à ajouter <span class="text-rose-500">*</span>
                                 </label>
-                                <p-inputnumber
-                                    id="quantity"
-                                    formControlName="quantity"
-                                    [min]="1"
-                                    [showButtons]="true"
-                                    buttonLayout="horizontal"
-                                    decrementButtonClass="p-button-secondary"
-                                    incrementButtonClass="p-button-secondary"
-                                    incrementButtonIcon="pi pi-plus"
-                                    decrementButtonIcon="pi pi-minus"
-                                    class="w-full"
-                                    styleClass="w-full" />
-                                <small class="text-surface-500 text-xs">
-                                    Nouveau stock estimé : <strong class="font-mono">{{ prod.stockQuantity + (restockForm.get('quantity')?.value || 0) }}</strong>
-                                </small>
+                                <!-- Custom stepper: empty by default, no silent coercion of empty/invalid values -->
+                                <div class="flex items-stretch w-full min-w-0 rounded-md border border-surface-200 dark:border-surface-700 focus-within:border-[#4C1D45] overflow-hidden"
+                                     [class.!border-rose-500]="restockForm.get('quantity')?.invalid && restockForm.get('quantity')?.touched">
+                                    <button
+                                        type="button"
+                                        class="w-10 shrink-0 flex items-center justify-center bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                        aria-label="Diminuer la quantité"
+                                        [disabled]="!restockQuantityValid() || (restockQuantity() ?? 0) <= 1 || submittingAction()"
+                                        (click)="decrementQuantity()">
+                                        <i class="pi pi-minus text-xs"></i>
+                                    </button>
+                                    <input
+                                        id="quantity"
+                                        type="number"
+                                        inputmode="numeric"
+                                        step="1"
+                                        min="1"
+                                        placeholder="0"
+                                        formControlName="quantity"
+                                        class="flex-1 min-w-0 h-10 px-2 text-center font-mono text-sm text-surface-900 dark:text-surface-0 bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                        aria-describedby="quantity-error" />
+                                    <button
+                                        type="button"
+                                        class="w-10 shrink-0 flex items-center justify-center bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                        aria-label="Augmenter la quantité"
+                                        [disabled]="(!restockQuantityEmpty() && !restockQuantityValid()) || submittingAction()"
+                                        (click)="incrementQuantity()">
+                                        <i class="pi pi-plus text-xs"></i>
+                                    </button>
+                                </div>
+                                @if (restockForm.get('quantity')?.touched && restockForm.get('quantity')?.hasError('required')) {
+                                    <small id="quantity-error" class="text-rose-600 text-xs">Saisissez une quantité.</small>
+                                } @else if (restockForm.get('quantity')?.touched && restockForm.get('quantity')?.hasError('pattern')) {
+                                    <small id="quantity-error" class="text-rose-600 text-xs">Saisissez un nombre entier supérieur à 0.</small>
+                                }
                             </div>
 
-                            <div class="flex flex-col gap-1.5">
-                                <label for="restockReason" class="text-xs font-semibold uppercase tracking-wider text-surface-600 dark:text-surface-400">
-                                    Motif du réapprovisionnement (optionnel)
+                            <div class="flex flex-col gap-1.5 min-w-0">
+                                <label for="restockReason" class="text-xs font-medium text-surface-600 dark:text-surface-400">
+                                    Motif du mouvement (facultatif)
                                 </label>
                                 <input
                                     pInputText
                                     id="restockReason"
                                     formControlName="reason"
-                                    placeholder="ex: Réception arrivage atelier"
+                                    placeholder="Arrivage atelier, commande fournisseur..."
                                     class="w-full" />
-                                <small class="text-surface-500 text-xs">Par défaut : « Réception atelier »</small>
+                                <small class="text-surface-400 text-xs">Par défaut : « Réception atelier »</small>
                             </div>
                         </div>
 
-                        <div class="flex justify-end pt-2">
+                        <!-- Live Preview: own full-width row -->
+                        <div class="w-full min-w-0 p-2.5 sm:px-3 sm:py-2 rounded-lg border border-surface-200/80 dark:border-surface-700/80 bg-surface-50 dark:bg-surface-800/40 flex items-center justify-between gap-x-3 gap-y-1 text-xs flex-wrap" aria-live="polite">
+                            @if (restockQuantityValid()) {
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <span class="text-surface-500">Stock actuel : <strong class="font-mono text-surface-800 dark:text-surface-200 font-semibold">{{ prod.stockQuantity }}</strong></span>
+                                    <span class="text-surface-300 dark:text-surface-600">•</span>
+                                    <span class="text-surface-500">Ajout : <strong class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">+{{ restockQuantity() }}</strong></span>
+                                </div>
+                                <div>
+                                    <span class="text-surface-600 dark:text-surface-400 font-medium">Nouveau stock : </span>
+                                    <strong class="font-mono text-sm text-surface-900 dark:text-surface-0 font-bold">{{ restockNewStock() }}</strong>
+                                </div>
+                            } @else {
+                                <span class="text-surface-500">Stock actuel : <strong class="font-mono text-surface-800 dark:text-surface-200 font-semibold">{{ prod.stockQuantity }}</strong></span>
+                                <span class="text-surface-400 italic">{{ restockQuantityEmpty() ? 'Saisissez une quantité' : 'Quantité invalide' }}</span>
+                            }
+                        </div>
+
+                        <!-- Action: separate row, right-aligned on desktop, full-width on mobile -->
+                        <div class="flex justify-end w-full">
                             <button
-                                pButton
-                                type="submit"
-                                label="Enregistrer l'entrée en stock"
-                                icon="pi pi-check"
-                                class="p-button-primary"
-                                [loading]="submittingAction()"
-                                [disabled]="restockForm.invalid || submittingAction()">
+                                type="button"
+                                class="mm-stock-submit"
+                                aria-label="Valider l'entrée en stock"
+                                [attr.aria-busy]="submittingAction()"
+                                [disabled]="restockForm.invalid || !restockQuantityValid() || submittingAction()"
+                                (click)="submitRestock()">
+                                <i class="pi text-xs" [class.pi-check]="!submittingAction()" [class.pi-spinner]="submittingAction()" [class.pi-spin]="submittingAction()" aria-hidden="true"></i>
+                                <span>Valider l'entrée</span>
                             </button>
                         </div>
                     </form>
                 }
 
-                <!-- Form 2: Adjust -->
+                <!-- Form B: Stock Adjustment -->
                 @if (activeAction() === 'ADJUST') {
-                    <form [formGroup]="adjustForm" (ngSubmit)="submitAdjust()" class="flex flex-col gap-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="flex flex-col gap-1.5">
-                                <label for="newStock" class="text-xs font-semibold uppercase tracking-wider text-surface-600 dark:text-surface-400">
-                                    Nouveau stock physique réel <span class="text-red-500">*</span>
+                    <form [formGroup]="adjustForm" (ngSubmit)="submitAdjust()" class="flex flex-col gap-3 pt-0.5 min-w-0">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="flex flex-col gap-1.5 min-w-0">
+                                <label for="newStock" class="text-xs font-medium text-surface-600 dark:text-surface-400">
+                                    Nouveau stock physique réel <span class="text-rose-500">*</span>
                                 </label>
                                 <p-inputnumber
                                     id="newStock"
@@ -430,156 +456,169 @@
                                     incrementButtonIcon="pi pi-plus"
                                     decrementButtonIcon="pi pi-minus"
                                     class="w-full"
-                                    styleClass="w-full" />
-                                <small class="text-xs font-medium" [class.text-emerald-700]="calculatedDiff() > 0" [class.text-rose-700]="calculatedDiff() < 0" [class.text-surface-500]="calculatedDiff() === 0">
-                                    Variation calculée :
-                                    <strong class="font-mono">
-                                        @if (calculatedDiff() > 0) { +{{ calculatedDiff() }} (entrée) }
-                                        @else if (calculatedDiff() < 0) { {{ calculatedDiff() }} (sortie/perte) }
-                                        @else { Aucune variation (0) }
-                                    </strong>
-                                </small>
+                                    styleClass="w-full"
+                                    [inputStyle]="{ width: '100%', minWidth: '0' }"
+                                    [class.ng-invalid]="adjustForm.get('newStock')?.invalid && adjustForm.get('newStock')?.touched" />
+                                @if (adjustForm.get('newStock')?.invalid && adjustForm.get('newStock')?.touched) {
+                                    <small class="text-rose-600 text-xs">Veuillez indiquer un stock supérieur ou égal à 0.</small>
+                                }
                             </div>
 
                             <div class="flex flex-col gap-1.5">
-                                <label for="adjustReason" class="text-xs font-semibold uppercase tracking-wider text-surface-600 dark:text-surface-400">
-                                    Motif d'ajustement obligatoire <span class="text-red-500">*</span>
+                                <label for="adjustReason" class="text-xs font-medium text-surface-600 dark:text-surface-400">
+                                    Motif de l'ajustement <span class="text-rose-500">*</span>
                                 </label>
                                 <input
                                     pInputText
                                     id="adjustReason"
                                     formControlName="reason"
-                                    placeholder="ex: Inventaire semestriel, pièce défectueuse..."
+                                    placeholder="Inventaire, perte, casse, erreur de saisie..."
                                     class="w-full"
                                     [class.ng-invalid]="adjustForm.get('reason')?.invalid && adjustForm.get('reason')?.touched" />
                                 @if (adjustForm.get('reason')?.invalid && adjustForm.get('reason')?.touched) {
                                     <small class="text-rose-600 text-xs">Le motif est obligatoire pour tout ajustement (min. 3 caractères).</small>
                                 } @else {
-                                    <small class="text-surface-500 text-xs">Justification requise pour la traçabilité</small>
+                                    <small class="text-surface-400 text-xs">Justification requise pour la traçabilité</small>
                                 }
                             </div>
                         </div>
 
-                        <div class="flex justify-end pt-2">
+                        <!-- Live Preview: own full-width row -->
+                        <div class="w-full min-w-0 p-2.5 sm:px-3 sm:py-2 rounded-lg border border-surface-200/80 dark:border-surface-700/80 bg-surface-50 dark:bg-surface-800/40 flex items-center justify-between gap-x-3 gap-y-1 text-xs flex-wrap" aria-live="polite">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="text-surface-500">Stock actuel : <strong class="font-mono text-surface-800 dark:text-surface-200 font-semibold">{{ prod.stockQuantity }}</strong></span>
+                                <span class="text-surface-300 dark:text-surface-600">•</span>
+                                <span class="text-surface-500">Nouveau stock : <strong class="font-mono text-surface-800 dark:text-surface-200 font-semibold">{{ adjustNewStock() }}</strong></span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-surface-600 dark:text-surface-400 font-medium">Différence :</span>
+                                <strong
+                                    class="font-mono text-sm font-bold"
+                                    [class.text-emerald-600]="calculatedDiff() > 0"
+                                    [class.text-rose-600]="calculatedDiff() < 0"
+                                    [class.text-surface-500]="calculatedDiff() === 0">
+                                    @if (calculatedDiff() > 0) { +{{ calculatedDiff() }} }
+                                    @else if (calculatedDiff() < 0) { {{ calculatedDiff() }} }
+                                    @else { 0 }
+                                </strong>
+                            </div>
+                        </div>
+
+                        <!-- Action: separate row, right-aligned on desktop, full-width on mobile -->
+                        <div class="flex justify-end w-full">
                             <button
-                                pButton
-                                type="submit"
-                                label="Valider l'ajustement"
-                                icon="pi pi-check"
-                                class="p-button-primary"
-                                [loading]="submittingAction()"
-                                [disabled]="adjustForm.invalid || submittingAction()">
+                                type="button"
+                                class="mm-stock-submit"
+                                aria-label="Valider l'ajustement de stock"
+                                [attr.aria-busy]="submittingAction()"
+                                [disabled]="adjustForm.invalid || submittingAction()"
+                                (click)="submitAdjust()">
+                                <i class="pi text-xs" [class.pi-check]="!submittingAction()" [class.pi-spinner]="submittingAction()" [class.pi-spin]="submittingAction()" aria-hidden="true"></i>
+                                <span>Valider l'ajustement</span>
                             </button>
                         </div>
                     </form>
                 }
             </div>
 
-            <!-- Movements History Section -->
-            <div>
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-sm font-semibold text-surface-900 dark:text-surface-0 m-0 flex items-center gap-2">
-                        <i class="pi pi-history text-primary"></i>
-                        <span>Historique des mouvements de stock</span>
-                    </h4>
-                    <button
-                        pButton
-                        icon="pi pi-refresh"
-                        class="p-button-text p-button-sm p-button-secondary"
-                        pTooltip="Actualiser l'historique"
-                        tooltipPosition="left"
-                        aria-label="Actualiser l'historique des mouvements"
-                        [loading]="loadingMovements()"
-                        (click)="loadMovements(prod.id)">
-                    </button>
-                </div>
+            <!-- Phase 5: Collapsible Stock History Accordion (Collapsed by default) -->
+            <div class="rounded-lg border border-surface-200/80 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 overflow-hidden">
+                <button
+                    type="button"
+                    class="group w-full flex items-center justify-between p-3.5 text-left transition-colors hover:bg-surface-50/60 dark:hover:bg-surface-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B] focus-visible:ring-inset"
+                    [attr.aria-expanded]="historyOpen()"
+                    aria-controls="stock-history-content"
+                    (click)="toggleHistory()">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <i class="pi pi-history text-[#4C1D45] dark:text-[#C6A15B] text-xs"></i>
+                        <span class="font-semibold text-sm text-surface-900 dark:text-surface-0 group-hover:text-[#4C1D45] dark:group-hover:text-[#C6A15B] transition-colors">Historique des mouvements</span>
+                        @if (movements().length > 0) {
+                            <span class="text-xs text-surface-500 font-mono">({{ movements().length }})</span>
+                        }
+                    </div>
+                    <div class="flex items-center gap-2">
+                        @if (loadingMovements()) {
+                            <i class="pi pi-spin pi-spinner text-xs text-primary"></i>
+                        }
+                        <i class="pi text-xs text-surface-400 transition-transform duration-200" [class.pi-chevron-down]="!historyOpen()" [class.pi-chevron-up]="historyOpen()"></i>
+                    </div>
+                </button>
 
-                @if (loadingMovements()) {
-                    <div class="py-4">
-                        <p-progressbar mode="indeterminate" [style]="{ height: '3px' }" />
+                @if (historyOpen()) {
+                    <div id="stock-history-content" class="p-3.5 pt-1 border-t border-surface-100 dark:border-surface-800">
+                        @if (loadingMovements()) {
+                            <div class="py-3">
+                                <p-progressbar mode="indeterminate" [style]="{ height: '2px' }" />
+                            </div>
+                        }
+
+                        <p-table
+                            [value]="movements()"
+                            [paginator]="movements().length > 5"
+                            [rows]="5"
+                            styleClass="p-datatable-sm"
+                            responsiveLayout="scroll">
+
+                            <ng-template #header>
+                                <tr>
+                                    <th style="width: 130px">Date & Heure</th>
+                                    <th style="width: 110px">Type</th>
+                                    <th style="width: 80px; text-align: center">Variation</th>
+                                    <th style="width: 95px; text-align: center">Avant → Après</th>
+                                    <th>Motif</th>
+                                    <th style="width: 120px">Commande</th>
+                                </tr>
+                            </ng-template>
+
+                            <ng-template #body let-m>
+                                <tr>
+                                    <td class="text-xs text-surface-600 dark:text-surface-400 whitespace-nowrap">
+                                        {{ m.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                                    </td>
+                                    <td>
+                                        <p-tag
+                                            [value]="getMovementTypeLabel(m.type)"
+                                            [severity]="getMovementTypeSeverity(m.type)" />
+                                    </td>
+                                    <td class="text-center font-semibold font-mono text-xs">
+                                        @if (m.quantityChange > 0) {
+                                            <span class="text-emerald-700 dark:text-emerald-400">+{{ m.quantityChange }}</span>
+                                        } @else if (m.quantityChange < 0) {
+                                            <span class="text-rose-700 dark:text-rose-400">{{ m.quantityChange }}</span>
+                                        } @else {
+                                            <span class="text-surface-500">0</span>
+                                        }
+                                    </td>
+                                    <td class="text-center text-xs font-mono text-surface-700 dark:text-surface-300">
+                                        {{ m.stockBefore }} → <strong class="text-surface-900 dark:text-surface-0">{{ m.stockAfter }}</strong>
+                                    </td>
+                                    <td class="text-xs text-surface-700 dark:text-surface-300">
+                                        {{ m.reason || '—' }}
+                                    </td>
+                                    <td class="text-xs font-mono text-surface-600 dark:text-surface-400">
+                                        @if (m.orderReference) {
+                                            <span class="bg-surface-100 dark:bg-surface-800 px-1.5 py-0.5 rounded border border-surface-200 dark:border-surface-700 text-[11px]">
+                                                {{ m.orderReference }}
+                                            </span>
+                                        } @else {
+                                            —
+                                        }
+                                    </td>
+                                </tr>
+                            </ng-template>
+
+                            <ng-template #emptymessage>
+                                <tr>
+                                    <td colspan="6" class="text-center py-6 text-surface-500 text-xs">
+                                        <i class="pi pi-inbox text-xl mb-1 block text-surface-400"></i>
+                                        Aucun mouvement de stock enregistré pour ce produit.
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
                     </div>
                 }
-
-                <p-table
-                    [value]="movements()"
-                    [paginator]="movements().length > 5"
-                    [rows]="5"
-                    styleClass="p-datatable-sm"
-                    responsiveLayout="scroll">
-
-                    <ng-template #header>
-                        <tr>
-                            <th style="width: 140px">Date & Heure</th>
-                            <th style="width: 120px">Type</th>
-                            <th style="width: 85px; text-align: center">Variation</th>
-                            <th style="width: 70px; text-align: center">Avant</th>
-                            <th style="width: 70px; text-align: center">Après</th>
-                            <th>Motif</th>
-                            <th style="width: 130px">Commande</th>
-                        </tr>
-                    </ng-template>
-
-                    <ng-template #body let-m>
-                        <tr>
-                            <td class="text-xs text-surface-600 dark:text-surface-400 whitespace-nowrap">
-                                {{ m.createdAt | date:'dd/MM/yyyy HH:mm' }}
-                            </td>
-                            <td>
-                                <p-tag
-                                    [value]="getMovementTypeLabel(m.type)"
-                                    [severity]="getMovementTypeSeverity(m.type)" />
-                            </td>
-                            <td class="text-center font-semibold font-mono">
-                                @if (m.quantityChange > 0) {
-                                    <span class="text-emerald-700 dark:text-emerald-400">+{{ m.quantityChange }}</span>
-                                } @else if (m.quantityChange < 0) {
-                                    <span class="text-rose-700 dark:text-rose-400">{{ m.quantityChange }}</span>
-                                } @else {
-                                    <span class="text-surface-500">0</span>
-                                }
-                            </td>
-                            <td class="text-center text-surface-600 dark:text-surface-400 text-sm font-mono">
-                                {{ m.stockBefore }}
-                            </td>
-                            <td class="text-center font-medium text-surface-900 dark:text-surface-0 text-sm font-mono">
-                                {{ m.stockAfter }}
-                            </td>
-                            <td class="text-sm text-surface-700 dark:text-surface-300">
-                                {{ m.reason || '—' }}
-                            </td>
-                            <td class="text-xs font-mono text-surface-600 dark:text-surface-400">
-                                @if (m.orderReference) {
-                                    <span class="bg-surface-100 dark:bg-surface-800 px-2 py-0.5 rounded border border-surface-200 dark:border-surface-700">
-                                        {{ m.orderReference }}
-                                    </span>
-                                } @else {
-                                    —
-                                }
-                            </td>
-                        </tr>
-                    </ng-template>
-
-                    <ng-template #emptymessage>
-                        <tr>
-                            <td colspan="7" class="text-center py-6 text-surface-500 text-sm">
-                                <i class="pi pi-inbox text-2xl mb-1 block"></i>
-                                Aucun mouvement de stock enregistré pour ce produit.
-                            </td>
-                        </tr>
-                    </ng-template>
-                </p-table>
             </div>
         </div>
     }
-
-    <ng-template #footer>
-        <button
-            pButton
-            label="Fermer"
-            icon="pi pi-times"
-            class="p-button-text"
-            aria-label="Fermer la boîte de dialogue de gestion du stock"
-            (click)="closeManageDialog()">
-        </button>
-    </ng-template>
 </p-dialog>

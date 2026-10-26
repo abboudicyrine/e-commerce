@@ -127,6 +127,30 @@
     --storefront-header-scrolled-text: #{$storefront-text};
     --storefront-header-scrolled-border: rgba(33, 24, 32, 0.08);
 
+    // Storefront Footer Semantic Tokens
+    --footer-bg: #{$footer-bg};
+    --footer-heading: #{$footer-heading};
+    --footer-text: #{$footer-text};
+    --footer-text-secondary: #{$footer-text-secondary};
+    --footer-link: #{$footer-link};
+    --footer-link-hover: #{$footer-link-hover};
+    --footer-icon: #{$footer-icon};
+    --footer-icon-bg: #{$footer-icon-bg};
+    --footer-icon-border: #{$footer-icon-border};
+    --footer-border: #{$footer-border};
+    --footer-border-subtle: #{$footer-border-subtle};
+
+    // Storefront Collection CTA Semantic Tokens
+    --collection-cta-bg: #{$collection-cta-bg};
+    --collection-cta-heading: #{$collection-cta-heading};
+    --collection-cta-description: #{$collection-cta-description};
+    --collection-cta-eyebrow: #{$collection-cta-eyebrow};
+    --collection-cta-button-bg: #{$collection-cta-button-bg};
+    --collection-cta-button-hover: #{$collection-cta-button-hover-bg};
+    --collection-cta-button-text: #{$collection-cta-button-text};
+    --collection-cta-button-hover-text: #{$collection-cta-button-hover-text};
+    --collection-cta-shadow: #{$collection-cta-shadow};
+
     // Storefront Unified Aliases (--store-*)
     --store-bg: var(--storefront-background);
     --store-surface: var(--storefront-surface);
@@ -151,4 +175,3 @@
     --store-font-body: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --store-transition: #{$transition-smooth};
 }
-

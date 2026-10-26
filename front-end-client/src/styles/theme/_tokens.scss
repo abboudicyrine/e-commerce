@@ -1,76 +1,87 @@
 // ============================================================================
-// DESIGN SYSTEM TOKENS - SINGLE SOURCE OF TRUTH
-// front-end-client - MAISON M STOREFRONT
+// MAISON M — BURGUNDY LEATHER & CHAMPAGNE GOLD
+// DESIGN SYSTEM TOKENS — FRONT-END-CLIENT
 // ============================================================================
 
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // 1. BRAND PALETTE
-// ----------------------------------------------------------------------------
-// Primary Aubergine: Main brand color for key actions, navigation, structure
-$primary: #4C1D45;
-$primary-hover: #632A59;
-$primary-dark: #361431;
-$primary-soft: #EADDE7;
+// ---------------------------------------------------------------------------
 
-// Accent Gold: Reserved for premium accents, details, brand touches (moderation)
-$accent: #C6A15B;
-$accent-hover: #B5914B;
-$accent-soft: #E8D7AE;
-$accent-tint: #FBF8F0;
+// Canonical Maison M Brand Tokens
+$burgundy-leather: #650F1C;
+$burgundy-hover:   #822033;
+$burgundy-dark:    #470A14;
+$burgundy-noir:    #240C16;
+$champagne-gold:   #C9A46A;
+$ivory:            #FBF7F1;
 
-// Deep Signature Neutral (retained for deep dark neutral accents)
-$neutral-signature: #181517;
+$primary:          $burgundy-leather;
+$primary-hover:    $burgundy-hover;
+$primary-dark:     $burgundy-dark;
+$primary-soft:     #F4E5E7;
 
-// ----------------------------------------------------------------------------
-// 2. NEUTRAL PALETTE (Light Theme)
-// ----------------------------------------------------------------------------
-$background: #FAF9F7;
+$accent:           $champagne-gold;
+$accent-hover:     #B58C50;
+$accent-soft:      #EAD9BB;
+$accent-tint:      $ivory;
+
+$neutral-signature: $burgundy-noir;
+
+// ---------------------------------------------------------------------------
+// 2. NEUTRAL PALETTE — LIGHT THEME
+// ---------------------------------------------------------------------------
+
+$background: #FBF7F1;
 $surface: #FFFFFF;
 $surface-elevated: #FFFFFF;
 
-$text-primary: #211820;
-$text-secondary: #746B72;
-$text-muted: #A39BA1;
-$border: #E8E1E6;
-$border-strong: #D4CBD1;
+$text-primary: #26191B;
+$text-secondary: #796B6D;
+$text-muted: #A69A9A;
+$border: #E9DED8;
+$border-strong: #D7C6BF;
 
-// ----------------------------------------------------------------------------
-// 3. SEMANTIC PALETTE
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 3. SEMANTIC PALETTE — BUSINESS STATES
+// ---------------------------------------------------------------------------
+
 $success: #15803D;
 $success-soft: #F0FDF4;
+
 $warning: #B45309;
 $warning-soft: #FFFBEB;
+
 $danger: #DC2626;
 $danger-soft: #FEF2F2;
+
 $info: #4338CA;
 $info-soft: #EEF2FF;
 
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // 4. DARK THEME PALETTE
-// Preserves Luxury Aubergine & Champagne Gold brand identity on dark surfaces
-// ----------------------------------------------------------------------------
-$dark-primary: #F5F3F5;
+// ---------------------------------------------------------------------------
+
+$dark-primary: #F7E6E8;
 $dark-primary-hover: #FFFFFF;
-$dark-primary-soft: rgba(234, 221, 231, 0.16);
+$dark-primary-soft: rgba(130, 32, 51, 0.22);
 
-$dark-accent: #D4B473;
-$dark-accent-soft: rgba(212, 180, 115, 0.22);
+$dark-accent: #D8B67F;
+$dark-accent-soft: rgba(216, 182, 127, 0.18);
 
-$dark-background: #110E11;
-$dark-surface: #181518;
-$dark-surface-elevated: #221D22;
+$dark-background: #160A10;
+$dark-surface: #240C16;
+$dark-surface-elevated: #321723;
 
-$dark-text-primary: #F6F4F5;
-$dark-text-secondary: #ACA4AA;
-$dark-border: rgba(255, 255, 255, 0.08);
+$dark-text-primary: #FBF7F1;
+$dark-text-secondary: #BBA9AA;
+$dark-border: rgba(255, 255, 255, 0.09);
 
 $dark-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
 
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // 5. STRUCTURAL TOKENS
-// ----------------------------------------------------------------------------
-// Border Radius
+// ---------------------------------------------------------------------------
+
 $radius-xs: 4px;
 $radius-sm: 6px;
 $radius-md: 10px;
@@ -78,75 +89,155 @@ $radius-lg: 14px;
 $radius-xl: 20px;
 $radius-full: 9999px;
 
-// Spacing System (4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px)
-$spacing-xs: 0.25rem;    // 4px
-$spacing-sm: 0.5rem;     // 8px
-$spacing-md-sm: 0.75rem; // 12px
-$spacing-md: 1rem;       // 16px
-$spacing-lg: 1.5rem;     // 24px
-$spacing-xl: 2rem;       // 32px
-$spacing-2xl: 3rem;      // 48px
-$spacing-3xl: 4rem;      // 64px
+$spacing-xs: 0.25rem;
+$spacing-sm: 0.5rem;
+$spacing-md-sm: 0.75rem;
+$spacing-md: 1rem;
+$spacing-lg: 1.5rem;
+$spacing-xl: 2rem;
+$spacing-2xl: 3rem;
+$spacing-3xl: 4rem;
 
-// Control Sizing Foundation
-$control-height: 2.75rem;    // ~44px (touch target standard)
-$control-height-sm: 2.25rem; // ~36px (compact)
-$control-height-lg: 3rem;    // ~48px (large)
+$control-height: 2.75rem;
+$control-height-sm: 2.25rem;
+$control-height-lg: 3rem;
 
-// Layout Dimensions
-$header-height: 4.25rem;          // 68px
-$header-height-scrolled: 3.75rem; // 60px
+$header-height: 4.25rem;
+$header-height-scrolled: 3.75rem;
 
-// Shadows: Restrained luxury elevation
-$shadow-sm: 0 1px 2px 0 rgba(76, 29, 69, 0.03);
-$shadow-card: 0 4px 20px -2px rgba(76, 29, 69, 0.05), 0 2px 6px -2px rgba(76, 29, 69, 0.02);
-$shadow-md: 0 6px 24px -4px rgba(76, 29, 69, 0.08), 0 2px 8px -2px rgba(76, 29, 69, 0.03);
-$shadow-lg: 0 12px 32px -4px rgba(76, 29, 69, 0.12), 0 4px 12px -2px rgba(76, 29, 69, 0.04);
-$shadow-modal: 0 20px 40px -8px rgba(76, 29, 69, 0.16);
+// Shadows — Burgundy undertones
+
+$shadow-sm:
+    0 1px 2px 0 rgba(71, 10, 20, 0.03);
+
+$shadow-card:
+    0 4px 20px -2px rgba(71, 10, 20, 0.05),
+    0 2px 6px -2px rgba(71, 10, 20, 0.02);
+
+$shadow-md:
+    0 6px 24px -4px rgba(71, 10, 20, 0.08),
+    0 2px 8px -2px rgba(71, 10, 20, 0.03);
+
+$shadow-lg:
+    0 12px 32px -4px rgba(71, 10, 20, 0.12),
+    0 4px 12px -2px rgba(71, 10, 20, 0.04);
+
+$shadow-modal:
+    0 20px 40px -8px rgba(71, 10, 20, 0.16);
 
 // Transitions
+
 $transition-fast: 0.15s ease;
 $transition-base: 0.2s ease;
 $transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // 6. STOREFRONT LUXURY EDITORIAL TOKENS
-// ----------------------------------------------------------------------------
-$storefront-bg: #FAF9F7;
-$storefront-surface: #FFFFFF;
-$storefront-surface-muted: #F7F5F3;
-$storefront-text: #211820;
-$storefront-text-secondary: #746B72;
-$storefront-text-muted: #A39BA1;
-$storefront-border: #E8E1E6;
-$storefront-border-strong: #D4CBD1;
-$storefront-border-subtle: rgba(76, 29, 69, 0.06);
-$storefront-accent: #C6A15B;
-$storefront-accent-hover: #B5914B;
-$storefront-accent-soft: #E8D7AE;
-$storefront-signature: #4C1D45;
-$storefront-signature-hover: #632A59;
-$storefront-signature-soft: #EADDE7;
-$storefront-cta-dark: #4C1D45;
-$storefront-cta-dark-hover: #632A59;
+// ---------------------------------------------------------------------------
 
-$storefront-dark-bg: #110E11;
-$storefront-dark-surface: #181518;
-$storefront-dark-surface-muted: #221D22;
-$storefront-dark-text: #F6F4F5;
-$storefront-dark-text-secondary: #ACA4AA;
-$storefront-dark-text-muted: #8E858C;
-$storefront-dark-border: rgba(255, 255, 255, 0.08);
+$storefront-bg: #FBF7F1;
+$storefront-surface: #FFFFFF;
+$storefront-surface-muted: #F7F1E9;
+
+$storefront-text: #26191B;
+$storefront-text-secondary: #796B6D;
+$storefront-text-muted: #A69A9A;
+
+$storefront-border: #E9DED8;
+$storefront-border-strong: #D7C6BF;
+$storefront-border-subtle: rgba(101, 15, 28, 0.06);
+
+$storefront-accent: #C9A46A;
+$storefront-accent-hover: #B58C50;
+$storefront-accent-soft: #EAD9BB;
+
+$storefront-signature: #650F1C;
+$storefront-signature-hover: #822033;
+$storefront-signature-soft: #F4E5E7;
+
+$storefront-cta-dark: #650F1C;
+$storefront-cta-dark-hover: #822033;
+
+// ---------------------------------------------------------------------------
+// STOREFRONT DARK MODE
+// ---------------------------------------------------------------------------
+
+$storefront-dark-bg: #160A10;
+$storefront-dark-surface: #240C16;
+$storefront-dark-surface-muted: #321723;
+
+$storefront-dark-text: #FBF7F1;
+$storefront-dark-text-secondary: #BBA9AA;
+$storefront-dark-text-muted: #99868C;
+
+$storefront-dark-border: rgba(255, 255, 255, 0.09);
 $storefront-dark-border-strong: rgba(255, 255, 255, 0.16);
 $storefront-dark-border-subtle: rgba(255, 255, 255, 0.04);
-$storefront-dark-accent: #D4B473;
-$storefront-dark-accent-hover: #E2C78E;
-$storefront-dark-accent-soft: rgba(212, 180, 115, 0.18);
-$storefront-dark-signature: #F6F4F5;
+
+$storefront-dark-accent: #D8B67F;
+$storefront-dark-accent-hover: #E7C995;
+$storefront-dark-accent-soft: rgba(216, 182, 127, 0.18);
+
+$storefront-dark-signature: #F7E6E8;
 $storefront-dark-signature-hover: #FFFFFF;
+
+// ---------------------------------------------------------------------------
+// STOREFRONT COMPONENT RADII
+// ---------------------------------------------------------------------------
 
 $store-radius-none: 0px;
 $store-radius-xs: 2px;
 $store-radius-sm: 4px;
 $store-radius-md: 6px;
 
+// ---------------------------------------------------------------------------
+// 7. STOREFRONT FOOTER SEMANTIC TOKENS
+// ---------------------------------------------------------------------------
+
+$footer-bg:               $burgundy-noir;
+$footer-heading:          #FFFFFF;
+$footer-text:             rgba(251, 247, 241, 0.85);
+$footer-text-secondary:   rgba(251, 247, 241, 0.65);
+$footer-link:             rgba(251, 247, 241, 0.85);
+$footer-link-hover:       $champagne-gold;
+$footer-icon:             $champagne-gold;
+$footer-icon-bg:          rgba(201, 164, 106, 0.15);
+$footer-icon-border:      rgba(201, 164, 106, 0.3);
+$footer-border:           rgba(251, 247, 241, 0.12);
+$footer-border-subtle:    rgba(251, 247, 241, 0.08);
+
+$footer-dark-bg:             $dark-background;
+$footer-dark-heading:        #FFFFFF;
+$footer-dark-text:           rgba(251, 247, 241, 0.85);
+$footer-dark-text-secondary: rgba(251, 247, 241, 0.6);
+$footer-dark-link:           rgba(251, 247, 241, 0.85);
+$footer-dark-link-hover:     $dark-accent;
+$footer-dark-icon:           $dark-accent;
+$footer-dark-icon-bg:        rgba(216, 182, 127, 0.15);
+$footer-dark-icon-border:    rgba(216, 182, 127, 0.28);
+$footer-dark-border:         rgba(255, 255, 255, 0.09);
+$footer-dark-border-subtle:  rgba(255, 255, 255, 0.05);
+
+// ---------------------------------------------------------------------------
+// 8. STOREFRONT COLLECTION CTA SEMANTIC TOKENS
+// ---------------------------------------------------------------------------
+
+$collection-cta-bg:               $burgundy-noir;
+$collection-cta-heading:          #FFFFFF;
+$collection-cta-description:      rgba(251, 247, 241, 0.85);
+$collection-cta-eyebrow:          $champagne-gold;
+$collection-cta-button-bg:        $champagne-gold;
+$collection-cta-button-hover-bg:  #FFFFFF;
+$collection-cta-button-text:      $burgundy-noir;
+$collection-cta-button-hover-text: $burgundy-leather;
+$collection-cta-shadow:           0 16px 48px -8px rgba(36, 12, 22, 0.35);
+
+$collection-cta-dark-bg:               $dark-surface;
+$collection-cta-dark-heading:          #FFFFFF;
+$collection-cta-dark-description:      rgba(251, 247, 241, 0.85);
+$collection-cta-dark-eyebrow:          $dark-accent;
+$collection-cta-dark-button-bg:        $dark-accent;
+$collection-cta-dark-button-hover-bg:  #FFFFFF;
+$collection-cta-dark-button-text:      #160A10;
+$collection-cta-dark-button-hover-text: $burgundy-leather;
+$collection-cta-dark-shadow:           0 16px 48px -8px rgba(0, 0, 0, 0.5);

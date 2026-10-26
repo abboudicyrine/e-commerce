@@ -739,18 +739,18 @@
 // ============================================================================
 .luxury-final-cta {
     padding: clamp(4.5rem, 7vw, 6.5rem) 0;
-    background-color: var(--app-background, #FAF9F7);
+    background-color: var(--store-bg, #FBF7F1);
 }
 
 .final-cta-card {
     max-width: 860px;
     margin: 0 auto;
     padding: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
-    background-color: #280F25;
-    color: #ffffff;
+    background-color: var(--collection-cta-bg);
+    color: var(--collection-cta-heading);
     border-radius: 8px;
     text-align: center;
-    box-shadow: 0 16px 48px -8px rgba(40, 15, 37, 0.35);
+    box-shadow: var(--collection-cta-shadow);
 }
 
 .final-cta-eyebrow {
@@ -758,7 +758,7 @@
     font-weight: 600;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: var(--app-accent, #C6A15B);
+    color: var(--collection-cta-eyebrow);
     margin-bottom: 1rem;
     display: inline-block;
 }
@@ -768,14 +768,14 @@
     font-weight: 300;
     letter-spacing: 0.12em;
     line-height: 1.25;
-    color: #ffffff;
+    color: var(--collection-cta-heading);
     margin: 0 0 1.25rem 0;
 }
 
 .final-cta-subtitle {
     font-size: 1.025rem;
     line-height: 1.7;
-    color: rgba(234, 221, 231, 0.85);
+    color: var(--collection-cta-description);
     max-width: 580px;
     margin: 0 auto 2.5rem auto;
 }
@@ -791,8 +791,8 @@
     gap: 0.75rem;
     padding: 0.95rem 2.5rem;
     min-height: 44px;
-    background-color: var(--app-accent, #C6A15B);
-    color: #211820;
+    background-color: var(--collection-cta-button-bg);
+    color: var(--collection-cta-button-text);
     border-radius: 4px;
     font-size: 0.82rem;
     font-weight: 700;
@@ -807,8 +807,8 @@
     }
 
     &:hover {
-        background-color: #ffffff;
-        color: var(--app-primary, #4C1D45);
+        background-color: var(--collection-cta-button-hover);
+        color: var(--collection-cta-button-hover-text);
         transform: translateY(-2px);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 
@@ -818,7 +818,7 @@
     }
 
     &:focus-visible {
-        outline: 2px solid #ffffff;
+        outline: 2px solid var(--collection-cta-button-hover);
         outline-offset: 3px;
     }
 }

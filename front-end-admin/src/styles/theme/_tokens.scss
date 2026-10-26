@@ -1,134 +1,134 @@
-// ============================================================================
-// MAISON M — LUXURY ADMIN CONSOLE DESIGN SYSTEM TOKENS
-// front-end-admin
-// ============================================================================
 
-// ----------------------------------------------------------------------------
-// 1. BRAND & SIDEBAR PALETTE (Maison M Luxury Admin Console)
-// ----------------------------------------------------------------------------
-// Admin Sidebar: Deep luxury signature black (retained as deep dark luxury surface)
-$admin-sidebar: #181517;
-$admin-sidebar-secondary: #0F0D0F;
-$admin-sidebar-hover: #2E282D;
-$admin-sidebar-active: #262025;
+ // ============================================================================
+ // MAISON M — BURGUNDY LEATHER & CHAMPAGNE LUXURY ADMIN DESIGN SYSTEM
+ // front-end-admin
+ // ============================================================================
 
-// Brand Signature: Main brand color for primary actions, navigation, structure
-$admin-brand: #4C1D45;
-$admin-brand-hover: #632A59;
-$admin-brand-dark: #361431;
-$admin-brand-active: #361431;
-$admin-brand-soft: #EADDE7;
+ // 1. BRAND & SIDEBAR PALETTE
 
-// Champagne / Gold Accent: Used sparingly for subtle premium indicators
-$admin-accent: #C6A15B;
-$admin-accent-hover: #B5914B;
-$admin-accent-soft: #E8D7AE;
-$admin-accent-subtle: rgba(198, 161, 91, 0.15);
+ // Maison M — Bordeaux Noir Luxury Sidebar
+ $admin-sidebar: #240C16;
+ $admin-sidebar-secondary: #190811;
+ $admin-sidebar-hover: #3A1C2A;
+ $admin-sidebar-active: #650F1C;
 
-// ----------------------------------------------------------------------------
-// 2. NEUTRAL PALETTE (Light Theme)
-// ----------------------------------------------------------------------------
-$admin-bg: #FAF9F7;
-$admin-surface: #FFFFFF;
-$admin-surface-muted: #F7F5F3;
+ // Dark theme harmonisé
+ $dark-background: #160A10;
+ $dark-surface: #240C16;
+ $dark-surface-elevated: #321723;
 
-$admin-text: #211820;
-$admin-text-muted: #746B72;
-$admin-text-light: #A39BA1;
-$admin-border: #E8E1E6;
-$admin-border-strong: #D4CBD1;
 
-// ----------------------------------------------------------------------------
-// 3. SEMANTIC PALETTE (Preserved for business integrity)
-// ----------------------------------------------------------------------------
-$admin-success: #15803D;
-$admin-success-soft: #ECFDF5;
-$admin-success-border: #A7F3D0;
+ // Burgundy leather signature
+ $admin-brand: #650F1C;
+ $admin-brand-hover: #822033;
+ $admin-brand-dark: #470A14;
+ $admin-brand-active: #470A14;
+ $admin-brand-soft: #F4E5E7;
 
-$admin-warning: #B45309;
-$admin-warning-soft: #FFFBEB;
-$admin-warning-border: #FDE68A;
+ // Champagne gold accents
+ $admin-accent: #C9A46A;
+ $admin-accent-hover: #B58C50;
+ $admin-accent-soft: #EAD9BB;
+ $admin-accent-subtle: rgba(201, 164, 106, 0.15);
 
-$admin-danger: #DC2626;
-$admin-danger-soft: #FEF2F2;
-$admin-danger-border: #FECACA;
+ // 2. NEUTRAL PALETTE — LIGHT THEME
+ $admin-bg: #FBF7F1;
+ $admin-surface: #FFFFFF;
+ $admin-surface-muted: #F7F1E9;
 
-$admin-info: #4338CA;
-$admin-info-soft: #EEF2FF;
-$admin-info-border: #BFDBFE;
+ $admin-text: #26191B;
+ $admin-text-muted: #796B6D;
+ $admin-text-light: #A69A9A;
+ $admin-border: #E9DED8;
+ $admin-border-strong: #D7C6BF;
 
-// Backward-compatible variable aliases
-$primary: $admin-brand;
-$primary-hover: $admin-brand-hover;
-$primary-active: $admin-brand-active;
-$primary-dark: $admin-brand-dark;
-$primary-soft: $admin-brand-soft;
-$accent: $admin-accent;
-$accent-soft: $admin-accent-soft;
-$background: $admin-bg;
-$surface: $admin-surface;
-$surface-elevated: $admin-surface;
-$text-primary: $admin-text;
-$text-secondary: $admin-text-muted;
-$border: $admin-border;
-$success: $admin-success;
-$warning: $admin-warning;
-$danger: $admin-danger;
-$info: $admin-info;
+ // 3. SEMANTIC PALETTE — BUSINESS STATES
+ // Keep semantic colors distinct from brand colors
+ $admin-success: #15803D;
+ $admin-success-soft: #ECFDF5;
+ $admin-success-border: #A7F3D0;
 
-// ----------------------------------------------------------------------------
-// 4. DARK THEME PALETTE
-// ----------------------------------------------------------------------------
-$dark-primary: #F5F3F5;
-$dark-primary-hover: #FFFFFF;
-$dark-primary-soft: rgba(234, 221, 231, 0.16);
+ $admin-warning: #B45309;
+ $admin-warning-soft: #FFFBEB;
+ $admin-warning-border: #FDE68A;
 
-$dark-accent: #D4B473;
-$dark-accent-soft: rgba(212, 180, 115, 0.18);
+ $admin-danger: #DC2626;
+ $admin-danger-soft: #FEF2F2;
+ $admin-danger-border: #FECACA;
 
-$dark-background: #110E11;
-$dark-surface: #181518;
-$dark-surface-elevated: #221D22;
+ $admin-info: #4338CA;
+ $admin-info-soft: #EEF2FF;
+ $admin-info-border: #BFDBFE;
 
-$dark-text-primary: #F6F4F5;
-$dark-text-secondary: #ACA4AA;
-$dark-border: rgba(255, 255, 255, 0.08);
+ // Backward-compatible aliases
+ $primary: $admin-brand;
+ $primary-hover: $admin-brand-hover;
+ $primary-active: $admin-brand-active;
+ $primary-dark: $admin-brand-dark;
+ $primary-soft: $admin-brand-soft;
+ $accent: $admin-accent;
+ $accent-soft: $admin-accent-soft;
+ $background: $admin-bg;
+ $surface: $admin-surface;
+ $surface-elevated: $admin-surface;
+ $text-primary: $admin-text;
+ $text-secondary: $admin-text-muted;
+ $border: $admin-border;
+ $success: $admin-success;
+ $warning: $admin-warning;
+ $danger: $admin-danger;
+ $info: $admin-info;
 
-$dark-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
+ // 4. DARK THEME PALETTE
+ $dark-primary: #F7E6E8;
+ $dark-primary-hover: #FFFFFF;
+ $dark-primary-soft: rgba(130, 32, 51, 0.22);
 
-// ----------------------------------------------------------------------------
-// 5. STRUCTURAL TOKENS (Precise, clean luxury console)
-// ----------------------------------------------------------------------------
-$radius-xs: 4px;
-$radius-sm: 6px;
-$radius-md: 8px;
-$radius-lg: 12px;
-$radius-xl: 16px;
-$radius-full: 9999px;
+ $dark-accent: #D8B67F;
+ $dark-accent-soft: rgba(216, 182, 127, 0.18);
 
-// Spacing System (4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px)
-$spacing-xs: 0.25rem;    // 4px
-$spacing-sm: 0.5rem;     // 8px
-$spacing-md-sm: 0.75rem; // 12px
-$spacing-md: 1rem;       // 16px
-$spacing-lg: 1.5rem;     // 24px
-$spacing-xl: 2rem;       // 32px
-$spacing-2xl: 3rem;      // 48px
-$spacing-3xl: 4rem;      // 64px
+ $dark-background: #140D0F;
+ $dark-surface: #1C1315;
+ $dark-surface-elevated: #2A1B1F;
 
-// Admin Control Sizing Foundation (Compact & Efficient)
-$admin-control-height: 2.375rem;    // ~38px (admin standard)
-$admin-control-height-lg: 2.75rem; // ~44px (touch target / prominent)
-$admin-control-height-sm: 2rem;    // ~32px (compact table filters)
+ $dark-text-primary: #FBF7F1;
+ $dark-text-secondary: #BBA9AA;
+ $dark-border: rgba(255, 255, 255, 0.09);
 
-// Shadows: subtle, restrained, no excessive SaaS elevation
-$shadow-sm: 0 1px 2px 0 rgba(76, 29, 69, 0.03);
-$shadow-card: 0 1px 3px 0 rgba(76, 29, 69, 0.04), 0 1px 2px -1px rgba(76, 29, 69, 0.02);
-$shadow-md: 0 4px 6px -1px rgba(76, 29, 69, 0.05), 0 2px 4px -2px rgba(76, 29, 69, 0.03);
-$shadow-lg: 0 10px 15px -3px rgba(76, 29, 69, 0.06), 0 4px 6px -4px rgba(76, 29, 69, 0.03);
-$shadow-modal: 0 20px 40px -8px rgba(76, 29, 69, 0.16);
+ $dark-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
 
-// Transitions
-$transition-fast: 0.15s ease;
-$transition-base: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-$transition-smooth: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+ // 5. STRUCTURAL TOKENS
+ $radius-xs: 4px;
+ $radius-sm: 6px;
+ $radius-md: 8px;
+ $radius-lg: 12px;
+ $radius-xl: 16px;
+ $radius-full: 9999px;
+
+ $spacing-xs: 0.25rem;
+ $spacing-sm: 0.5rem;
+ $spacing-md-sm: 0.75rem;
+ $spacing-md: 1rem;
+ $spacing-lg: 1.5rem;
+ $spacing-xl: 2rem;
+ $spacing-2xl: 3rem;
+ $spacing-3xl: 4rem;
+
+ $admin-control-height: 2.375rem;
+ $admin-control-height-lg: 2.75rem;
+ $admin-control-height-sm: 2rem;
+
+ // Shadows — warm burgundy undertones
+ $shadow-sm: 0 1px 2px 0 rgba(71, 10, 20, 0.03);
+ $shadow-card: 0 1px 3px rgba(71, 10, 20, 0.04),
+               0 1px 2px -1px rgba(71, 10, 20, 0.02);
+ $shadow-md: 0 4px 6px -1px rgba(71, 10, 20, 0.05),
+             0 2px 4px -2px rgba(71, 10, 20, 0.03);
+ $shadow-lg: 0 10px 15px -3px rgba(71, 10, 20, 0.06),
+             0 4px 6px -4px rgba(71, 10, 20, 0.03);
+ $shadow-modal: 0 20px 40px -8px rgba(71, 10, 20, 0.16);
+
+ // Transitions
+ $transition-fast: 0.15s ease;
+ $transition-base: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+ $transition-smooth: 0.3s cubic-bezier(0.16, 1, 0.3, 1);

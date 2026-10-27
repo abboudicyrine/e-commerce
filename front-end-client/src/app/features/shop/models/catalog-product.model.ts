@@ -10,5 +10,7 @@ export interface CatalogProduct {
     categoryName?: string;
     categorySlug?: string;
     mainImageUrl?: string | null;
+    secondaryImageUrl?: string | null;
+    images?: string[];
     createdAt?: string;
 }

@@ -1,82 +1,86 @@
 // ============================================================================
-// LUXURY SHOP & CATALOG — MAISON M 2026
-// Product Discovery, Clear Controls & Responsive Commerce Grid
+// LUXURY EDITORIAL SHOP & CATALOG — MAISON M
+// Haute Maroquinerie Editorial Presentation Inspired by Luxury Fashion Houses
+// Generous Full-Width Layout, 4-Column Grid, 3:4 Portrait Photography
 // ============================================================================
 
 .luxury-shop-page {
     width: 100%;
     min-height: calc(100vh - 4.5rem);
-    background-color: var(--app-background, #FAF9F7);
-    padding: 2.25rem 0 5.5rem 0;
+    background-color: var(--store-bg, var(--app-background, #FBF7F1));
+    padding: 1.5rem 0 4.5rem 0;
 
     @media (max-width: 640px) {
-        padding: 1.5rem 0 4rem 0;
+        padding: 1.25rem 0 3.5rem 0;
     }
 }
 
+// ----------------------------------------------------------------------------
+// 1. Full-Width Collection Container
+// ----------------------------------------------------------------------------
 .shop-container {
     width: 100%;
-    max-width: 1360px;
+    max-width: 1720px;
     margin: 0 auto;
-    padding: 0 clamp(1.25rem, 3vw, 2.75rem);
+    padding: 0 clamp(1rem, 3.5vw, 4rem);
 }
 
 // ----------------------------------------------------------------------------
-// 1. Compact Editorial Header
+// 2. Compact Editorial Header
 // ----------------------------------------------------------------------------
 .shop-intro-header {
     text-align: center;
-    max-width: 640px;
-    margin: 0 auto 2.5rem auto;
+    max-width: 680px;
+    margin: 0 auto 1.5rem auto;
 
     @media (max-width: 640px) {
-        margin-bottom: 1.75rem;
+        margin-bottom: 1.25rem;
     }
 }
 
 .shop-eyebrow {
     display: inline-block;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--app-accent, #C6A15B);
-    margin-bottom: 0.5rem;
+    color: var(--store-accent, var(--app-accent, #C9A46A));
+    margin-bottom: 0.35rem;
 }
 
 .shop-title {
-    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
     font-weight: 300;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--app-text, #211820);
+    color: var(--store-text, var(--app-text, #26191B));
     line-height: 1.2;
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.35rem 0;
 }
 
 .shop-subtitle {
-    font-size: 0.925rem;
-    line-height: 1.6;
-    color: var(--app-text-secondary, #746B72);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--store-text-secondary, var(--app-text-secondary, #796B6D));
     margin: 0 auto;
 }
 
 // ----------------------------------------------------------------------------
-// 2. Catalog Control Toolbar
+// 3. Compact Catalog Control Toolbar
 // ----------------------------------------------------------------------------
 .shop-toolbar {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    margin-bottom: 2.5rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--app-border, #E8E1E6);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--store-border, var(--app-border, #E9DED8));
 }
 
 .toolbar-controls-row {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
 
     @media (min-width: 860px) {
         flex-direction: row-reverse;
@@ -93,57 +97,57 @@
     width: 100%;
 
     @media (min-width: 860px) {
-        width: 320px;
-        min-width: 280px;
+        width: 300px;
+        min-width: 260px;
     }
 
     .search-prefix-icon {
         position: absolute;
-        left: 0.95rem;
-        font-size: 0.9rem;
-        color: var(--app-text-muted, #746B72);
+        left: 0.85rem;
+        font-size: 0.85rem;
+        color: var(--store-text-muted, var(--app-text-muted, #A69A9A));
         pointer-events: none;
     }
 
     .shop-search-input {
         width: 100%;
-        min-height: 44px;
-        padding: 0.5rem 2.4rem 0.5rem 2.6rem;
-        font-size: 0.9rem;
-        color: var(--app-text, #211820);
-        background-color: var(--app-surface, #FFFFFF);
-        border: 1px solid var(--app-border, #E8E1E6);
-        border-radius: 6px;
+        min-height: 38px;
+        padding: 0.45rem 2.2rem 0.45rem 2.35rem;
+        font-size: 0.84rem;
+        color: var(--store-text, var(--app-text, #26191B));
+        background-color: var(--store-surface, var(--app-surface, #FFFFFF));
+        border: 1px solid var(--store-border, var(--app-border, #E9DED8));
+        border-radius: 4px;
         outline: none;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
         &::placeholder {
-            color: var(--app-text-muted, #746B72);
-            font-size: 0.85rem;
+            color: var(--store-text-muted, var(--app-text-muted, #A69A9A));
+            font-size: 0.82rem;
         }
 
         &:focus {
-            border-color: var(--app-primary, #4C1D45);
-            box-shadow: 0 0 0 3px rgba(76, 29, 69, 0.1);
+            border-color: var(--store-accent, var(--app-accent, #C9A46A));
+            box-shadow: 0 0 0 2px rgba(201, 164, 106, 0.15);
         }
     }
 
     .search-clear-btn {
         position: absolute;
-        right: 0.65rem;
+        right: 0.55rem;
         background: transparent;
         border: none;
-        padding: 0.4rem;
+        padding: 0.35rem;
         cursor: pointer;
-        color: var(--app-text-muted, #746B72);
+        color: var(--store-text-muted, var(--app-text-muted, #A69A9A));
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         transition: color 0.15s ease;
 
         &:hover {
-            color: var(--app-text, #211820);
+            color: var(--store-text, var(--app-text, #26191B));
         }
     }
 }
@@ -152,9 +156,9 @@
 .shop-categories-nav {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.2rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
 
@@ -170,36 +174,35 @@
 
 .category-chip {
     white-space: nowrap;
-    padding: 0.55rem 1.15rem;
-    min-height: 40px;
+    padding: 0.45rem 1rem;
+    min-height: 36px;
     border-radius: 9999px;
-    font-size: 0.825rem;
-    font-weight: 500;
+    font-size: 0.8rem;
+    font-weight: 400;
     letter-spacing: 0.04em;
     cursor: pointer;
-    background-color: var(--app-surface, #FFFFFF);
-    color: var(--app-text, #211820);
-    border: 1px solid var(--app-border, #E8E1E6);
+    background-color: var(--store-surface, var(--app-surface, #FFFFFF));
+    color: var(--store-text, var(--app-text, #26191B));
+    border: 1px solid var(--store-border, var(--app-border, #E9DED8));
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 
     &:hover:not(.is-selected) {
-        background-color: var(--app-primary-soft, #EADDE7);
-        border-color: var(--app-primary, #4C1D45);
-        color: var(--app-primary, #4C1D45);
+        border-color: var(--store-accent, var(--app-accent, #C9A46A));
+        color: var(--store-accent, var(--app-accent, #C9A46A));
     }
 
     &.is-selected {
-        background-color: var(--app-primary, #4C1D45);
-        color: #ffffff;
-        border-color: var(--app-primary, #4C1D45);
-        font-weight: 600;
+        background-color: var(--store-primary, var(--app-primary, #650F1C));
+        color: #FFFFFF;
+        border-color: var(--store-primary, var(--app-primary, #650F1C));
+        font-weight: 500;
     }
 
     &:focus-visible {
-        outline: 2px solid var(--app-primary, #4C1D45);
+        outline: 2px solid var(--store-accent, var(--app-accent, #C9A46A));
         outline-offset: 2px;
     }
 }
@@ -210,124 +213,108 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.65rem;
 }
 
 .result-count-wrap {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 0.55rem;
 }
 
 .result-count-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--app-text, #211820);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--store-text-secondary, var(--app-text-secondary, #796B6D));
 }
 
 .active-category-badge,
 .active-query-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.65rem;
-    border-radius: 4px;
-    background-color: var(--app-primary-soft, #EADDE7);
-    color: var(--app-primary, #4C1D45);
-    font-size: 0.75rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 3px;
+    background-color: var(--store-signature-soft, var(--app-primary-soft, #F4E5E7));
+    color: var(--store-primary, var(--app-primary, #650F1C));
+    font-size: 0.72rem;
     font-weight: 500;
 }
 
 .reset-filters-inline-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     background: transparent;
     border: none;
-    padding: 0.35rem 0.5rem;
+    padding: 0.3rem 0.45rem;
     cursor: pointer;
-    color: var(--app-primary, #4C1D45);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
+    color: var(--store-primary, var(--app-primary, #650F1C));
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     transition: color 0.15s ease;
 
     i {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
     }
 
     &:hover {
-        color: var(--app-primary-hover, #632A59);
+        color: var(--store-primary-hover, var(--app-primary-hover, #822033));
         text-decoration: underline;
     }
 
     &:focus-visible {
-        outline: 2px solid var(--app-primary, #4C1D45);
+        outline: 2px solid var(--store-accent, var(--app-accent, #C9A46A));
         outline-offset: 2px;
     }
 }
 
 // ----------------------------------------------------------------------------
-// 3. Products Grid Stage
+// 4. Products Grid Stage (4 Columns Large Desktop, 2 Tablet, 2 Mobile)
 // ----------------------------------------------------------------------------
 .shop-products-stage {
     width: 100%;
 }
 
-.shop-products-grid {
+.shop-products-grid,
+.shop-skeleton-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem 1.75rem;
+    column-gap: clamp(1rem, 2vw, 1.75rem);
+    row-gap: clamp(2rem, 3.5vw, 3.5rem);
 
-    @media (max-width: 1100px) {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 2rem 1.5rem;
+    @media (max-width: 1024px) {
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 1.25rem;
+        row-gap: 2.25rem;
     }
 
-    @media (max-width: 768px) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1.5rem 1rem;
+    @media (max-width: 480px) {
+        column-gap: 0.75rem;
+        row-gap: 1.75rem;
     }
 
     @media (max-width: 360px) {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        row-gap: 1.75rem;
     }
 }
 
 .shop-grid-item {
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 // ----------------------------------------------------------------------------
-// 4. Loading Skeleton Grid (CLS Prevention)
+// 5. Loading Skeleton Grid (3:4 Ratio, Zero Layout Shift)
 // ----------------------------------------------------------------------------
-.shop-skeleton-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem 1.75rem;
-
-    @media (max-width: 1100px) {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 2rem 1.5rem;
-    }
-
-    @media (max-width: 768px) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1.5rem 1rem;
-    }
-
-    @media (max-width: 360px) {
-        grid-template-columns: 1fr;
-    }
-}
-
 .product-skeleton-card {
-    background-color: var(--app-surface, #FFFFFF);
-    border: 1px solid var(--app-border, #E8E1E6);
-    border-radius: 6px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -335,37 +322,30 @@
 
 .skeleton-media {
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
     background-size: 200% 100%;
     animation: skeletonShimmer 1.5s infinite;
+    border-radius: var(--store-radius-xs, 2px);
 }
 
 .skeleton-body {
-    padding: 1.15rem;
+    padding: 0.85rem 0.15rem 0 0.15rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.45rem;
 }
 
 .skeleton-line {
-    border-radius: 3px;
+    border-radius: 2px;
     background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
     background-size: 200% 100%;
     animation: skeletonShimmer 1.5s infinite;
 }
 
-.skeleton-meta { width: 35%; height: 10px; }
-.skeleton-title { width: 85%; height: 14px; }
-.skeleton-price { width: 45%; height: 18px; margin-bottom: 0.5rem; }
-.skeleton-btn {
-    width: 100%;
-    height: 44px;
-    border-radius: 4px;
-    background: linear-gradient(90deg, #F0ECE9 25%, #FAF7F5 50%, #F0ECE9 75%);
-    background-size: 200% 100%;
-    animation: skeletonShimmer 1.5s infinite;
-}
+.skeleton-meta { width: 30%; height: 10px; }
+.skeleton-title { width: 75%; height: 14px; }
+.skeleton-price { width: 38%; height: 14px; }
 
 @keyframes skeletonShimmer {
     0% { background-position: 200% 0; }
@@ -374,15 +354,14 @@
 
 @media (prefers-reduced-motion: reduce) {
     .skeleton-media,
-    .skeleton-line,
-    .skeleton-btn {
+    .skeleton-line {
         animation: none !important;
         background: #EAE6E2 !important;
     }
 }
 
 // ----------------------------------------------------------------------------
-// 5. Empty State
+// 6. Empty States
 // ----------------------------------------------------------------------------
 .shop-empty-wrap {
     padding: 4rem 1.5rem;
@@ -401,9 +380,9 @@
     gap: 0.75rem;
     padding: 0.85rem 2.25rem;
     min-height: 44px;
-    background-color: var(--app-primary, #4C1D45);
-    color: #ffffff;
-    border: 1px solid var(--app-primary, #4C1D45);
+    background-color: var(--store-primary, var(--app-primary, #650F1C));
+    color: #FFFFFF;
+    border: 1px solid var(--store-primary, var(--app-primary, #650F1C));
     border-radius: 4px;
     font-size: 0.8rem;
     font-weight: 600;
@@ -418,8 +397,8 @@
     }
 
     &:hover {
-        background-color: var(--app-primary-hover, #632A59);
-        border-color: var(--app-primary-hover, #632A59);
+        background-color: var(--store-primary-hover, var(--app-primary-hover, #822033));
+        border-color: var(--store-primary-hover, var(--app-primary-hover, #822033));
 
         i {
             transform: translateX(4px);
@@ -427,57 +406,52 @@
     }
 
     &:focus-visible {
-        outline: 2px solid var(--app-primary, #4C1D45);
+        outline: 2px solid var(--store-accent, var(--app-accent, #C9A46A));
         outline-offset: 2px;
     }
 }
 
 // ----------------------------------------------------------------------------
-// Dark Mode Overrides
+// 7. Dark Mode Overrides
 // ----------------------------------------------------------------------------
 :host-context(.app-dark) {
     .shop-search-input {
-        background-color: #181518;
-        border-color: rgba(255, 255, 255, 0.1);
-        color: #F6F4F5;
+        background-color: var(--store-surface, #240C16);
+        border-color: var(--store-border, rgba(255, 255, 255, 0.09));
+        color: var(--store-text, #FBF7F1);
 
         &:focus {
-            border-color: var(--app-accent, #C6A15B);
+            border-color: var(--store-accent, #D8B67F);
+            box-shadow: 0 0 0 2px rgba(216, 182, 127, 0.2);
         }
     }
 
     .category-chip {
-        background-color: #181518;
-        border-color: rgba(255, 255, 255, 0.1);
-        color: #F6F4F5;
+        background-color: var(--store-surface, #240C16);
+        border-color: var(--store-border, rgba(255, 255, 255, 0.09));
+        color: var(--store-text, #FBF7F1);
 
         &:hover:not(.is-selected) {
-            background-color: #221D22;
-            border-color: var(--app-accent, #C6A15B);
-            color: var(--app-accent, #C6A15B);
+            background-color: var(--store-surface-muted, #321723);
+            border-color: var(--store-accent, #D8B67F);
+            color: var(--store-accent, #D8B67F);
         }
 
         &.is-selected {
-            background-color: var(--app-accent, #C6A15B);
-            border-color: var(--app-accent, #C6A15B);
-            color: #211820;
+            background-color: var(--store-accent, #D8B67F);
+            border-color: var(--store-accent, #D8B67F);
+            color: #160A10;
         }
     }
 
     .active-category-badge,
     .active-query-badge {
-        background-color: rgba(212, 180, 115, 0.15);
-        color: var(--app-accent, #C6A15B);
-    }
-
-    .product-skeleton-card {
-        background-color: #181518;
-        border-color: rgba(255, 255, 255, 0.08);
+        background-color: rgba(216, 182, 127, 0.15);
+        color: var(--store-accent, #D8B67F);
     }
 
     .skeleton-media,
-    .skeleton-line,
-    .skeleton-btn {
-        background: linear-gradient(90deg, #221D22 25%, #2B252B 50%, #221D22 75%);
+    .skeleton-line {
+        background: linear-gradient(90deg, #240C16 25%, #321723 50%, #240C16 75%);
     }
 }

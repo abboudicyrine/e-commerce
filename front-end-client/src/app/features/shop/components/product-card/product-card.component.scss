@@ -1,61 +1,64 @@
 // ============================================================================
-// LUXURY PRODUCT CARD — MAISON M 2026
-// Clean Product Discovery, High Contrast & Responsive Touch Targets
+// LUXURY EDITORIAL PRODUCT CARD — MAISON M
+// Inspired by Haute Maroquinerie Editorial Presentation
+// 3:4 Portrait Ratio, Minimal Clutter, Photography-First
 // ============================================================================
 
 :host {
     display: block;
-    height: 100%;
+    width: 100%;
 }
 
 .luxury-product-card {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    background-color: var(--app-surface, #FFFFFF);
-    border: 1px solid var(--app-border, #E8E1E6);
-    border-radius: 6px;
-    overflow: hidden;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     position: relative;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 
+    // Hover interactions
     &:hover {
-        border-color: rgba(76, 29, 69, 0.25);
-        box-shadow: 0 8px 24px -4px rgba(76, 29, 69, 0.08);
-        transform: translateY(-2px);
-
-        .card-image {
+        .primary-image {
             transform: scale(1.025);
         }
 
-        .card-action-btn:not(.is-disabled) {
-            background-color: var(--app-primary, #4C1D45);
-            color: #ffffff;
-            border-color: var(--app-primary, #4C1D45);
+        .secondary-image {
+            opacity: 1;
+            transform: scale(1.025);
+        }
+
+        .card-title a {
+            color: var(--store-primary, var(--app-primary));
         }
     }
 
     &.is-out-of-stock {
         .card-image {
-            opacity: 0.75;
+            opacity: 0.7;
             filter: grayscale(20%);
         }
     }
 }
 
-// 1. Media Container
+// ----------------------------------------------------------------------------
+// 1. Editorial Media Stage (3:4 Portrait Ratio)
+// ----------------------------------------------------------------------------
 .card-media {
     position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 5;
-    background-color: var(--app-background, #FAF9F7);
+    aspect-ratio: 3 / 4;
+    background-color: var(--store-surface-muted, #F7F1E9);
     overflow: hidden;
     text-decoration: none;
+    border-radius: var(--store-radius-xs, 2px);
 
     &:focus-visible {
-        outline: 2px solid var(--app-primary, #4C1D45);
-        outline-offset: -2px;
+        outline: 2px solid var(--store-accent, var(--app-accent));
+        outline-offset: 3px;
     }
 }
 
@@ -65,10 +68,27 @@
     object-fit: cover;
     object-position: center;
     display: block;
-    transition: transform 0.4s ease, opacity 0.3s ease;
+    transform: scale(1);
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
+    will-change: transform;
 }
 
-// Image Fallback Placeholder
+// Optional Secondary Image on Hover
+.secondary-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transform: scale(1);
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform, opacity;
+}
+
+// Fallback Media State
 .card-image-fallback {
     width: 100%;
     height: 100%;
@@ -76,66 +96,70 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.65rem;
-    background: linear-gradient(145deg, #F9F7F4 0%, #EFECE6 100%);
-    color: var(--app-text-secondary, #746B72);
+    gap: 0.75rem;
+    background-color: var(--store-surface-muted, #F7F1E9);
+    color: var(--store-text-muted, #A69A9A);
 
     i {
-        font-size: 1.85rem;
-        color: var(--app-accent, #C6A15B);
-        opacity: 0.65;
+        font-size: 2rem;
+        color: var(--store-accent, #C9A46A);
+        opacity: 0.55;
     }
 
     .fallback-brand {
-        font-size: 0.68rem;
+        font-size: 0.65rem;
         font-weight: 600;
-        letter-spacing: 0.2em;
+        letter-spacing: 0.22em;
         text-transform: uppercase;
-        color: var(--app-text-muted, #746B72);
+        color: var(--store-text-muted, #A69A9A);
     }
 }
 
-// Discreet Legitimate Stock Badge
+// Discreet Out-of-Stock Indicator
 .card-stock-badge {
     position: absolute;
-    top: 0.65rem;
-    left: 0.65rem;
+    top: 0.75rem;
+    left: 0.75rem;
     z-index: 2;
-    padding: 0.3rem 0.65rem;
-    background-color: rgba(33, 24, 32, 0.88);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    color: #ffffff;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    padding: 0.25rem 0.65rem;
+    background-color: rgba(36, 12, 22, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    border-radius: 3px;
+    border-radius: 2px;
 }
 
-// 2. Information Body
+// ----------------------------------------------------------------------------
+// 2. Minimal Information Stage
+// ----------------------------------------------------------------------------
 .card-body {
-    padding: 1.15rem 1.15rem 1.25rem 1.15rem;
+    padding: 0.85rem 0.15rem 0 0.15rem;
     display: flex;
     flex-direction: column;
-    flex: 1;
+    align-items: flex-start;
+    gap: 0.25rem;
 }
 
 .card-category {
-    font-size: 0.68rem;
-    font-weight: 600;
+    font-size: 0.65rem;
+    font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--app-accent, #C6A15B);
-    margin-bottom: 0.35rem;
+    color: var(--store-text-muted, #796B6D);
+    line-height: 1.2;
 }
 
 .card-title {
-    font-size: 0.95rem;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--app-text, #211820);
-    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: var(--store-text, #26191B);
+    margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -146,122 +170,51 @@
         text-decoration: none;
         transition: color 0.2s ease;
 
-        &:hover {
-            color: var(--app-primary, #4C1D45);
-        }
-
         &:focus-visible {
-            outline: 2px solid var(--app-primary, #4C1D45);
+            outline: 2px solid var(--store-accent, var(--app-accent));
             outline-offset: 2px;
         }
     }
 }
 
 .card-price {
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--app-text, #211820);
-    margin-bottom: 1.15rem;
-}
-
-// 3. Primary Commerce Action Button
-.card-action-btn {
-    margin-top: auto;
-    width: 100%;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 4px;
-    border: 1px solid var(--app-primary, #4C1D45);
-    background-color: transparent;
-    color: var(--app-primary, #4C1D45);
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-
-    i {
-        font-size: 0.72rem;
-        transition: transform 0.2s ease;
-    }
-
-    &:hover:not(.is-disabled) {
-        background-color: var(--app-primary, #4C1D45);
-        color: #ffffff;
-
-        i {
-            transform: translateX(3px);
-        }
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--app-primary, #4C1D45);
-        outline-offset: 2px;
-    }
-
-    &.is-disabled {
-        border-color: var(--app-border, #E8E1E6);
-        background-color: var(--app-background, #FAF9F7);
-        color: var(--app-text-muted, #746B72);
-        cursor: not-allowed;
-        opacity: 0.75;
-        pointer-events: none;
-    }
+    letter-spacing: 0.02em;
+    color: var(--store-text, #26191B);
+    margin-top: 0.1rem;
 }
 
-// Accessible Reduced Motion
+// ----------------------------------------------------------------------------
+// 3. Accessibility & Motion Preferences
+// ----------------------------------------------------------------------------
 @media (prefers-reduced-motion: reduce) {
-    .luxury-product-card,
     .card-image,
-    .card-action-btn {
+    .secondary-image {
         transition: none !important;
+        transform: none !important;
+    }
 
-        &:hover {
-            transform: none !important;
-        }
+    .luxury-product-card:hover .primary-image,
+    .luxury-product-card:hover .secondary-image {
+        transform: none !important;
     }
 }
 
-// Dark Mode Overrides
+// ----------------------------------------------------------------------------
+// 4. Dark Theme Compatibility
+// ----------------------------------------------------------------------------
 :host-context(.app-dark) {
-    .luxury-product-card {
-        background-color: #181518;
-        border-color: rgba(255, 255, 255, 0.08);
-
-        &:hover {
-            border-color: rgba(212, 180, 115, 0.3);
-            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.35);
-        }
-    }
-
     .card-media {
-        background-color: #110E11;
+        background-color: var(--store-surface-muted, #321723);
     }
 
     .card-image-fallback {
-        background: linear-gradient(145deg, #1C181C 0%, #161316 100%);
+        background-color: var(--store-surface-muted, #321723);
     }
 
-    .card-action-btn {
-        border-color: rgba(255, 255, 255, 0.2);
-        color: #F6F4F5;
-
-        &:hover:not(.is-disabled) {
-            background-color: var(--app-accent, #C6A15B);
-            border-color: var(--app-accent, #C6A15B);
-            color: #211820;
-        }
-
-        &.is-disabled {
-            background-color: #181518;
-            border-color: rgba(255, 255, 255, 0.08);
-            color: rgba(255, 255, 255, 0.35);
-        }
+    .card-stock-badge {
+        background-color: rgba(22, 10, 16, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.1);
     }
 }

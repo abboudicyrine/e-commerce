@@ -1,5 +1,5 @@
 <article class="luxury-product-card" [class.is-out-of-stock]="!isAvailable">
-    <!-- 1. Product Image Stage -->
+    <!-- 1. Editorial Product Image Stage (3:4 Portrait Ratio) -->
     <a [routerLink]="productLink" class="card-media" [attr.aria-label]="product.name">
         @if (hasValidImage) {
             <img 
@@ -7,7 +7,16 @@
                 [alt]="product.name" 
                 (error)="onImageError()" 
                 loading="lazy" 
-                class="card-image" />
+                class="card-image primary-image" />
+
+            @if (secondaryImageUrl) {
+                <img 
+                    [src]="secondaryImageUrl | mediaUrl" 
+                    [alt]="product.name + ' - Vue secondaire'" 
+                    (error)="onSecondaryImageError()" 
+                    loading="lazy" 
+                    class="card-image secondary-image" />
+            }
         } @else {
             <div class="card-image-fallback" aria-hidden="true">
                 <i class="pi pi-shopping-bag"></i>
@@ -15,13 +24,13 @@
             </div>
         }
 
-        <!-- Discreet Legitimate Stock Badge -->
+        <!-- Discreet Out-of-Stock Indicator -->
         @if (!isAvailable) {
             <span class="card-stock-badge">Rupture de stock</span>
         }
     </a>
 
-    <!-- 2. Product Information Stage -->
+    <!-- 2. Minimal Editorial Product Information -->
     <div class="card-body">
         @if (product.categoryName) {
             <span class="card-category">{{ product.categoryName }}</span>
@@ -34,18 +43,5 @@
         <div class="card-price">
             {{ product.price | moneyFormat }}
         </div>
-
-        <!-- 3. Primary Commerce Action -->
-        <a 
-            [routerLink]="isAvailable ? productLink : null" 
-            class="card-action-btn"
-            [class.is-disabled]="!isAvailable"
-            [attr.aria-disabled]="!isAvailable"
-            [attr.aria-label]="isAvailable ? 'Découvrir ' + product.name : product.name + ' - Rupture de stock'">
-            <span>{{ isAvailable ? 'Découvrir' : 'Rupture de stock' }}</span>
-            @if (isAvailable) {
-                <i class="pi pi-arrow-right" aria-hidden="true"></i>
-            }
-        </a>
     </div>
 </article>

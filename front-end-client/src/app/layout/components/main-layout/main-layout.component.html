@@ -10,7 +10,11 @@
 
     <app-store-header></app-store-header>
 
-    <main class="store-layout-content" [class.app-container]="!isHome()" [class.is-home-layout]="isHome()">
+    <main 
+        class="store-layout-content" 
+        [class.app-container]="!isHome() && !isShop()" 
+        [class.is-home-layout]="isHome()"
+        [class.is-shop-layout]="isShop()">
         <router-outlet></router-outlet>
     </main>
 

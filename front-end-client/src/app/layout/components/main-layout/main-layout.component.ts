@@ -32,6 +32,7 @@ export class MainLayoutComponent {
     private readonly router = inject(Router);
 
     readonly isHome = signal<boolean>(this.checkIfHome(this.router.url));
+    readonly isShop = signal<boolean>(this.checkIfShop(this.router.url));
 
     constructor() {
         this.router.events
@@ -40,7 +41,9 @@ export class MainLayoutComponent {
                 takeUntilDestroyed()
             )
             .subscribe((event) => {
-                this.isHome.set(this.checkIfHome(event.urlAfterRedirects || event.url));
+                const targetUrl = event.urlAfterRedirects || event.url;
+                this.isHome.set(this.checkIfHome(targetUrl));
+                this.isShop.set(this.checkIfShop(targetUrl));
             });
     }
 
@@ -48,5 +51,9 @@ export class MainLayoutComponent {
         const cleanUrl = (url || '').split('?')[0].split('#')[0];
         return cleanUrl === '/' || cleanUrl === '';
     }
-}
 
+    private checkIfShop(url: string): boolean {
+        const cleanUrl = (url || '').split('?')[0].split('#')[0];
+        return cleanUrl === '/shop' || cleanUrl.startsWith('/shop/');
+    }
+}

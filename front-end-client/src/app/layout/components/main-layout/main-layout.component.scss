@@ -20,4 +20,12 @@
         width: 100%;
         max-width: 100%;
     }
+
+    &.is-shop-layout {
+        width: 100%;
+        max-width: 100%;
+        padding-inline: 0;
+        padding-top: var(--app-header-height, 4.5rem);
+        padding-bottom: 0;
+    }
 }

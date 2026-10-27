@@ -100,7 +100,7 @@
         <main class="shop-products-stage" aria-label="Catalogue de produits">
             <!-- Loading Skeleton Grid -->
             @if (isLoading()) {
-                <div class="shop-skeleton-grid" aria-live="polite" aria-busy="true">
+                <div class="shop-skeleton-grid product-grid" aria-live="polite" aria-busy="true">
                     @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
                         <div class="product-skeleton-card" aria-hidden="true">
                             <div class="skeleton-media"></div>
@@ -116,7 +116,7 @@
 
             <!-- Populated Products Grid -->
             @else if (filteredProducts().length > 0) {
-                <div class="shop-products-grid">
+                <div class="shop-products-grid product-grid">
                     @for (prod of filteredProducts(); track prod.id) {
                         <div class="shop-grid-item">
                             <app-product-card [product]="prod"></app-product-card>

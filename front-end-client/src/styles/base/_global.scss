@@ -50,6 +50,14 @@ a {
     }
 }
 
+// Exception: Shop Collection layout occupies full viewport width
+.store-layout-content:has(app-shop) {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 0 !important;
+    padding-bottom: 0 !important;
+}
+
 // Selection Highlight
 ::selection {
     background-color: var(--app-primary-soft);

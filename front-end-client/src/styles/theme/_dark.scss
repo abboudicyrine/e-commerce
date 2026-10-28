@@ -92,6 +92,15 @@
     --collection-cta-button-hover-text: #{$collection-cta-dark-button-hover-text};
     --collection-cta-shadow: #{$collection-cta-dark-shadow};
 
+    // Navigation Drawer Semantic Tokens (Dark Mode)
+    --nav-drawer-bg: #{$nav-drawer-dark-bg};
+    --nav-drawer-text: #{$nav-drawer-dark-text};
+    --nav-drawer-border: #{$nav-drawer-dark-border};
+    --nav-drawer-hover: #{$nav-drawer-dark-hover};
+    --nav-drawer-active: #{$nav-drawer-dark-active};
+    --nav-drawer-accent: #{$nav-drawer-dark-accent};
+    --nav-drawer-backdrop: #{$nav-drawer-dark-backdrop};
+
     // Storefront Unified Aliases (--store-*) in Dark Mode
     --store-bg: var(--storefront-background);
     --store-surface: var(--storefront-surface);

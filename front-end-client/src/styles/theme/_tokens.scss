@@ -241,3 +241,23 @@ $collection-cta-dark-button-hover-bg:  #FFFFFF;
 $collection-cta-dark-button-text:      #160A10;
 $collection-cta-dark-button-hover-text: $burgundy-leather;
 $collection-cta-dark-shadow:           0 16px 48px -8px rgba(0, 0, 0, 0.5);
+
+// ---------------------------------------------------------------------------
+// 9. STOREFRONT NAVIGATION DRAWER SEMANTIC TOKENS
+// ---------------------------------------------------------------------------
+
+$nav-drawer-bg:         $ivory;                  // #FBF7F1
+$nav-drawer-text:       $text-primary;           // #26191B
+$nav-drawer-border:     $border;                 // #E9DED8
+$nav-drawer-hover:      $burgundy-leather;       // #650F1C
+$nav-drawer-active:     $burgundy-leather;       // #650F1C
+$nav-drawer-accent:     $champagne-gold;         // #C9A46A
+$nav-drawer-backdrop:   rgba(36, 12, 22, 0.45);  // Burgundy Noir subtle overlay
+
+$nav-drawer-dark-bg:       $dark-surface;          // #240C16
+$nav-drawer-dark-text:     $dark-text-primary;     // #FBF7F1
+$nav-drawer-dark-border:   $dark-border;           // rgba(255, 255, 255, 0.09)
+$nav-drawer-dark-hover:    $dark-accent;           // #D8B67F
+$nav-drawer-dark-active:   $dark-accent;           // #D8B67F
+$nav-drawer-dark-accent:   $dark-accent;           // #D8B67F
+$nav-drawer-dark-backdrop: rgba(0, 0, 0, 0.7);

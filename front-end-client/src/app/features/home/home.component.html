@@ -5,11 +5,14 @@
     <!-- ====================================================================== -->
     <section 
         class="luxury-hero" 
+        role="region"
+        aria-roledescription="carousel"
         aria-label="Présentation des collections Maison M"
-        (mouseenter)="pauseAutoplay()"
-        (mouseleave)="resumeAutoplay()"
-        (focusin)="pauseAutoplay()"
-        (focusout)="resumeAutoplay()">
+        aria-live="off"
+        (mouseenter)="onHeroMouseEnter()"
+        (mouseleave)="onHeroMouseLeave()"
+        (focusin)="onHeroFocusIn()"
+        (focusout)="onHeroFocusOut($event)">
 
         <!-- Slide Backgrounds & Content -->
         @for (slide of slides; track $index) {
@@ -61,24 +64,36 @@
         <button 
             type="button" 
             class="hero-arrow-btn next-arrow" 
-            (click)="nextSlide()" 
+            (click)="nextSlide(true)" 
             aria-label="Diapositive suivante">
             <i class="pi pi-chevron-right" aria-hidden="true"></i>
         </button>
 
-        <!-- Slide Pagination Indicators -->
-        <div class="hero-indicators" role="tablist" aria-label="Navigation des diapositives">
-            @for (slide of slides; track $index) {
-                <button 
-                    type="button" 
-                    class="hero-indicator-dot" 
-                    [class.is-active]="activeSlideIndex() === $index"
-                    (click)="goToSlide($index)"
-                    role="tab"
-                    [attr.aria-selected]="activeSlideIndex() === $index"
-                    [attr.aria-label]="'Afficher la diapositive ' + ($index + 1)">
-                </button>
-            }
+        <!-- Slide Pagination Indicators & Accessible Autoplay Toggle -->
+        <div class="hero-indicators-container">
+            <div class="hero-indicators" role="tablist" aria-label="Navigation des diapositives">
+                @for (slide of slides; track $index) {
+                    <button 
+                        type="button" 
+                        class="hero-indicator-dot" 
+                        [class.is-active]="activeSlideIndex() === $index"
+                        (click)="goToSlide($index)"
+                        role="tab"
+                        [attr.aria-selected]="activeSlideIndex() === $index"
+                        [attr.aria-label]="'Afficher la diapositive ' + ($index + 1)">
+                    </button>
+                }
+            </div>
+
+            <!-- Accessible Play/Pause Toggle -->
+            <button 
+                type="button" 
+                class="hero-playback-toggle" 
+                (click)="toggleManualPlayPause()" 
+                [attr.aria-label]="isManualPaused() ? 'Activer le défilement automatique' : 'Mettre en pause le défilement automatique'"
+                [title]="isManualPaused() ? 'Lecture automatique' : 'Pause'">
+                <i class="pi" [ngClass]="isManualPaused() ? 'pi-play' : 'pi-pause'" aria-hidden="true"></i>
+            </button>
         </div>
 
         <!-- Editorial Scroll Indicator -->

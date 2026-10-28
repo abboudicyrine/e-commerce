@@ -151,6 +151,15 @@
     --collection-cta-button-hover-text: #{$collection-cta-button-hover-text};
     --collection-cta-shadow: #{$collection-cta-shadow};
 
+    // Navigation Drawer Semantic Tokens
+    --nav-drawer-bg: #{$nav-drawer-bg};
+    --nav-drawer-text: #{$nav-drawer-text};
+    --nav-drawer-border: #{$nav-drawer-border};
+    --nav-drawer-hover: #{$nav-drawer-hover};
+    --nav-drawer-active: #{$nav-drawer-active};
+    --nav-drawer-accent: #{$nav-drawer-accent};
+    --nav-drawer-backdrop: #{$nav-drawer-backdrop};
+
     // Storefront Unified Aliases (--store-*)
     --store-bg: var(--storefront-background);
     --store-surface: var(--storefront-surface);

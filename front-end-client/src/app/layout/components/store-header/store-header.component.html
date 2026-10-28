@@ -5,24 +5,25 @@
     [class.header-solid]="!isOverlayMode()">
     
     <div class="luxury-header-grid">
-        <!-- 1. LEFT: Brand on Desktop / Hamburger on Mobile -->
+        <!-- 1. LEFT: Hamburger Menu Trigger + Maison M Logo -->
         <div class="header-col-brand">
-            <!-- Mobile Menu Trigger (< 992px) -->
+            <!-- Unified Hamburger Trigger (Desktop, Tablet & Mobile) -->
             <button 
                 type="button" 
-                class="mobile-menu-trigger" 
-                (click)="toggleMobileMenu()" 
-                aria-label="Ouvrir le menu de navigation"
-                [attr.aria-expanded]="layoutService.mobileMenuOpen()">
-                <span class="menu-icon-bars" aria-hidden="true">
-                    <span class="bar bar-top"></span>
-                    <span class="bar bar-bottom"></span>
+                class="header-hamburger-trigger" 
+                (click)="openDrawer($event.currentTarget)" 
+                aria-label="Ouvrir le menu"
+                aria-haspopup="dialog"
+                [attr.aria-expanded]="isDrawerOpen()">
+                <span class="hamburger-box" aria-hidden="true">
+                    <span class="hamburger-line line-top"></span>
+                    <span class="hamburger-line line-middle"></span>
+                    <span class="hamburger-line line-bottom"></span>
                 </span>
-                <span class="menu-text-label">MENU</span>
             </button>
 
             <!-- Maison M Brand Logo -->
-            <a routerLink="/" class="luxury-brand-link" aria-label="Maison M — Accueil">
+            <a routerLink="/" (click)="closeDrawer()" class="luxury-brand-link" aria-label="Maison M — Accueil">
                 <img 
                     src="images/logo.png" 
                     alt="Maison M" 
@@ -30,81 +31,7 @@
             </a>
         </div>
 
-        <!-- 2. CENTER: Desktop Main Navigation (>= 992px) -->
-        <nav class="desktop-main-nav" aria-label="Navigation principale">
-            <a 
-                routerLink="/" 
-                routerLinkActive="active-nav-link" 
-                [routerLinkActiveOptions]="{ exact: true }" 
-                class="desktop-nav-link">
-                Accueil
-            </a>
-
-            <!-- Dropdown: Boutique / Collections -->
-            <div 
-                class="desktop-nav-dropdown"
-                (mouseenter)="onParentMouseEnter()"
-                (mouseleave)="onParentMouseLeave()"
-                (focusin)="onDropdownFocusIn()"
-                (focusout)="onDropdownFocusOut($event)">
-                <a 
-                    routerLink="/shop" 
-                    routerLinkActive="active-nav-link"
-                    [class.active-nav-link]="isAllCollectionActive() || isAnyCategoryActive()"
-                    class="desktop-nav-link dropdown-trigger"
-                    aria-haspopup="true"
-                    [attr.aria-expanded]="isSubmenuOpen()"
-                    aria-controls="desktop-boutique-dropdown"
-                    (keydown)="onTriggerKeydown($event)">
-                    <span>Boutique</span>
-                    @if (categories().length > 0) {
-                        <i class="pi pi-chevron-down nav-chevron" [class.rotated]="isSubmenuOpen()" aria-hidden="true"></i>
-                    }
-                </a>
-
-                @if (categories().length > 0) {
-                    <div 
-                        id="desktop-boutique-dropdown"
-                        class="desktop-dropdown-menu" 
-                        [class.is-visible]="isSubmenuOpen()" 
-                        role="menu" 
-                        aria-label="Sous-menu Boutique">
-                        <div class="dropdown-inner">
-                            <a 
-                                routerLink="/shop" 
-                                (click)="navigateToAllCollection($event)"
-                                class="dropdown-item all-items"
-                                [class.active-dropdown-item]="isAllCollectionActive()"
-                                role="menuitem">
-                                <span class="item-title">Toute la Boutique</span>
-                                <span class="item-desc">Découvrir l'ensemble des créations</span>
-                            </a>
-                            <div class="dropdown-divider" aria-hidden="true"></div>
-                            @for (cat of categories(); track cat.id) {
-                                <a 
-                                    [routerLink]="['/shop']" 
-                                    [queryParams]="{ category: cat.slug }"
-                                    (click)="navigateToCategory(cat, $event)"
-                                    class="dropdown-item"
-                                    [class.active-dropdown-item]="isCategoryActive(cat)"
-                                    role="menuitem">
-                                    <span class="item-title">{{ cat.name }}</span>
-                                </a>
-                            }
-                        </div>
-                    </div>
-                }
-            </div>
-
-            <a 
-                routerLink="/contact" 
-                routerLinkActive="active-nav-link" 
-                class="desktop-nav-link">
-                Contact
-            </a>
-        </nav>
-
-        <!-- 3. RIGHT: Utility Actions (Search + Theme + Cart) -->
+        <!-- 2. RIGHT: Utility Actions (Search + Theme + Cart) -->
         <div class="header-col-actions">
             <!-- Search Trigger -->
             <button 
@@ -185,125 +112,162 @@
     }
 </header>
 
-<!-- Luxury Navigation Drawer (Off-Canvas Menu for Mobile & Tablet) -->
-<p-drawer 
-    [(visible)]="layoutService.mobileMenuOpen" 
-    position="left" 
-    styleClass="luxury-drawer"
-    [modal]="true"
-    ariaCloseLabel="Fermer le menu">
+<!-- ========================================================================== -->
+<!-- PREMIUM SLIDE-OUT NAVIGATION DRAWER — MAISON M                             -->
+<!-- ========================================================================== -->
+
+<!-- Backdrop Overlay -->
+<div 
+    class="nav-drawer-backdrop" 
+    [class.is-visible]="isDrawerOpen()" 
+    (click)="closeDrawer()" 
+    aria-hidden="true">
+</div>
+
+<!-- Slide-Out Drawer Panel -->
+<aside 
+    class="nav-drawer" 
+    [class.is-open]="isDrawerOpen()" 
+    role="dialog" 
+    aria-modal="true" 
+    aria-label="Menu de navigation Maison M">
     
-    <ng-template #header>
-        <div class="luxury-drawer-header">
-            <a routerLink="/" (click)="closeMobileMenu()" class="drawer-brand" aria-label="Maison M — Accueil">
-                <img 
-                    src="images/logo.png" 
-                    alt="Maison M" 
-                    class="drawer-brand-logo" />
-            </a>
-        </div>
-    </ng-template>
+    <!-- Drawer Top Header: Brand + Close Button -->
+    <div class="nav-drawer-header">
+        <a routerLink="/" (click)="closeDrawer()" class="drawer-brand" aria-label="Maison M — Accueil">
+            <img 
+                src="images/logo.png" 
+                alt="Maison M" 
+                class="drawer-brand-logo" />
+        </a>
+        <button 
+            type="button" 
+            class="drawer-close-btn" 
+            (click)="closeDrawer()" 
+            aria-label="Fermer le menu">
+            <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+    </div>
 
-    <div class="luxury-drawer-body">
-        <!-- Main Editorial Navigation -->
-        <nav class="drawer-primary-nav" aria-label="Navigation principale mobile">
-            <div class="drawer-nav-item">
-                <a 
-                    routerLink="/" 
-                    (click)="closeMobileMenu()" 
-                    routerLinkActive="active-drawer-link" 
-                    [routerLinkActiveOptions]="{ exact: true }" 
-                    class="drawer-link">
-                    <span>Accueil</span>
-                </a>
-            </div>
-
-            <!-- Boutique with Expandable Category Accordion -->
-            <div 
-                class="drawer-collection-group drawer-nav-item"
-                [class.has-categories]="categories().length > 0"
-                [class.is-expanded]="isSubmenuOpen()">
-                
-                <div class="drawer-collection-row">
+    <!-- Animated Navigation Panels Container -->
+    <div class="drawer-panels-container">
+        
+        <!-- PANEL 1: Main Menu -->
+        <div 
+            class="drawer-panel main-panel" 
+            [class.slide-out]="activeNavLevel() === 'collection'"
+            [attr.aria-hidden]="activeNavLevel() !== 'main'">
+            
+            <nav class="drawer-nav-list" aria-label="Menu principal">
+                <!-- Accueil -->
+                <div class="drawer-nav-row">
                     <a 
-                        routerLink="/shop" 
-                        (click)="onCollectionClick($event)" 
-                        class="drawer-link drawer-collection-link"
-                        [class.active-drawer-link]="isAllCollectionActive() || isAnyCategoryActive()">
-                        <span>Boutique</span>
+                        routerLink="/" 
+                        (click)="closeDrawer()" 
+                        class="drawer-nav-item"
+                        [class.is-active]="isHomePage()">
+                        <span>Accueil</span>
                     </a>
-
-                    @if (categories().length > 0) {
-                        <button 
-                            type="button" 
-                            class="drawer-collection-toggle" 
-                            (click)="toggleSubmenu($event)"
-                            [attr.aria-expanded]="isSubmenuOpen()"
-                            aria-controls="mobile-categories-accordion"
-                            [attr.aria-label]="isSubmenuOpen() ? 'Replier les catégories' : 'Déplier les catégories'">
-                            <i class="pi" [ngClass]="isSubmenuOpen() ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
-                        </button>
-                    }
                 </div>
 
-                <!-- Interactive Categories Sub-Menu -->
-                @if (categories().length > 0 && isSubmenuOpen()) {
-                    <ul id="mobile-categories-accordion" class="drawer-submenu-list" role="menu" aria-label="Catégories disponibles">
-                        <li class="drawer-submenu-item" role="none">
-                            <a 
-                                routerLink="/shop" 
-                                (click)="navigateToAllCollection($event)" 
-                                class="drawer-submenu-link all-collection-link"
-                                [class.active-sublink]="isAllCollectionActive()"
-                                role="menuitem">
-                                <span class="sublink-text">Toute la Boutique</span>
-                            </a>
-                        </li>
+                <!-- Ma collection > -->
+                <div class="drawer-nav-row">
+                    <button 
+                        type="button" 
+                        class="drawer-nav-item item-collection-trigger" 
+                        (click)="openCollectionSubmenu()" 
+                        aria-haspopup="true"
+                        [attr.aria-expanded]="activeNavLevel() === 'collection'"
+                        aria-label="Ma collection, ouvrir le sous-menu">
+                        <span>Ma collection</span>
+                        <i class="pi pi-chevron-right item-arrow" aria-hidden="true"></i>
+                    </button>
+                </div>
 
-                        @for (cat of categories(); track cat.id) {
-                            <li class="drawer-submenu-item" role="none">
-                                <a 
-                                    [routerLink]="['/shop']" 
-                                    [queryParams]="{ category: cat.slug }"
-                                    (click)="navigateToCategory(cat, $event)" 
-                                    class="drawer-submenu-link"
-                                    [class.active-sublink]="isCategoryActive(cat)"
-                                    role="menuitem">
-                                    <span class="sublink-text">{{ cat.name }}</span>
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                }
+                <!-- Subtle Separator -->
+                <div class="drawer-nav-separator" aria-hidden="true"></div>
+
+                <!-- Suivre ma commande -->
+                <div class="drawer-nav-row">
+                    <a 
+                        routerLink="/order-tracking" 
+                        (click)="closeDrawer()" 
+                        routerLinkActive="is-active" 
+                        class="drawer-nav-item item-secondary">
+                        <span>Suivre ma commande</span>
+                    </a>
+                </div>
+
+                <!-- Contact -->
+                <div class="drawer-nav-row">
+                    <a 
+                        routerLink="/contact" 
+                        (click)="closeDrawer()" 
+                        routerLinkActive="is-active" 
+                        class="drawer-nav-item item-secondary">
+                        <span>Contact</span>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Subtle Premium Footer Signature -->
+            <div class="drawer-panel-footer">
+                <span class="drawer-tagline">Haute Maroquinerie d'Exception</span>
+            </div>
+        </div>
+
+        <!-- PANEL 2: Collection Submenu -->
+        <div 
+            class="drawer-panel collection-panel" 
+            [class.slide-in]="activeNavLevel() === 'collection'"
+            [attr.aria-hidden]="activeNavLevel() !== 'collection'">
+            
+            <!-- Submenu Header: Back Button + Title -->
+            <div class="submenu-header">
+                <button 
+                    type="button" 
+                    class="submenu-back-btn" 
+                    (click)="backToMainMenu()" 
+                    aria-label="Retour au menu principal">
+                    <i class="pi pi-chevron-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </button>
+                <h2 class="submenu-title">Ma collection</h2>
             </div>
 
-            <div class="drawer-nav-item">
-                <a 
-                    routerLink="/contact" 
-                    (click)="closeMobileMenu()" 
-                    routerLinkActive="active-drawer-link" 
-                    class="drawer-link">
-                    <span>Contact</span>
-                </a>
-            </div>
-        </nav>
+            <!-- Collection Navigation List -->
+            <nav class="drawer-nav-list" aria-label="Catégories de la collection">
+                <!-- Toute la collection -->
+                <div class="drawer-nav-row">
+                    <a 
+                        routerLink="/shop" 
+                        (click)="navigateToAllCollection($event)" 
+                        class="drawer-nav-item item-all"
+                        [class.is-active]="isAllCollectionActive()">
+                        <span>Toute la collection</span>
+                    </a>
+                </div>
 
-        <!-- Elegant Separator Line -->
-        <div class="drawer-divider" aria-hidden="true"></div>
-
-        <!-- Secondary Information Links -->
-        <nav class="drawer-secondary-nav" aria-label="Services et panier">
-            <a 
-                routerLink="/cart" 
-                (click)="closeMobileMenu()" 
-                routerLinkActive="active-secondary-link" 
-                class="drawer-sublink drawer-cart-sublink">
-                <i class="pi pi-shopping-bag" aria-hidden="true"></i>
-                <span>Mon Panier</span>
-                @if (cartService.totalItems() > 0) {
-                    <span class="drawer-cart-count">({{ cartService.totalItems() }})</span>
+                <!-- Dynamic Backend Categories -->
+                @for (cat of categories(); track cat.id) {
+                    <div class="drawer-nav-row">
+                        <a 
+                            [routerLink]="['/shop']" 
+                            [queryParams]="{ category: cat.slug }" 
+                            (click)="navigateToCategory(cat, $event)" 
+                            class="drawer-nav-item"
+                            [class.is-active]="isCategoryActive(cat)">
+                            <span>{{ formatCategoryName(cat.name) }}</span>
+                        </a>
+                    </div>
                 }
-            </a>
-        </nav>
+            </nav>
+
+            <!-- Subtle Premium Footer Signature -->
+            <div class="drawer-panel-footer">
+                <span class="drawer-tagline">Haute Maroquinerie d'Exception</span>
+            </div>
+        </div>
+
     </div>
-</p-drawer>
+</aside>

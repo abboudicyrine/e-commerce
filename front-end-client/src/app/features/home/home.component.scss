@@ -99,8 +99,9 @@
     background-repeat: no-repeat;
     opacity: 0;
     visibility: hidden;
-    transform: scale(1.03);
-    transition: opacity 0.8s ease, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
+    transform: scale(1.02);
+    transition: opacity 700ms ease-in-out, transform 700ms ease-out, visibility 700ms ease-in-out;
+    will-change: opacity, transform;
 
     &.is-active {
         opacity: 1;
@@ -269,13 +270,19 @@
 .prev-arrow { left: 1.5rem; }
 .next-arrow { right: 1.5rem; }
 
-// Slide Indicators
-.hero-indicators {
+// Slide Indicators & Controls
+.hero-indicators-container {
     position: absolute;
     bottom: 2.5rem;
     left: 50%;
     transform: translateX(-50%);
     z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.hero-indicators {
     display: flex;
     align-items: center;
     gap: 0.65rem;
@@ -294,6 +301,38 @@
     &.is-active {
         width: 44px;
         background-color: var(--app-accent, #C6A15B);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--app-accent, #C6A15B);
+        outline-offset: 2px;
+    }
+}
+
+.hero-playback-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: rgba(24, 15, 23, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+    i {
+        font-size: 0.65rem;
+    }
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.25);
+        border-color: #ffffff;
+        color: #ffffff;
     }
 
     &:focus-visible {

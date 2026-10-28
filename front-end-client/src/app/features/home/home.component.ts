@@ -28,7 +28,10 @@ export class HomeComponent implements OnInit {
 
     // Hero Carousel state
     readonly activeSlideIndex = signal<number>(0);
-    readonly isPaused = signal<boolean>(false);
+    readonly isHovered = signal<boolean>(false);
+    readonly isFocused = signal<boolean>(false);
+    readonly isTabHidden = signal<boolean>(false);
+    readonly isManualPaused = signal<boolean>(false);
 
     readonly slides: HeroSlide[] = [
         {
@@ -65,9 +68,11 @@ export class HomeComponent implements OnInit {
     readonly isLoadingCategories = signal<boolean>(true);
 
     private autoplayIntervalId: any = null;
+    private readonly AUTOPLAY_INTERVAL_MS = 3000;
 
     ngOnInit(): void {
         this.setupReducedMotionListener();
+        this.setupVisibilityChangeListener();
         this.startAutoplay();
         this.loadFeaturedProducts();
         this.loadCategories();
@@ -77,27 +82,75 @@ export class HomeComponent implements OnInit {
         });
     }
 
-    // Carousel actions (Manual navigation remains fully available)
+    // Carousel navigation actions
     goToSlide(index: number): void {
         if (index >= 0 && index < this.slides.length) {
             this.activeSlideIndex.set(index);
+            this.restartAutoplay();
         }
     }
 
-    nextSlide(): void {
+    nextSlide(isManual = false): void {
         this.activeSlideIndex.update((curr) => (curr + 1) % this.slides.length);
+        if (isManual) {
+            this.restartAutoplay();
+        }
     }
 
     prevSlide(): void {
         this.activeSlideIndex.update((curr) => (curr - 1 + this.slides.length) % this.slides.length);
+        this.restartAutoplay();
     }
 
-    pauseAutoplay(): void {
-        this.isPaused.set(true);
+    // Interaction pause/resume handlers
+    onHeroMouseEnter(): void {
+        this.isHovered.set(true);
+        this.stopAutoplay();
     }
 
-    resumeAutoplay(): void {
-        this.isPaused.set(false);
+    onHeroMouseLeave(): void {
+        this.isHovered.set(false);
+        this.resumeAutoplayIfAllowed();
+    }
+
+    onHeroFocusIn(): void {
+        this.isFocused.set(true);
+        this.stopAutoplay();
+    }
+
+    onHeroFocusOut(event: FocusEvent): void {
+        const heroEl = event.currentTarget as HTMLElement | null;
+        if (heroEl && !heroEl.contains(event.relatedTarget as Node | null)) {
+            this.isFocused.set(false);
+            this.resumeAutoplayIfAllowed();
+        }
+    }
+
+    toggleManualPlayPause(): void {
+        this.isManualPaused.update((val) => !val);
+        if (this.isManualPaused()) {
+            this.stopAutoplay();
+        } else {
+            this.resumeAutoplayIfAllowed();
+        }
+    }
+
+    private setupVisibilityChangeListener(): void {
+        if (typeof document !== 'undefined') {
+            const onVisibilityChange = () => {
+                if (document.hidden) {
+                    this.isTabHidden.set(true);
+                    this.stopAutoplay();
+                } else {
+                    this.isTabHidden.set(false);
+                    this.resumeAutoplayIfAllowed();
+                }
+            };
+            document.addEventListener('visibilitychange', onVisibilityChange);
+            this.destroyRef.onDestroy(() => {
+                document.removeEventListener('visibilitychange', onVisibilityChange);
+            });
+        }
     }
 
     private checkReducedMotion(): boolean {
@@ -114,7 +167,7 @@ export class HomeComponent implements OnInit {
                 if (event.matches) {
                     this.stopAutoplay();
                 } else {
-                    this.startAutoplay();
+                    this.resumeAutoplayIfAllowed();
                 }
             };
             if (mediaQuery.addEventListener) {
@@ -127,16 +180,30 @@ export class HomeComponent implements OnInit {
     }
 
     private startAutoplay(): void {
-        // Respect system accessibility setting: do NOT force automatic motion if reduced motion requested
         if (this.checkReducedMotion()) {
             return;
         }
         this.stopAutoplay();
         this.autoplayIntervalId = setInterval(() => {
-            if (!this.isPaused()) {
-                this.nextSlide();
-            }
-        }, 6000);
+            this.nextSlide(false);
+        }, this.AUTOPLAY_INTERVAL_MS);
+    }
+
+    private restartAutoplay(): void {
+        this.stopAutoplay();
+        this.resumeAutoplayIfAllowed();
+    }
+
+    private resumeAutoplayIfAllowed(): void {
+        if (
+            !this.isHovered() &&
+            !this.isFocused() &&
+            !this.isTabHidden() &&
+            !this.isManualPaused() &&
+            !this.checkReducedMotion()
+        ) {
+            this.startAutoplay();
+        }
     }
 
     private stopAutoplay(): void {
@@ -151,7 +218,6 @@ export class HomeComponent implements OnInit {
         this.catalogService.getProducts().subscribe({
             next: (res) => {
                 if (res.success && res.data) {
-                    // Display up to 4 selected products for balanced editorial grid
                     this.featuredProducts.set(res.data.slice(0, 4));
                 }
                 this.isLoadingProducts.set(false);

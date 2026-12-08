@@ -1,78 +1,53 @@
-# E-Commerce Platform
+# Maison M — E-Commerce Platform
 
-## Project Overview
+A modern full-stack e-commerce application designed for fashion accessories and leather goods, featuring a customer storefront, an administration dashboard, and a centralized REST API.
 
-A full-stack e-commerce platform designed to provide a modern online shopping experience and a dedicated administration interface for managing business operations.
+## Features
 
-The project is organized into three independent applications: a backend API, a customer-facing application, and an administration dashboard.
-
-## Key Features
-
-### Customer Application
-
-- User registration and authentication
-- Product catalog and category browsing
-- Product search and filtering
-- Product details
-- Shopping cart management
-- Order placement and tracking
-- Responsive user interface
+### Customer Storefront
+- Product catalog, search and category filtering.
+- Product details with image galleries.
+- Persistent shopping cart.
+- Guest checkout without account creation.
+- Order tracking.
+- Contact and complaint management.
+- Responsive design.
 
 ### Administration Dashboard
+- Secure administrator authentication.
+- Product and category management.
+- Order management and printable order documents.
+- Inventory management and stock movement history.
+- Sales statistics and interactive dashboards.
+- Order notifications.
+- Customer message management.
 
-- Dashboard and business statistics
-- Product management
-- Category management
-- Customer management
-- Order management
-- Inventory management
+## Technologies
 
-## Technology Stack
+**Backend:** Java 21, Spring Boot 4, Spring Security, JWT, Spring Data JPA, Hibernate.
 
-| Layer | Technology |
-|---|---|
-| Frontend | Angular |
-| Backend | Spring Boot / Java |
-| Database | To be specified |
-| Security | Spring Security / JWT |
-| API | REST API |
-| Version Control | Git & GitHub |
+**Frontend:** Angular 21, TypeScript, Angular Signals, PrimeNG 21, Tailwind CSS 4, RxJS, Chart.js.
 
-## Project Architecture
+**Database:** PostgreSQL.
 
-The application follows a separated frontend and backend architecture:
+**Testing:** JUnit, Mockito, MockMvc.
 
-- **front-end-client:** Customer-facing e-commerce application.
-- **front-end-admin:** Administration and management dashboard.
-- **back-end/ecommerce-api:** Backend REST API and business logic.
+## Technical Highlights
 
-## Security
+- Modular architecture (Package-by-Feature).
+- RESTful API with 43 endpoints.
+- Angular Standalone Components and Zoneless architecture.
+- JWT authentication and BCrypt password hashing.
+- Transactional inventory management.
+- Centralized exception handling and data validation.
+- 224 backend test methods.
 
-- Authentication and authorization
-- Role-based access control
-- Protected API endpoints
-- Server-side data validation
+## Project Structure
 
-## Screenshots
+- `back-end/ecommerce-api` — Backend REST API.
+- `front-end-admin` — Administration dashboard.
+- `front-end-client` — Customer storefront.
 
-### Customer Application
+## Project Status
 
-Product catalog, product details and shopping cart.
-
-### Administration Dashboard
-
-Dashboard, product management and order management.
-
-## Getting Started
-
-Installation instructions, environment configuration and application startup commands.
-
-## Author
-
-Developed by Cyrine Abboudi.
-
-Full-Stack Developer
-
-## License
-
-Personal portfolio project.
+Full-stack portfolio project under continuous improvement.
